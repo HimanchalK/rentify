@@ -1,0 +1,200 @@
+# Rentify: Project Tracker
+
+Phased plan from installing tools to the final polished product. Requirement IDs refer to `requirements.md`.
+
+**Rules for the developer and for AI tools**
+1. Read this file and `requirements.md` before starting any task.
+2. Work on one phase at a time, in order. Do not start a phase until the previous "Done when" is met.
+3. After finishing a task, tick it `[x]` and add one line to the Activity log (date, task, how it was done: AI draft, hand-written or mixed).
+4. Do not add features that are not in `requirements.md`. If something is missing, update the spec first.
+5. Every feature phase follows the same loop: failing test, query function, Server Action, page, click-through, tick.
+
+**Legend:** `[ ]` to do, `[x]` done, `P0/P1/P2` priority from the spec.
+
+**Timeline (4 weeks):** Week 1 = Phases 0 to 3. Week 2 = Phases 4 to 5 and start of 6. Week 3 = Phases 6 to 8. Week 4 = Phases 9 to 10.
+
+---
+
+## Phase 0: Tools and environment (Day 1)
+
+Goal: everything needed is installed and working.
+
+- [ ] Install PostgreSQL and `postgresql-contrib`, confirm the service is running
+- [ ] Create database user `rentify`, databases `rentify` and `rentify_test`
+- [ ] Confirm `psql -h localhost -U rentify -d rentify` connects
+- [ ] Install DBeaver (or pgAdmin) and connect it to both databases
+- [ ] Install Node.js (a version supported by Next.js 16, check the official docs) and a package manager
+- [ ] Install Git, create the repository, share it with the team
+- [ ] Install VS Code (or preferred editor)
+- [ ] Install and test opencode, and sign in to the other AI tools (Claude, ChatGPT, DeepSeek)
+
+**Done when:** you can run a query from `psql` and from DBeaver, and `node -v` and `git --version` work.
+
+## Phase 1: Project setup and AI configuration (Day 1 to 2)
+
+Goal: an empty but fully wired project.
+
+- [ ] Create the Next.js 16 app (TypeScript, Tailwind, App Router)
+- [ ] Install packages: `pg`, `zod`, `bcryptjs`, `vitest`, `tsx`, `server-only`
+- [ ] Initialize shadcn/ui and add the first components (button, input, card, form pieces)
+- [ ] Create the folder structure from `notes.md` (db, scripts, src/db, src/services, src/lib, tests, docs)
+- [ ] Add `.env.local` and `.env.example` with `DATABASE_URL` (and a test database URL)
+- [ ] Write `src/db/index.ts`: shared `pg` Pool, `query` helper, `withTransaction` helper
+- [ ] Write `scripts/migrate.ts` (runs `db/migrations/*.sql` in order, records them in `schema_migrations`)
+- [ ] Configure Vitest and a test setup that resets `rentify_test`
+- [ ] Create `AGENTS.md` (short rules), `docs/requirements.md`, this tracker, and `docs/ai-usage.md`
+- [ ] Write one passing test that connects to the test database
+
+**Done when:** `npm run dev` shows the starter page, `npm test` passes the connection test, and the migrate script runs with zero migrations.
+
+## Phase 2: Database design and schema (Day 2 to 4)
+
+Goal: the complete schema exists, is documented, and matches the ER diagram.
+
+- [ ] Teammates: draft the ER diagram from `requirements.md` section 5
+- [ ] Write `001_init.sql`: tables, primary and foreign keys, `ON DELETE` choices, CHECK and UNIQUE constraints
+- [ ] Add the `btree_gist` extension and the exclusion constraint on bookings (BR-6)
+- [ ] Add indexes and the views `item_ratings` and `available_items`
+- [ ] Run the migration and inspect the result in DBeaver
+- [ ] Compare the DBeaver ER view with the team's diagram and fix any mismatch
+- [ ] Write `db/seed.sql` with the demo data listed in the spec section 8
+- [ ] Write database tests: overlapping approved bookings are rejected, bad ratings and dates are rejected, duplicate emails are rejected
+
+**Done when:** migrate and seed run on a fresh database in one go, the constraint tests pass, and the ER diagram matches the schema.
+
+## Phase 3: Authentication (Day 4 to 7)
+
+Spec: AUTH-1, AUTH-2, AUTH-3 (all P0).
+
+- [ ] Password hashing and verifying functions, with tests
+- [ ] User and session query functions, with tests
+- [ ] Session create, read, delete and expiry logic, with tests
+- [ ] `requireUser()` and `requireRole()` guards
+- [ ] Register page and Server Action (Zod validation, duplicate email handling)
+- [ ] Login and logout pages and actions (generic error message)
+- [ ] `proxy.ts` redirect for private routes
+- [ ] Basic layout with navbar showing the logged-in state
+
+**Done when:** you can register, log in, log out and be blocked from private pages, all through the browser.
+
+## Phase 4: Verification and admin (Week 2)
+
+Spec: VER-1, VER-2, VER-3 (P0).
+
+- [ ] Verification request queries and tests
+- [ ] Upload helper (type and size checks, generated file names)
+- [ ] "Verify my account" page and action
+- [ ] Admin verification list page with approve and reject (transaction on approve)
+- [ ] `requireVerified()` guard used by list and book actions
+- [ ] Message and link for unverified users who try to list or book
+
+**Done when:** a new user submits an ID, the seeded admin approves it, and the user can now list and book. Non-admins cannot reach the admin page.
+
+## Phase 5: Items and search (Week 2)
+
+Spec: ITEM-1, ITEM-2, ITEM-3, SEARCH-1 (P0).
+
+- [ ] Item and image query functions, with tests
+- [ ] Create item page and action (with image upload)
+- [ ] Edit and deactivate item (owner only), delete blocked by BR-15
+- [ ] Browse page with pagination
+- [ ] Filters: keyword, category, price range, city
+- [ ] Date-availability filter (excludes items with overlapping approved or active bookings)
+- [ ] Item detail page (owner info, rating placeholder, booking form placeholder)
+
+**Done when:** you can list items, edit them, and find them using every filter.
+
+## Phase 6: Bookings (Week 2 to 3)
+
+Spec: BOOK-1 to BOOK-5 (P0).
+
+- [ ] Booking query functions, with tests
+- [ ] Request booking: validation (BR-2, BR-3), price calculation (BR-4)
+- [ ] `booking-service`: approve in one transaction (status, deposit created, overlapping pending auto-rejected)
+- [ ] Reject, cancel (with deposit refund when approved), hand over
+- [ ] Friendly error for exclusion-constraint conflicts
+- [ ] "My bookings" page for renters
+- [ ] Incoming requests list for owners
+- [ ] Tests for every status transition in BR-9, including invalid ones
+
+**Done when:** the full flow request, approve, hand over works in the browser, and double booking is impossible.
+
+## Phase 7: Deposits and returns (Week 3)
+
+Spec: RET-1 (P0), RET-2 (P1).
+
+- [ ] Deposit query functions, with tests
+- [ ] `return-service`: settle return in one transaction (booking completed, deposit final status, refund amount and reason)
+- [ ] Settle return page and action (condition note, refund amount, reason rule BR-12)
+- [ ] Test the rollback case: a failure mid-way changes nothing
+- [ ] Show deposit status and refunded amount on booking detail (RET-2)
+
+**Done when:** you can hand over, return, and settle with full, partial and zero refund, and each result is stored correctly.
+
+## Phase 8: Reviews, ratings and dashboards (Week 3)
+
+Spec: REV-1, REV-2, DASH-1 (P0), DASH-2, ADM-1 (P1).
+
+- [ ] Review query functions, with tests (BR-13, one review per person per booking)
+- [ ] Review form after completed bookings
+- [ ] Ratings on item pages and user profiles (using the `item_ratings` view)
+- [ ] Owner dashboard: my listings, incoming requests by status, active rentals with overdue highlighting
+- [ ] Dashboard summary numbers (P1)
+- [ ] Admin overview counts (P1)
+
+**Done when:** the entire demo flow from the notes works end to end, from registration to review, with correct ratings.
+
+## Phase 9: Polish and hardening (Week 4)
+
+Goal: make it look finished and make sure nothing breaks in front of the examiner.
+
+- [ ] Consistent layout, spacing, colors and shadcn component usage on every page
+- [ ] Empty states ("No items yet", "No reviews yet"), loading states, clear error messages
+- [ ] Mobile-friendly check (optional) and laptop-screen check (required)
+- [ ] Security pass: scan the code for string-built SQL, check every action for auth and ownership, check upload limits
+- [ ] Fill test gaps listed in the spec section 7
+- [ ] Overdue report for admin (P2), only if time remains
+- [ ] Reseed a clean database and run through the full demo script twice
+- [ ] Remove unused code and files, check `.env` is not committed
+- [ ] Add a README with setup steps (install, create DB, migrate, seed, run)
+
+**Done when:** a fresh clone can be set up from the README and the demo runs without surprises.
+
+## Phase 10: Documentation and viva preparation (Week 4, parallel with Phase 9)
+
+- [ ] Final ER diagram, relational schema, and normalization explanation (teammates)
+- [ ] Project proposal and project report (teammates)
+- [ ] Screenshots of the working app for the report
+- [ ] `ai-usage.md` completed: tools, skills, workflow, review method, AI mistakes we caught
+- [ ] Each member rehearses the checklist in `notes.md` section 13
+- [ ] The developer walks the other two through: schema, booking transaction, return settlement, auth and sessions, SQL injection protection
+- [ ] Rehearse the live demo with a time limit
+
+**Done when:** each member can explain any part of the project without notes.
+
+---
+
+## Parallel docs track (teammates)
+
+| When | Deliverable |
+|---|---|
+| End of Week 1 | ER diagram draft, then final once `001_init.sql` is done |
+| Week 2 | Proposal, relational schema, normalization |
+| Week 3 | Report chapters: design, implementation, security |
+| Week 4 | Screenshots, final report, viva Q&A practice |
+
+## If time runs short: cut list (in this order)
+
+1. P2 items (admin overdue report)
+2. P1 items (dashboard totals, admin overview)
+3. Date-availability filter in search
+4. Multiple images per item (keep one)
+5. Mobile polish
+
+Never cut: auth, verification, items, bookings with the exclusion constraint, deposits and returns, reviews, tests for the transactions.
+
+## Activity log
+
+| Date | Phase | Task | How (AI / hand / mixed) |
+|---|---|---|---|
+| 2026-10-31 | Planning | Wrote `notes.md`, `requirements.md`, `tracker.md` | AI draft, reviewed by developer |
