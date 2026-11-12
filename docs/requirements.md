@@ -42,7 +42,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 | BR-12 | When the owner settles a return, the refund amount must be between 0 and the deposit amount. A reason is required if the refund is less than the full deposit. |
 | BR-13 | Reviews are allowed only for `completed` bookings, and only by the owner or the renter of that booking. Each person can review once per booking. Rating is an integer from 1 to 5. |
 | BR-14 | An item's rating is the average of the ratings the renters gave to its owner on bookings of that item. A user's rating is the average of all ratings they received. |
-| BR-15 | An item with active, approved or pending bookings cannot be deleted. The owner can deactivate it instead (hidden from browsing). |
+| BR-15 | An item that has any bookings cannot be deleted (the foreign key uses `ON DELETE RESTRICT` to keep booking history). The owner can deactivate it instead (hidden from browsing). |
 | BR-16 | "Overdue" is derived: a booking is overdue when its status is `active` and its end date is before today. It is not a stored status. |
 
 ## 4. Functional requirements
@@ -217,7 +217,7 @@ Constraints that cannot be a simple `CHECK` (for example "start date not in the 
 
 ## 7. Testing requirements
 
-Development is test-driven: write the failing test first, then the code. Tests run with Vitest against a separate `rentify_test` database that is reset before each run.
+Testing is deliberately small and focused on the database logic: about 10 to 15 Vitest tests covering constraints, transactions and hashing. Where it is quick to do so, write the test first. The UI is checked by clicking through the app, with no UI tests. Tests run against a separate `rentify_test` database whose tables are emptied before each test file.
 
 Must be covered by tests (P0):
 - Password hashing and verification, session creation, expiry and deletion
@@ -246,3 +246,5 @@ Must be covered by tests (P0):
 |---|---|
 | 2026-10-31 | Initial draft |
 | 2026-11-02 | Password hashing decided: bcrypt (`bcryptjs`). Removed the resolved open question. |
+| 2026-11-03 | Testing scope reduced to a small Vitest suite. Scripts are plain `.mjs` files run with `node`. |
+| 2026-11-09 | `001_init.sql` written. BR-15 tightened to match the schema: items with any bookings cannot be deleted. |

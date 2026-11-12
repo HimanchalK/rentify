@@ -91,8 +91,8 @@ rentify/
 │   └── seed.sql                   # demo data, including the admin user
 │
 ├── scripts/
-│   ├── migrate.ts                 # runs new migration files, records them in schema_migrations
-│   └── seed.ts                    # runs db/seed.sql
+│   ├── migrate.mjs                # runs new migration files, records them in schema_migrations
+│   └── seed.mjs                   # runs db/seed.sql
 │
 ├── public/
 │   └── uploads/                   # uploaded images (git-ignored)
@@ -234,7 +234,7 @@ If a booking is cancelled after approval but before handover, the deposit is ref
 - **Tools:** opencode (free models), Claude, ChatGPT, DeepSeek. Not just web chat pages.
 - **Spec-driven:** `requirements.md` is the source of truth. AI works from it.
 - **Tracker-driven:** `tracker.md` lists tasks. Read it before starting, update it after finishing.
-- **Test-driven:** write the failing test first, then the code.
+- **Test-driven where it is cheap:** for database and service logic, write the failing test first, then the code. A small Vitest suite (about 10 to 15 tests) covers constraints, transactions and hashing. The UI is checked by clicking through the app.
 - **Our own hands too:** AI drafts boilerplate and repetitive code. We read, adapt and rewrite the important parts by hand (queries, transactions, auth). Small blocks of code from other sources get modified to fit and must pass the same rules.
 - **Review process:** nothing is accepted without reading the diff, running the tests, and being able to explain every query. Keep a short log of cases where AI got something wrong and we caught it.
 - **AI rules (`AGENTS.md`):** SQL only in `src/db/queries/`, always parameterized; no ORM; Zod plus auth guard at the start of every action; transactions for multi-table writes; test first; no features or dependencies outside the spec; update the tracker.

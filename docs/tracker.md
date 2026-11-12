@@ -7,7 +7,7 @@ Phased plan from installing tools to the final polished product. Requirement IDs
 2. Work on one phase at a time, in order. Do not start a phase until the previous "Done when" is met.
 3. After finishing a task, tick it `[x]` and add one line to the Activity log (date, task, how it was done: AI draft, hand-written or mixed).
 4. Do not add features that are not in `requirements.md`. If something is missing, update the spec first.
-5. Every feature phase follows the same loop: failing test, query function, Server Action, page, click-through, tick.
+5. Every feature phase follows the same loop: failing test (for database and service logic), query function, Server Action, page, click-through, tick.
 
 **Legend:** `[ ]` to do, `[x]` done, `P0/P1/P2` priority from the spec.
 
@@ -19,11 +19,11 @@ Phased plan from installing tools to the final polished product. Requirement IDs
 
 Goal: everything needed is installed and working.
 
-- [ ] Install PostgreSQL and `postgresql-contrib`, confirm the service is running
-- [ ] Create database user `rentify`, databases `rentify` and `rentify_test`
-- [ ] Confirm `psql -h localhost -U rentify -d rentify` connects
-- [ ] Install DBeaver (or pgAdmin) and connect it to both databases
-- [ ] Install Node.js (a version supported by Next.js 16, check the official docs) and a package manager
+- [x] Install PostgreSQL and `postgresql-contrib`, confirm the service is running
+- [x] Create database user `rentify`, databases `rentify` and `rentify_test`
+- [x] Confirm `psql -h localhost -U rentify -d rentify` connects
+- [x] Install DBeaver (or pgAdmin) and connect it to both databases
+- [x] Install Node.js (a version supported by Next.js 16, check the official docs) and a package manager
 - [ ] Install Git, create the repository, share it with the team
 - [ ] Install VS Code (or preferred editor)
 - [ ] Install and test opencode, and sign in to the other AI tools (Claude, ChatGPT, DeepSeek)
@@ -35,17 +35,17 @@ Goal: everything needed is installed and working.
 Goal: an empty but fully wired project.
 
 - [ ] Create the Next.js 16 app (TypeScript, Tailwind, App Router)
-- [ ] Install packages: `pg`, `zod`, `bcryptjs`, `vitest`, `tsx`, `server-only`
+- [ ] Install packages: `pg`, `zod`, `bcryptjs`, `vitest`, `server-only`
 - [ ] Initialize shadcn/ui and add the first components (button, input, card, form pieces)
 - [ ] Create the folder structure from `notes.md` (db, scripts, src/db, src/services, src/lib, tests, docs)
 - [ ] Add `.env.local` and `.env.example` with `DATABASE_URL` (and a test database URL)
 - [ ] Write `src/db/index.ts`: shared `pg` Pool, `query` helper, `withTransaction` helper
-- [ ] Write `scripts/migrate.ts` (runs `db/migrations/*.sql` in order, records them in `schema_migrations`)
+- [ ] Write `scripts/migrate.mjs` (plain JavaScript, run with `node`; runs `db/migrations/*.sql` in order, records them in `schema_migrations`)
 - [ ] Configure Vitest and a test setup that resets `rentify_test`
 - [ ] Create `AGENTS.md` (short rules), `docs/requirements.md`, this tracker, and `docs/ai-usage.md`
 - [ ] Write one passing test that connects to the test database
 
-**Done when:** `npm run dev` shows the starter page, `npm test` passes the connection test, and the migrate script runs with zero migrations.
+**Done when:** `pnpm dev` shows the starter page, `pnpm test` passes the connection test, and the migrate script runs with zero migrations.
 
 ## Phase 2: Database design and schema (Day 2 to 4)
 
