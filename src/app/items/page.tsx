@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ItemCard } from "@/components/items/item-card";
 import { ItemFilters } from "@/components/items/item-filters";
-import { listCategories, searchItems } from "@/db/queries/items";
+import { buttonVariants } from "@/components/ui/button";
+import { listCategories, listCities, searchItems } from "@/db/queries/items";
+import { formatDate } from "@/lib/dates";
+import { formatRs } from "@/lib/money";
 import { searchSchema } from "@/lib/validation/item";
 import { EmptyState } from "@/components/layout/empty-state";
 
@@ -13,37 +16,68 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
   const raw = await searchParams;
   // Bad values in the URL are dropped rather than rejected, so a broken link still works.
   const filters = searchSchema.parse(raw);
-  const [categories, { items, total, page, pageCount }] = await Promise.all([
+  const [categories, cities, { items, total, page, pageCount }] = await Promise.all([
     listCategories(),
+    listCities(),
     searchItems(filters),
   ]);
 
-  // Keeps the current filters when moving between pages
-  const pageLink = (n: number) => {
+  // A link to this search with some filters left out (and page 1 unless one is given).
+  // Used for paging and for removing a single filter.
+  const linkWithout = (drop: string[], pageNumber = 1) => {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(filters)) {
-      if (value !== undefined && key !== "page") params.set(key, String(value));
+      if (value !== undefined && key !== "page" && !drop.includes(key)) params.set(key, String(value));
     }
-    if (n > 1) params.set("page", String(n));
+    if (pageNumber > 1) params.set("page", String(pageNumber));
     const qs = params.toString();
     return qs ? `/items?${qs}` : "/items";
   };
+  const pageLink = (n: number) => linkWithout([], n);
+
+  // One chip per filter in use; its link is the same search without that filter.
+  const { q, category, city, minPrice, maxPrice, from, to } = filters;
+  const chips: { label: string; drop: string[] }[] = [];
+  if (q) chips.push({ label: `"${q}"`, drop: ["q"] });
+  if (category) chips.push({ label: categories.find((c) => c.id === category)?.name ?? "Category", drop: ["category"] });
+  if (city) chips.push({ label: city, drop: ["city"] });
+  if (minPrice !== undefined && maxPrice !== undefined) chips.push({ label: `${formatRs(minPrice)} to ${formatRs(maxPrice)} a day`, drop: ["minPrice", "maxPrice"] });
+  else if (minPrice !== undefined) chips.push({ label: `From ${formatRs(minPrice)} a day`, drop: ["minPrice"] });
+  else if (maxPrice !== undefined) chips.push({ label: `Up to ${formatRs(maxPrice)} a day`, drop: ["maxPrice"] });
+  if (from && to) chips.push({ label: from === to ? `Free on ${formatDate(from)}` : `Free ${formatDate(from)} to ${formatDate(to)}`, drop: ["from", "to"] });
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-title font-semibold tracking-tight">Browse items</h1>
-        <Link href="/items/new" className="text-sm underline underline-offset-4">List an item</Link>
+        <Link href="/items/new" className={buttonVariants({ variant: "outline", size: "sm" })}>List an item</Link>
       </div>
 
-      <ItemFilters categories={categories} values={filters} />
+      <ItemFilters categories={categories} cities={cities} values={filters} />
+
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {chips.map((chip) => (
+            <Link
+              key={chip.drop.join()}
+              href={linkWithout(chip.drop)}
+              aria-label={`Remove filter ${chip.label}`}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-muted/50 py-1 pr-2 pl-3 transition-colors hover:bg-accent"
+            >
+              <span className="truncate">{chip.label}</span>
+              <span aria-hidden className="text-muted-foreground">✕</span>
+            </Link>
+          ))}
+          <Link href="/items" className="px-1 text-muted-foreground underline underline-offset-4 hover:text-foreground">Clear all</Link>
+        </div>
+      )}
 
       {total === 0 ? (
         <EmptyState title="No items match these filters" action={{ href: "/items", label: "Clear filters" }}>
           Try a wider price range, another city or different dates.
         </EmptyState>
       ) : (
-        <p className="text-sm text-muted-foreground">{`${total} item${total === 1 ? "" : "s"} found`}</p>
+        <p className="text-sm text-muted-foreground">{`${total} item${total === 1 ? "" : "s"} found${pageCount > 1 ? `, page ${page} of ${pageCount}` : ""}`}</p>
       )}
 
       {items.length > 0 && (
