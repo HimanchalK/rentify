@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createItem, PAGE_SIZE, searchItems, setItemActive } from "@/db/queries/items";
+import { createItem, listCities, PAGE_SIZE, searchItems, setItemActive } from "@/db/queries/items";
 import type { ItemInput } from "@/lib/validation/item";
 import { resetDb } from "../helpers/db";
 import { createBooking, createCategory, createUser } from "../helpers/factories";
@@ -129,5 +129,14 @@ describe("pagination", () => {
     const result = await searchItems({ page: 50 });
     expect(result.items).toEqual([]);
     expect(result.total).toBe(0);
+  });
+});
+
+describe("listCities", () => {
+  it("lists each city of an active item once, in alphabetical order", async () => {
+    const { ownerId, tools } = await world(); // Kathmandu, Pokhara, Pokhara
+    const hidden = await createItem(ownerId, base(tools, { city: "Biratnagar" }));
+    await setItemActive(hidden.id, ownerId, false);
+    expect(await listCities()).toEqual(["Kathmandu", "Pokhara"]);
   });
 });

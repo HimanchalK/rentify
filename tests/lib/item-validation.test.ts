@@ -63,4 +63,22 @@ describe("searchSchema", () => {
     expect(searchSchema.parse({ from: "2030-03-10" }).from).toBe("2030-03-10");
     expect(searchSchema.parse({ from: "10/03/2030" }).from).toBeUndefined();
   });
+
+  it("treats the empty boxes of a submitted form as 'no filter', not as 0", () => {
+    // A GET form sends every field, so an untouched price box arrives as "".
+    const parsed = searchSchema.parse({ q: "drill", category: "", city: "", minPrice: "", maxPrice: "", from: "", to: "" });
+    expect(parsed.minPrice).toBeUndefined();
+    expect(parsed.maxPrice).toBeUndefined();
+    expect(parsed.q).toBe("drill");
+  });
+
+  it("uses a single date for both ends of the range", () => {
+    expect(searchSchema.parse({ from: "2030-03-10" })).toMatchObject({ from: "2030-03-10", to: "2030-03-10" });
+    expect(searchSchema.parse({ to: "2030-03-12" })).toMatchObject({ from: "2030-03-12", to: "2030-03-12" });
+  });
+
+  it("puts reversed dates and prices back in order", () => {
+    expect(searchSchema.parse({ from: "2030-03-12", to: "2030-03-10" })).toMatchObject({ from: "2030-03-10", to: "2030-03-12" });
+    expect(searchSchema.parse({ minPrice: "900", maxPrice: "100" })).toMatchObject({ minPrice: 100, maxPrice: 900 });
+  });
 });

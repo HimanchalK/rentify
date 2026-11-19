@@ -116,6 +116,14 @@ export function listItemsByOwner(ownerId: string): Promise<OwnerItem[]> {
  * VALUE goes in through a numbered placeholder ($1, $2, ...). Nothing the user types is
  * ever pasted into the statement, so the query cannot be rewritten by what they type.
  */
+// The cities that have at least one active item, for the city filter on the browse page.
+export async function listCities(): Promise<string[]> {
+  const rows = await query<{ city: string }>(
+    "SELECT DISTINCT city FROM items WHERE is_active ORDER BY city"
+  );
+  return rows.map((r) => r.city);
+}
+
 export async function searchItems(
   filters: Partial<SearchInput>
 ): Promise<{ items: ItemSummary[]; total: number; page: number; pageCount: number }> {

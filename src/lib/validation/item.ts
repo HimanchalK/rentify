@@ -38,7 +38,11 @@ const optionalText = z
   .catch(undefined)
   .transform((v) => (v ? v : undefined));
 
-const optionalNumber = z.coerce.number().nonnegative().optional().catch(undefined);
+// An untouched number box arrives as "", which z.coerce.number() would turn into 0
+// (and a max price of 0 matches nothing), so "" counts as "not given".
+const optionalNumber = z
+  .preprocess((v) => (v === "" ? undefined : v), z.coerce.number().nonnegative().optional())
+  .catch(undefined);
 
 const optionalDate = z
   .string()
@@ -56,6 +60,17 @@ export const searchSchema = z.object({
   from: optionalDate,
   to: optionalDate,
   page: z.coerce.number().int().min(1).max(1000).optional().catch(undefined),
+}).transform((f) => {
+  // Forgiving ranges: one date means that single day, and a range typed the wrong
+  // way round is swapped (PostgreSQL rejects a daterange whose start is after its end).
+  let { from, to, minPrice, maxPrice } = f;
+  from ??= to;
+  to ??= from;
+  if (from && to && from > to) [from, to] = [to, from];
+  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    [minPrice, maxPrice] = [maxPrice, minPrice];
+  }
+  return { ...f, from, to, minPrice, maxPrice };
 });
 
 export type SearchInput = z.infer<typeof searchSchema>;
