@@ -22,7 +22,7 @@ export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerD
   const total = days * Number(pricePerDay);
 
   return (
-    <form action={formAction} className="space-y-3 rounded-lg border p-4">
+    <form action={formAction} className="space-y-3">
       <input type="hidden" name="itemId" value={itemId} />
       <p className="font-medium">Request these dates</p>
       {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
@@ -48,7 +48,7 @@ export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerD
         </p>
       )}
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Sending request..." : "Request booking"}
       </Button>
       <p className="text-xs text-muted-foreground">
