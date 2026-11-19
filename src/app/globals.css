@@ -39,6 +39,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Strong ease-out for press and hover feedback; Tailwind's `ease-out` class uses it. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
