@@ -26,8 +26,10 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
   const value = (name: keyof NonNullable<FormState["values"]>, fallback?: string | number) =>
     state.values?.[name] ?? (fallback !== undefined ? String(fallback) : "");
 
+  // No encType on the form: with a Server Action, React sends it (files included) as
+  // multipart/form-data by itself, and warns if encType is set by hand.
   return (
-    <form action={formAction} className="space-y-4" encType="multipart/form-data">
+    <form action={formAction} className="space-y-4">
       {item && <input type="hidden" name="itemId" value={item.id} />}
       {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
 
