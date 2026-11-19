@@ -54,7 +54,7 @@ INSERT INTO categories (id, name) OVERRIDING SYSTEM VALUE VALUES
 INSERT INTO items
   (id, owner_id, category_id, title, description, price_per_day, security_deposit, condition, city, is_active)
   OVERRIDING SYSTEM VALUE VALUES
-  (1,  2, 1, 'Bosch Cordless Drill',     'Cordless drill with two batteries and a set of bits. Good for shelves and furniture.',          300,  2000, 'good',     'Kathmandu',  true),
+  (1,  2, 1, 'Cordless Drill',           'Cordless drill with two batteries and a set of bits. Good for shelves and furniture.',          300,  2000, 'good',     'Kathmandu',  true),
   (2,  2, 4, 'Canon EOS 200D DSLR',      'DSLR with 18-55mm lens, bag and two batteries. Ideal for events and short trips.',               1500, 15000, 'like_new', 'Kathmandu',  true),
   (3,  3, 3, '4-Person Camping Tent',    'Waterproof dome tent with rain cover and pegs. Easy to set up.',                                  500,  3000, 'good',     'Pokhara',    true),
   (4,  3, 2, 'Portable Projector',       'HD projector with HDMI cable and small tripod. Great for movie nights and presentations.',       1200,  8000, 'good',     'Pokhara',    true),
@@ -65,11 +65,20 @@ INSERT INTO items
   (9,  4, 3, 'Trekking Backpack 65L',    'Comfortable 65 litre backpack with rain cover.',                                                   250,  1500, 'good',     'Birtamod',   true),
   (10, 2, 7, 'Industrial Mixer Grinder', 'Heavy-duty mixer grinder for large events. Currently not available.',                              350,  2500, 'fair',     'Kathmandu',  false);
 
+-- Photos live in db/seed-files/items/ (credits in CREDITS.md there); scripts/seed.mjs
+-- copies them into storage/items/, which /media/items/<file> serves.
 INSERT INTO item_images (item_id, image_path, position) VALUES
-  (1, '/placeholder.svg', 0), (2, '/placeholder.svg', 0), (2, '/placeholder.svg', 1),
-  (3, '/placeholder.svg', 0), (4, '/placeholder.svg', 0), (5, '/placeholder.svg', 0),
-  (6, '/placeholder.svg', 0), (7, '/placeholder.svg', 0), (8, '/placeholder.svg', 0),
-  (9, '/placeholder.svg', 0), (10, '/placeholder.svg', 0);
+  (1,  '/media/items/seed-drill.jpg',     0),
+  (2,  '/media/items/seed-dslr-1.jpg',    0),
+  (2,  '/media/items/seed-dslr-2.jpg',    1),
+  (3,  '/media/items/seed-tent.jpg',      0),
+  (4,  '/media/items/seed-projector.jpg', 0),
+  (5,  '/media/items/seed-guitar.jpg',    0),
+  (6,  '/media/items/seed-bike.jpg',      0),
+  (7,  '/media/items/seed-washer.jpg',    0),
+  (8,  '/media/items/seed-speaker.jpg',   0),
+  (9,  '/media/items/seed-backpack.jpg',  0),
+  (10, '/media/items/seed-mixer.jpg',     0);
 
 -- ---------------------------------------------------------------------
 -- bookings  (total_price = days x price per day, both dates inclusive)
