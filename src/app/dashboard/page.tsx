@@ -64,7 +64,7 @@ export default async function DashboardPage({
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-8">
       <div>
         <h1 className="font-heading text-title font-semibold tracking-tight">Owner dashboard</h1>
         <p className="text-sm text-muted-foreground">
@@ -83,17 +83,17 @@ export default async function DashboardPage({
 
       {/* DASH-2: totals from completed bookings only */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Card><CardContent className="p-4">
-          <p className="text-2xl font-semibold">{summary.completedCount}</p>
+        <Card><CardContent className="space-y-1 p-5">
           <p className="text-sm text-muted-foreground">Completed rentals</p>
+          <p className="text-xl font-semibold tabular-nums sm:text-2xl">{summary.completedCount}</p>
         </CardContent></Card>
-        <Card><CardContent className="p-4">
-          <p className="text-2xl font-semibold">{formatRs(summary.totalIncome)}</p>
+        <Card><CardContent className="space-y-1 p-5">
           <p className="text-sm text-muted-foreground">Rental income</p>
+          <p className="text-xl font-semibold tabular-nums break-words sm:text-2xl">{formatRs(summary.totalIncome)}</p>
         </CardContent></Card>
-        <Card><CardContent className="p-4">
-          <p className="text-2xl font-semibold">{listings.filter((l) => l.isActive).length} / {listings.length}</p>
+        <Card className="col-span-2 sm:col-span-1"><CardContent className="space-y-1 p-5">
           <p className="text-sm text-muted-foreground">Listings active</p>
+          <p className="text-xl font-semibold tabular-nums sm:text-2xl">{listings.filter((l) => l.isActive).length} / {listings.length}</p>
         </CardContent></Card>
       </div>
 
@@ -151,8 +151,8 @@ export default async function DashboardPage({
 
       <Section title="My listings" empty="You have not listed anything yet.">
         {listings.map((item) => (
-          <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
-            <Link href={`/items/${item.id}`} className="font-medium hover:underline">{item.title}</Link>
+          <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-sm">
+            <Link href={`/items/${item.id}`} className="min-w-0 font-medium break-words hover:underline">{item.title}</Link>
             <span className="text-muted-foreground">
               {item.isActive ? "Active" : "Inactive"} · {item.pendingCount} pending · {item.bookingCount} booking{item.bookingCount === 1 ? "" : "s"}
             </span>

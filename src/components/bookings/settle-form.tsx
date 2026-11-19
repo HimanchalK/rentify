@@ -19,10 +19,10 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
   const id = (name: string) => `${name}-${bookingId}`; // several forms share one page
 
   return (
-    <form action={formAction} className="w-full space-y-3 rounded-lg border p-3 sm:w-72">
+    <form action={formAction} className="w-full space-y-3 rounded-lg border bg-muted/40 p-4 sm:w-72">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="text-sm font-medium">Item returned? Settle the deposit</p>
-      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      {state.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
 
       <div className="space-y-1">
         <Label htmlFor={id("returnNote")}>Condition on return</Label>
@@ -48,7 +48,7 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
         {errors.reason && <p className="text-sm text-destructive">{errors.reason[0]}</p>}
       </div>
 
-      <Button type="submit" size="sm" disabled={pending}>
+      <Button type="submit" size="sm" className="w-full" disabled={pending}>
         {pending ? "Saving..." : "Settle return"}
       </Button>
     </form>
