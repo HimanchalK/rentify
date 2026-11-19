@@ -1,4 +1,5 @@
 import { VerifyForm } from "@/components/verification/verify-form";
+import { formatDateTime } from "@/lib/dates";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { findLatestRequestForUser } from "@/db/queries/verifications";
 import { requireUser } from "@/lib/auth/guards";
@@ -36,7 +37,7 @@ export default async function VerifyPage({
           ) : latest?.status === "pending" ? (
             <p>
               Your {DOCUMENT_TYPE_LABELS[latest.documentType].toLowerCase()} was submitted on{" "}
-              {latest.submittedAt.toLocaleDateString()} and is waiting for an admin to review it.
+              {formatDateTime(latest.submittedAt)} and is waiting for an admin to review it.
             </p>
           ) : (
             <>

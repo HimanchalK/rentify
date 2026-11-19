@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { findBookingForParticipant } from "@/db/queries/bookings";
 import { findReviewByReviewer } from "@/db/queries/reviews";
 import { requireUser } from "@/lib/auth/guards";
-import { formatDate, isOverdue } from "@/lib/dates";
+import { formatDate, formatDateTime, isOverdue } from "@/lib/dates";
 
 export const metadata = { title: "Booking | Rentify" };
 
@@ -18,10 +18,7 @@ const DEPOSIT_LABELS: Record<string, string> = {
   forfeited: "Kept by the owner",
 };
 
-// Timestamps (handover, return, settle) in the laptop's local time.
-function when(value: Date | null): string {
-  return value ? value.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "-";
-}
+const when = (value: Date | null) => (value ? formatDateTime(value) : "-");
 
 const rs = (value: string | null) => `Rs ${Number(value ?? 0).toLocaleString()}`;
 

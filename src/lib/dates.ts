@@ -36,6 +36,12 @@ export function formatDate(value: string | Date): string {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+// Timestamps (submitted, handed over, settled) in this machine's local time, in the same
+// "19 Nov 2026, 18:48" style everywhere instead of the browser's default locale.
+export function formatDateTime(value: Date): string {
+  return value.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+}
+
 // BR-16: overdue is worked out, never stored. A booking is overdue when it is still
 // active and its end date has passed.
 export function isOverdue(status: string, endDate: string): boolean {

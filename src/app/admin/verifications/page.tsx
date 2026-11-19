@@ -1,4 +1,5 @@
 import { RejectForm } from "@/components/verification/reject-form";
+import { formatDateTime } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { listPendingRequests } from "@/db/queries/verifications";
@@ -45,7 +46,7 @@ export default async function AdminVerificationsPage({
                 {request.userFullName} <span className="text-sm font-normal text-muted-foreground">({request.userEmail})</span>
               </CardTitle>
               <p className="text-sm text-muted-foreground">
-                {DOCUMENT_TYPE_LABELS[request.documentType]}, submitted {request.submittedAt.toLocaleString()}
+                {DOCUMENT_TYPE_LABELS[request.documentType]}, submitted {formatDateTime(request.submittedAt)}
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
