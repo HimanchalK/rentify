@@ -122,4 +122,5 @@ export type BookingDetail = Booking & {
   depositStatus: DepositStatus | null;
   depositRefunded: string | null;
   depositReason: string | null;
+  depositSettledAt: Date | null;
 };

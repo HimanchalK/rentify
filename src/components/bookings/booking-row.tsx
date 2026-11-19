@@ -36,7 +36,10 @@ export function BookingRow({
             {formatDate(booking.startDate)} to {formatDate(booking.endDate)} ·
             {" "}Rs {Number(booking.totalPrice).toLocaleString()} total
           </p>
-          <p className="text-sm text-muted-foreground">{counterpartyLabel}</p>
+          <p className="text-sm text-muted-foreground">
+            {counterpartyLabel} ·{" "}
+            <Link href={`/bookings/${booking.id}`} className="underline underline-offset-4">Details</Link>
+          </p>
 
           {booking.depositStatus && (
             <p className="text-xs text-muted-foreground">

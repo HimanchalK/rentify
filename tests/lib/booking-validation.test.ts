@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookingRequestSchema } from "@/lib/validation/booking";
+import { bookingRequestSchema, returnSettlementSchema } from "@/lib/validation/booking";
 import { daysFromToday, todayISO } from "@/lib/dates";
 
 const future = daysFromToday;
@@ -31,5 +31,31 @@ describe("bookingRequestSchema (BR-3)", () => {
   it("rejects malformed dates and a non-numeric item id", () => {
     expect(bookingRequestSchema.safeParse({ ...valid, startDate: "01/12/2026" }).success).toBe(false);
     expect(bookingRequestSchema.safeParse({ ...valid, itemId: "5 OR 1=1" }).success).toBe(false);
+  });
+});
+
+describe("returnSettlementSchema (RET-1)", () => {
+  const ok = { bookingId: "7", returnNote: "All parts returned.", refundAmount: "2000", reason: "" };
+  const parse = (extra: Record<string, string>) => returnSettlementSchema.safeParse({ ...ok, ...extra });
+
+  it("accepts whole and two-decimal amounts, keeping them as text", () => {
+    expect(parse({}).success).toBe(true);
+    const result = parse({ refundAmount: "1500.50" });
+    expect(result.success && result.data.refundAmount).toBe("1500.50");
+  });
+
+  it("rejects negative, over-precise and non-numeric amounts", () => {
+    for (const refundAmount of ["-1", "10.555", "abc", "", "1e3"]) {
+      expect(parse({ refundAmount }).success).toBe(false);
+    }
+  });
+
+  it("requires a condition note", () => {
+    expect(parse({ returnNote: "  " }).success).toBe(false);
+  });
+
+  it("limits the note and the reason to 500 characters", () => {
+    expect(parse({ returnNote: "x".repeat(501) }).success).toBe(false);
+    expect(parse({ reason: "x".repeat(501) }).success).toBe(false);
   });
 });

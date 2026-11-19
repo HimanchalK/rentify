@@ -7,7 +7,7 @@ import { createBooking, hasClashingBooking } from "@/db/queries/bookings";
 import { findItemById } from "@/db/queries/items";
 import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { totalPrice } from "@/lib/dates";
-import { bookingRequestSchema, settleSchema } from "@/lib/validation/booking";
+import { bookingRequestSchema, bookingIdSchema } from "@/lib/validation/booking";
 import { cancelBooking } from "@/services/booking-service";
 import type { FormState } from "@/types/forms";
 
@@ -48,7 +48,7 @@ export async function requestBookingAction(_prev: FormState, formData: FormData)
 export async function cancelBookingAction(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  const parsed = settleSchema.safeParse({ bookingId: formData.get("bookingId") });
+  const parsed = bookingIdSchema.safeParse({ bookingId: formData.get("bookingId") });
   if (!parsed.success) redirect("/bookings?error=unknown");
 
   const result = await cancelBooking(parsed.data.bookingId, user.id);

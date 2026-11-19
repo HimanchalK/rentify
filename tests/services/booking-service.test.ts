@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
-import { createBooking, findBookingById, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
+import { createBooking, findBookingById, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
 import { findDepositByBooking } from "@/db/queries/deposits";
 import { createItem } from "@/db/queries/items";
 import { approveBooking, cancelBooking, handOverBooking, rejectBooking } from "@/services/booking-service";
@@ -200,6 +200,15 @@ describe("booking lists and clash check", () => {
     expect(await listBookingsForOwner(ownerId)).toHaveLength(1);
     expect(await listBookingsForRenter(otherId)).toHaveLength(0);
     expect(await listBookingsForOwner(otherId)).toHaveLength(0);
+  });
+
+  it("opens a single booking for its renter and owner only (RET-2 detail page)", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    expect((await findBookingForParticipant(id, renterId))?.id).toBe(id);
+    expect((await findBookingForParticipant(id, ownerId))?.id).toBe(id);
+    expect(await findBookingForParticipant(id, otherId)).toBeNull();
   });
 
   it("includes the item, the other party and the deposit in the list", async () => {

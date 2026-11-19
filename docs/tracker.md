@@ -123,11 +123,11 @@ Spec: BOOK-1 to BOOK-5 (P0).
 
 Spec: RET-1 (P0), RET-2 (P1).
 
-- [ ] Deposit query functions, with tests
-- [ ] `return-service`: settle return in one transaction (booking completed, deposit final status, refund amount and reason)
-- [ ] Settle return page and action (condition note, refund amount, reason rule BR-12)
-- [ ] Test the rollback case: a failure mid-way changes nothing
-- [ ] Show deposit status and refunded amount on booking detail (RET-2)
+- [x] Deposit query functions, with tests
+- [x] `return-service`: settle return in one transaction (booking completed, deposit final status, refund amount and reason)
+- [x] Settle return page and action (condition note, refund amount, reason rule BR-12)
+- [x] Test the rollback case: a failure mid-way changes nothing
+- [x] Show deposit status and refunded amount on booking detail (RET-2)
 
 **Done when:** you can hand over, return, and settle with full, partial and zero refund, and each result is stored correctly.
 
@@ -201,3 +201,4 @@ Never cut: auth, verification, items, bookings with the exclusion constraint, de
 | 2026-11-19 | 6 | Bookings: queries, booking-service (approve/reject/cancel/hand over), My bookings and owner dashboard; tested in browser | AI draft, reviewed by developer |
 | 2026-11-19 | 6 | Fixes: ownership moved into UPDATE WHERE clauses, deposit amount copied in SQL (no SQL in service), `todayISO()` uses local date (new TZ test); added `pnpm typecheck` | AI draft (Claude Code), reviewed by developer |
 | 2026-11-19 | 1-5 | Checked Phases 1 to 5 against the code and tests and ticked them; left unticked: `ai-usage.md` (missing), ER diagram and DBeaver checks (manual, teammates) | AI check (Claude Code), reviewed by developer |
+| 2026-11-19 | 7 | Deposits and returns: `return-service` settles a return in one transaction (booking completed + deposit final status via SQL CASE, BR-12 enforced by CHECK constraints, rollback tested); settle form on dashboard; booking detail page (RET-2) | AI draft (Claude Code), reviewed by developer |

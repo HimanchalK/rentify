@@ -38,3 +38,33 @@ export async function findDepositByBooking(bookingId: string) {
   );
   return rows[0] ?? null;
 }
+
+/**
+ * Step 2 of settling a return (RET-1, BR-12): the deposit gets its final status. Only the
+ * database knows the deposit amount, so the status is worked out here with CASE:
+ *   refund = amount -> 'refunded'   (checked first, so a 0 deposit refunded 0 is "full")
+ *   refund = 0      -> 'forfeited'
+ *   otherwise       -> 'partially_refunded'
+ * The table's CHECK constraints reject a refund outside 0..amount, or a missing reason when
+ * money is kept. Only a 'held' deposit matches, so a settled one is never changed again.
+ */
+export async function settleDeposit(
+  bookingId: string,
+  refundAmount: string,
+  reason: string | null,
+  db: Db = defaultDb
+): Promise<{ status: string } | null> {
+  const rows = await db.query<{ status: string }>(
+    `UPDATE deposits
+     SET status = CASE WHEN $2::numeric = amount THEN 'refunded'
+                       WHEN $2::numeric = 0      THEN 'forfeited'
+                       ELSE 'partially_refunded' END,
+         refunded_amount = $2,
+         reason = $3,
+         settled_at = now()
+     WHERE booking_id = $1 AND status = 'held'
+     RETURNING status`,
+    [bookingId, refundAmount, reason]
+  );
+  return rows[0] ?? null;
+}

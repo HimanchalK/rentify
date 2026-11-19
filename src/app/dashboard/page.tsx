@@ -1,4 +1,5 @@
 import { BookingRow } from "@/components/bookings/booking-row";
+import { SettleForm } from "@/components/bookings/settle-form";
 import { Button } from "@/components/ui/button";
 import { listBookingsForOwner } from "@/db/queries/bookings";
 import { requireUser } from "@/lib/auth/guards";
@@ -13,6 +14,7 @@ const MESSAGES: Record<string, string> = {
   rejected: "Request rejected.",
   "handed-over": "Marked as handed over. The rental is now active.",
   cancelled: "The booking was cancelled and the deposit refunded.",
+  settled: "Return settled. The booking is completed and the deposit is closed.",
 };
 const ERRORS: Record<string, string> = {
   clash: "Those dates were taken by another approved booking, so nothing was changed.",
@@ -116,7 +118,7 @@ export default async function DashboardPage({
             key={booking.id}
             booking={booking}
             counterpartyLabel={`Renter: ${booking.renterName}`}
-            actions={<p className="text-xs text-muted-foreground">Returns are handled in the next step.</p>}
+            actions={<SettleForm bookingId={booking.id} depositAmount={booking.depositAmount ?? "0"} />}
           />
         ))}
       </Section>

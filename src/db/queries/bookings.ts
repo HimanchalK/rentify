@@ -16,7 +16,8 @@ const JOINED_COLUMNS = `${BOOKING_COLUMNS},
   owner.full_name  AS "ownerName",
   renter.full_name AS "renterName",
   d.amount AS "depositAmount", d.status AS "depositStatus",
-  d.refunded_amount AS "depositRefunded", d.reason AS "depositReason"`;
+  d.refunded_amount AS "depositRefunded", d.reason AS "depositReason",
+  d.settled_at AS "depositSettledAt"`;
 
 const JOINS = `FROM bookings b
   JOIN items i      ON i.id = b.item_id
@@ -164,4 +165,43 @@ export async function rejectOverlappingPending(
     [bookingId]
   );
   return rows.length;
+}
+
+// The booking detail page (RET-2): only the renter or the item's owner may open it.
+// Anyone else gets null, so the page shows a 404 and does not even confirm it exists.
+export async function findBookingForParticipant(
+  bookingId: string,
+  userId: string
+): Promise<BookingDetail | null> {
+  const rows = await query<BookingDetail>(
+    `SELECT ${JOINED_COLUMNS} ${JOINS}
+     WHERE b.id = $1 AND (b.renter_id = $2 OR i.owner_id = $2)`,
+    [bookingId, userId]
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Step 1 of settling a return (RET-1): the owner marks an ACTIVE booking as completed and
+ * records when it came back and in what condition. Owner and status are both in the
+ * WHERE clause, so anyone else, or a booking that is not out on rent, matches no row.
+ */
+export async function completeBookingAsOwner(
+  bookingId: string,
+  ownerId: string,
+  returnNote: string,
+  db: Db = defaultDb
+): Promise<{ id: string } | null> {
+  const rows = await db.query<{ id: string }>(
+    `UPDATE bookings b
+     SET status = 'completed', returned_at = now(), return_note = $3
+     FROM items i
+     WHERE b.id = $1
+       AND i.id = b.item_id
+       AND i.owner_id = $2
+       AND b.status = 'active'
+     RETURNING b.id`,
+    [bookingId, ownerId, returnNote]
+  );
+  return rows[0] ?? null;
 }
