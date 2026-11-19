@@ -18,13 +18,13 @@ export function BookingRow({
   const overdue = isOverdue(booking.status, booking.endDate);
 
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
+    <Card className="rounded-lg py-0 ring-border">
+      <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={booking.itemImage ?? "/placeholder.svg"} alt=""
-             className="h-16 w-16 shrink-0 rounded object-cover" />
+             className="size-20 shrink-0 rounded-md bg-muted object-cover" />
 
-        <div className="flex-1 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/items/${booking.itemId}`} className="font-medium hover:underline">
               {booking.itemTitle}
@@ -38,7 +38,7 @@ export function BookingRow({
           </p>
           <p className="text-sm text-muted-foreground">
             {counterpartyLabel} ·{" "}
-            <Link href={`/bookings/${booking.id}`} className="underline underline-offset-4">Details</Link>
+            <Link href={`/bookings/${booking.id}`} className="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground">Details</Link>
           </p>
 
           {booking.depositStatus && (
