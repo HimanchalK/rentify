@@ -15,9 +15,9 @@ export function RegisterForm() {
   const errors = state.fieldErrors ?? {};
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle className="font-heading text-2xl">Create your account</CardTitle>
+        <CardTitle className="font-heading text-section font-semibold tracking-tight">Create your account</CardTitle>
         <CardDescription>List items you are not using, or rent what you need.</CardDescription>
       </CardHeader>
       <form action={formAction}>
@@ -28,13 +28,13 @@ export function RegisterForm() {
           <AuthField id="password" label="Password" type="password" autoComplete="new-password" error={errors.password?.[0]} required />
           <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword?.[0]} required />
         </CardContent>
-        <CardFooter className="mt-6 flex flex-col gap-3">
+        <CardFooter className="mt-2 flex flex-col gap-4">
           <Button type="submit" className="w-full" disabled={pending}>
             {pending ? "Creating account..." : "Create account"}
           </Button>
           <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link href="/login" className="underline underline-offset-4">Log in</Link>
+            <Link href="/login" className="font-medium text-foreground underline underline-offset-4">Log in</Link>
           </p>
         </CardFooter>
       </form>

@@ -7,7 +7,7 @@ export const metadata = { title: "Create account | Rentify" };
 export default async function RegisterPage() {
   if (await getCurrentUser()) redirect("/");
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
+    <main className="flex flex-1 items-start justify-center px-4 py-12 sm:items-center">
       <RegisterForm />
     </main>
   );
