@@ -158,7 +158,7 @@ the booking's *Details* page.
 | `pnpm dev` | Development server on http://localhost:3000 |
 | `pnpm build` then `pnpm start` | Production build and server |
 | `pnpm test` | Vitest, against `rentify_test` (emptied before each test file) |
-| `pnpm typecheck` | TypeScript check (`tsc --noEmit`) |
+| `pnpm typecheck` | Generates Next.js route types, then checks TypeScript (`next typegen && tsc --noEmit`) |
 | `pnpm lint` | ESLint |
 | `pnpm migrate` / `pnpm migrate:test` | Apply new files in `db/migrations/` (safe to re-run) |
 | `pnpm seed` | Reload the demo data (deletes all current data) |
