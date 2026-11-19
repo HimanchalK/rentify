@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 import { reviewBookingAction } from "@/app/bookings/actions";
 import { Button } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
@@ -37,7 +39,7 @@ export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; rev
         <Label htmlFor="comment">Comment (optional)</Label>
         <textarea id="comment" name="comment" rows={3} maxLength={1000}
                   defaultValue={state.values?.comment ?? ""}
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" />
+                  className={cn(inputClassName, "h-auto py-2")} />
         {errors.comment && <p className="text-sm text-destructive">{errors.comment[0]}</p>}
       </div>
 

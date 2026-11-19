@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { submitVerificationAction } from "@/app/profile/verify/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
 import type { FormState } from "@/types/forms";
@@ -27,7 +27,7 @@ export function VerifyForm() {
           name="documentType"
           defaultValue=""
           required
-          className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+          className={inputClassName}
         >
           <option value="" disabled>Choose a document</option>
           {DOCUMENT_TYPES.map((type) => (

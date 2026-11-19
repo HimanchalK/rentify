@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { settleReturnAction } from "@/app/dashboard/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatRs } from "@/lib/money";
 import type { FormState } from "@/types/forms";
@@ -27,7 +28,7 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
         <Label htmlFor={id("returnNote")}>Condition on return</Label>
         <textarea id={id("returnNote")} name="returnNote" rows={2} required maxLength={500}
                   defaultValue={state.values?.returnNote ?? ""}
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" />
+                  className={cn(inputClassName, "h-auto py-2")} />
         {errors.returnNote && <p className="text-sm text-destructive">{errors.returnNote[0]}</p>}
       </div>
 

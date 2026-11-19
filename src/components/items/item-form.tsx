@@ -2,15 +2,14 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CONDITIONS, CONDITION_LABELS } from "@/lib/validation/item";
 import type { Category, ItemDetail } from "@/types/models";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
-
-const field = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -47,7 +46,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
           rows={4}
           maxLength={2000}
           defaultValue={value("description", item?.description)}
-          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+          className={cn(inputClassName, "h-auto py-2")}
         />
         {errors.description && <p className="text-sm text-destructive">{errors.description[0]}</p>}
       </div>
@@ -55,7 +54,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="categoryId">Category</Label>
-          <select id="categoryId" name="categoryId" required className={field}
+          <select id="categoryId" name="categoryId" required className={inputClassName}
                   defaultValue={value("categoryId", item?.categoryId)}>
             <option value="" disabled>Choose a category</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -65,7 +64,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
 
         <div className="space-y-2">
           <Label htmlFor="condition">Condition</Label>
-          <select id="condition" name="condition" required className={field}
+          <select id="condition" name="condition" required className={inputClassName}
                   defaultValue={value("condition", item?.condition)}>
             <option value="" disabled>Choose the condition</option>
             {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}

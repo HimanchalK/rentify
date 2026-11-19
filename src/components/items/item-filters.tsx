@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Category } from "@/types/models";
 import type { SearchInput } from "@/lib/validation/item";
-
-const field = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 
 // A plain GET form: the filters end up in the URL, so a search can be shared,
 // bookmarked and reloaded. No JavaScript needed.
@@ -19,7 +17,7 @@ export function ItemFilters({ categories, values }: { categories: Category[]; va
 
       <div className="space-y-1">
         <Label htmlFor="category">Category</Label>
-        <select id="category" name="category" className={field} defaultValue={values.category ?? ""}>
+        <select id="category" name="category" className={inputClassName} defaultValue={values.category ?? ""}>
           <option value="">Any category</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -52,7 +50,7 @@ export function ItemFilters({ categories, values }: { categories: Category[]; va
 
       <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
         <Button type="submit">Apply filters</Button>
-        <Link href="/items" className="inline-flex h-9 items-center rounded-md border px-4 text-sm hover:bg-accent">
+        <Link href="/items" className={buttonVariants({ variant: "outline" })}>
           Clear
         </Link>
       </div>
