@@ -2,6 +2,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/bookings/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate, isOverdue } from "@/lib/dates";
+import { formatRs } from "@/lib/money";
 import type { BookingDetail } from "@/types/models";
 
 // One booking, shown the same way on the renter's page and the owner's dashboard.
@@ -26,7 +27,7 @@ export function BookingRow({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/items/${booking.itemId}`} className="font-medium hover:underline">
+            <Link href={`/items/${booking.itemId}`} className="font-medium break-words hover:underline">
               {booking.itemTitle}
             </Link>
             <StatusBadge status={booking.status} overdue={overdue} />
@@ -34,19 +35,22 @@ export function BookingRow({
 
           <p className="text-sm text-muted-foreground">
             {formatDate(booking.startDate)} to {formatDate(booking.endDate)} ·
-            {" "}Rs {Number(booking.totalPrice).toLocaleString()} total
+            {" "}{formatRs(booking.totalPrice)} total
           </p>
           <p className="text-sm text-muted-foreground">
             {counterpartyLabel} ·{" "}
             <Link href={`/bookings/${booking.id}`} className="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground">Details</Link>
           </p>
 
-          {booking.depositStatus && (
-            <p className="text-xs text-muted-foreground">
-              Deposit Rs {Number(booking.depositAmount).toLocaleString()}:{" "}
+          {booking.depositStatus && Number(booking.depositAmount) === 0 && (
+            <p className="text-xs text-muted-foreground">No deposit</p>
+          )}
+          {booking.depositStatus && Number(booking.depositAmount) > 0 && (
+            <p className="line-clamp-2 text-xs text-muted-foreground" title={booking.depositReason ?? undefined}>
+              Deposit {formatRs(booking.depositAmount ?? 0)}:{" "}
               {booking.depositStatus === "held" ? "held" : `${booking.depositStatus.replace("_", " ")}`}
               {booking.depositStatus !== "held" && Number(booking.depositRefunded) > 0 &&
-                ` (Rs ${Number(booking.depositRefunded).toLocaleString()} returned)`}
+                ` (${formatRs(booking.depositRefunded ?? 0)} returned)`}
               {booking.depositReason && ` · ${booking.depositReason}`}
             </p>
           )}
