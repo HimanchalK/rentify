@@ -66,7 +66,7 @@ export default async function BookingDetailPage({
         <StatusBadge status={booking.status} overdue={isOverdue(booking.status, booking.endDate)} />
       </div>
 
-      <Card>
+      <Card className="py-0">
         <CardContent className="p-5">
           <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm [&_dd]:break-words">
             {rows.map(([label, value]) => (
@@ -82,7 +82,7 @@ export default async function BookingDetailPage({
       <section className="space-y-3">
         <h2 className="font-heading text-section font-semibold tracking-tight">Security deposit</h2>
         {booking.depositStatus ? (
-          <Card>
+          <Card className="py-0">
             <CardContent className="p-5">
               <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm [&_dd]:break-words">
                 <dt className="text-muted-foreground">Amount</dt>
@@ -117,7 +117,7 @@ export default async function BookingDetailPage({
         <section className="space-y-3">
           <h2 className="font-heading text-section font-semibold tracking-tight">Your review</h2>
           {myReview ? (
-            <Card>
+            <Card className="py-0">
               <CardContent className="space-y-1 p-5 text-sm">
                 <p>You rated {otherName} <StarRating value={myReview.rating} /></p>
                 {myReview.comment && <p className="whitespace-pre-line break-words text-muted-foreground">{myReview.comment}</p>}

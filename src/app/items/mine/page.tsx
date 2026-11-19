@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { listItemsByOwner } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
@@ -24,13 +25,13 @@ export default async function MyListingsPage() {
         </EmptyState>
       ) : (
         items.map((item) => (
-          <Card key={item.id}>
+          <Card key={item.id} className="py-0">
             <CardContent className="flex items-center gap-4 p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.image ?? "/placeholder.svg"} alt="" className="h-16 w-16 rounded object-cover" />
-              <div className="flex-1">
-                <Link href={`/items/${item.id}`} className="font-medium hover:underline">{item.title}</Link>
-                <p className="text-sm text-muted-foreground">
+              <img src={item.image ?? "/placeholder.svg"} alt="" className="size-16 shrink-0 rounded-md bg-muted object-cover" />
+              <div className="min-w-0 flex-1">
+                <Link href={`/items/${item.id}`} className="font-medium break-words hover:underline">{item.title}</Link>
+                <p className="truncate text-sm text-muted-foreground">
                   {item.categoryName} · {item.city} · {formatRs(item.pricePerDay)}/day
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -39,7 +40,7 @@ export default async function MyListingsPage() {
                   {item.pendingCount > 0 && ` · ${item.pendingCount} waiting for you`}
                 </p>
               </div>
-              <Link href={`/items/${item.id}/edit`} className="text-sm underline underline-offset-4">Edit</Link>
+              <Link href={`/items/${item.id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>Edit</Link>
             </CardContent>
           </Card>
         ))

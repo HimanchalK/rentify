@@ -83,15 +83,15 @@ export default async function DashboardPage({
 
       {/* DASH-2: totals from completed bookings only */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Card><CardContent className="space-y-1 p-5">
+        <Card className="py-0"><CardContent className="space-y-1 p-5">
           <p className="text-sm text-muted-foreground">Completed rentals</p>
           <p className="text-xl font-semibold tabular-nums sm:text-2xl">{summary.completedCount}</p>
         </CardContent></Card>
-        <Card><CardContent className="space-y-1 p-5">
+        <Card className="py-0"><CardContent className="space-y-1 p-5">
           <p className="text-sm text-muted-foreground">Rental income</p>
           <p className="text-xl font-semibold tabular-nums break-words sm:text-2xl">{formatRs(summary.totalIncome)}</p>
         </CardContent></Card>
-        <Card className="col-span-2 sm:col-span-1"><CardContent className="space-y-1 p-5">
+        <Card className="col-span-2 py-0 sm:col-span-1"><CardContent className="space-y-1 p-5">
           <p className="text-sm text-muted-foreground">Listings active</p>
           <p className="text-xl font-semibold tabular-nums sm:text-2xl">{listings.filter((l) => l.isActive).length} / {listings.length}</p>
         </CardContent></Card>

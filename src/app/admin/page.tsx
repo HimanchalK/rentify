@@ -33,7 +33,7 @@ export default async function AdminOverviewPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         {tiles.map(([label, value]) => (
-          <Card key={label}><CardContent className="space-y-1 p-5">
+          <Card key={label} className="py-0"><CardContent className="space-y-1 p-5">
             <p className="text-sm text-muted-foreground">{label}</p>
             <p className="text-2xl font-semibold tabular-nums">{value}</p>
           </CardContent></Card>
