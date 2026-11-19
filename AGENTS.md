@@ -93,3 +93,14 @@ purpose and confirm it goes red.
   (date, task, how it was done).
 - Explain what you changed and why in a few sentences. No silent refactors.
 - Never commit `.env.local`, `storage/` contents, or anything under `public/uploads/`.
+
+## UI work
+
+The visual layer may change freely. The wiring may not:
+- Never rename or remove a form field `name`, a hidden input, or a `<form action={...}>` handler.
+  Approve, reject, cancel, hand over, upload and search all depend on exact names
+  (`bookingId`, `requestId`, `itemId`, `isActive`, `images`, and the search filter names).
+- Never edit `src/db/`, `src/services/`, `src/lib/auth/`, `src/lib/validation/`, or any `actions.ts`.
+- Keep every page a server component unless it already has `"use client"`.
+- Changing tokens in `globals.css` is the cheapest way to shift the look; prefer that over
+  per-component colors. Never hard-code a hex value in a component.
