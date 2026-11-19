@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { listItemsByOwner } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
+import { formatRs } from "@/lib/money";
 import { EmptyState } from "@/components/layout/empty-state";
 
 export const metadata = { title: "My listings | Rentify" };
@@ -30,7 +31,7 @@ export default async function MyListingsPage() {
               <div className="flex-1">
                 <Link href={`/items/${item.id}`} className="font-medium hover:underline">{item.title}</Link>
                 <p className="text-sm text-muted-foreground">
-                  {item.categoryName} · {item.city} · Rs {Number(item.pricePerDay).toLocaleString()}/day
+                  {item.categoryName} · {item.city} · {formatRs(item.pricePerDay)}/day
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {item.isActive ? "Active" : "Deactivated"} · {item.bookingCount} booking

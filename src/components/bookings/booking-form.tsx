@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { countDays, todayISO } from "@/lib/dates";
+import { formatRs } from "@/lib/money";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
@@ -43,7 +44,7 @@ export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerD
 
       {days > 0 && (
         <p className="text-sm text-muted-foreground">
-          {days} day{days === 1 ? "" : "s"} · total Rs {total.toLocaleString()}
+          {days} day{days === 1 ? "" : "s"} · total {formatRs(total)}
         </p>
       )}
 

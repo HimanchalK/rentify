@@ -8,6 +8,7 @@ import { findBookingForParticipant } from "@/db/queries/bookings";
 import { findReviewByReviewer } from "@/db/queries/reviews";
 import { requireUser } from "@/lib/auth/guards";
 import { formatDate, formatDateTime, isOverdue } from "@/lib/dates";
+import { formatRs } from "@/lib/money";
 
 export const metadata = { title: "Booking | Rentify" };
 
@@ -19,8 +20,6 @@ const DEPOSIT_LABELS: Record<string, string> = {
 };
 
 const when = (value: Date | null) => (value ? formatDateTime(value) : "-");
-
-const rs = (value: string | null) => `Rs ${Number(value ?? 0).toLocaleString()}`;
 
 // RET-2: one booking, seen by its renter or the item's owner. Anyone else gets a 404,
 // because the query only returns the row when the user takes part in the booking.
@@ -44,7 +43,7 @@ export default async function BookingDetailPage({
   const otherName = isOwner ? booking.renterName : booking.ownerName;
   const rows: [string, React.ReactNode][] = [
     ["Dates", `${formatDate(booking.startDate)} to ${formatDate(booking.endDate)}`],
-    ["Total price", rs(booking.totalPrice)],
+    ["Total price", formatRs(booking.totalPrice)],
     ["Owner", booking.ownerName],
     ["Renter", booking.renterName],
     ["Handed over", when(booking.handedOverAt)],
@@ -87,13 +86,13 @@ export default async function BookingDetailPage({
             <CardContent className="p-4">
               <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
                 <dt className="text-muted-foreground">Amount</dt>
-                <dd>{rs(booking.depositAmount)}</dd>
+                <dd>{formatRs(booking.depositAmount ?? 0)}</dd>
                 <dt className="text-muted-foreground">Status</dt>
                 <dd>{DEPOSIT_LABELS[booking.depositStatus]}</dd>
                 {booking.depositStatus !== "held" && (
                   <>
                     <dt className="text-muted-foreground">Returned to renter</dt>
-                    <dd>{rs(booking.depositRefunded)}</dd>
+                    <dd>{formatRs(booking.depositRefunded ?? 0)}</dd>
                     <dt className="text-muted-foreground">Settled</dt>
                     <dd>{when(booking.depositSettledAt)}</dd>
                   </>
