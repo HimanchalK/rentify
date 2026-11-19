@@ -4,6 +4,7 @@ import { countBookingsByStatus, getAdminCounts, listOverdueRentals } from "@/db/
 import { requireRole } from "@/lib/auth/guards";
 import { formatDate } from "@/lib/dates";
 import type { BookingStatus } from "@/types/models";
+import { EmptyState } from "@/components/layout/empty-state";
 
 
 const STATUSES: BookingStatus[] = ["pending", "approved", "active", "completed", "rejected", "cancelled"];
@@ -27,7 +28,7 @@ export default async function AdminOverviewPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10">
-      <h1 className="font-heading text-2xl font-bold">Admin overview</h1>
+      <h1 className="font-heading text-title font-semibold tracking-tight">Admin overview</h1>
 
       <div className="grid gap-3 sm:grid-cols-3">
         {tiles.map(([label, value]) => (
@@ -44,7 +45,7 @@ export default async function AdminOverviewPage() {
       )}
 
       <section className="space-y-2">
-        <h2 className="font-heading text-lg font-semibold">Bookings by status</h2>
+        <h2 className="font-heading text-section font-semibold tracking-tight">Bookings by status</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {STATUSES.map((status) => (
             <div key={status} className="flex justify-between rounded-lg border p-3 text-sm">
@@ -57,9 +58,9 @@ export default async function AdminOverviewPage() {
 
       {/* ADM-2: active rentals past their end date (BR-16) */}
       <section className="space-y-2">
-        <h2 className="font-heading text-lg font-semibold">Overdue rentals</h2>
+        <h2 className="font-heading text-section font-semibold tracking-tight">Overdue rentals</h2>
         {overdue.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing is overdue.</p>
+          <EmptyState compact>Nothing is overdue.</EmptyState>
         ) : (
           overdue.map((rental) => (
             <div key={rental.id} className="flex flex-wrap justify-between gap-2 rounded-lg border p-3 text-sm">

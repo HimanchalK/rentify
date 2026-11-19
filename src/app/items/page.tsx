@@ -3,6 +3,7 @@ import { ItemCard } from "@/components/items/item-card";
 import { ItemFilters } from "@/components/items/item-filters";
 import { listCategories, searchItems } from "@/db/queries/items";
 import { searchSchema } from "@/lib/validation/item";
+import { EmptyState } from "@/components/layout/empty-state";
 
 export const metadata = { title: "Browse items | Rentify" };
 
@@ -31,15 +32,19 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-heading text-2xl font-bold">Browse items</h1>
+        <h1 className="font-heading text-title font-semibold tracking-tight">Browse items</h1>
         <Link href="/items/new" className="text-sm underline underline-offset-4">List an item</Link>
       </div>
 
       <ItemFilters categories={categories} values={filters} />
 
-      <p className="text-sm text-muted-foreground">
-        {total === 0 ? "No items match these filters." : `${total} item${total === 1 ? "" : "s"} found`}
-      </p>
+      {total === 0 ? (
+        <EmptyState title="No items match these filters" action={{ href: "/items", label: "Clear filters" }}>
+          Try a wider price range, another city or different dates.
+        </EmptyState>
+      ) : (
+        <p className="text-sm text-muted-foreground">{`${total} item${total === 1 ? "" : "s"} found`}</p>
+      )}
 
       {items.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

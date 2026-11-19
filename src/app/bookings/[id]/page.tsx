@@ -61,7 +61,7 @@ export default async function BookingDetailPage({
       {ok === "reviewed" && <p className="rounded-lg border bg-muted p-3 text-sm">Thanks, your review is posted.</p>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-heading text-2xl font-bold">
+        <h1 className="font-heading text-title font-semibold tracking-tight">
           <Link href={`/items/${booking.itemId}`} className="hover:underline">{booking.itemTitle}</Link>
         </h1>
         <StatusBadge status={booking.status} overdue={isOverdue(booking.status, booking.endDate)} />
@@ -81,7 +81,7 @@ export default async function BookingDetailPage({
       </Card>
 
       <section className="space-y-2">
-        <h2 className="font-heading text-lg font-semibold">Security deposit</h2>
+        <h2 className="font-heading text-section font-semibold tracking-tight">Security deposit</h2>
         {booking.depositStatus ? (
           <Card>
             <CardContent className="p-4">
@@ -116,7 +116,7 @@ export default async function BookingDetailPage({
 
       {booking.status === "completed" && (
         <section className="space-y-2">
-          <h2 className="font-heading text-lg font-semibold">Your review</h2>
+          <h2 className="font-heading text-section font-semibold tracking-tight">Your review</h2>
           {myReview ? (
             <Card>
               <CardContent className="space-y-1 p-4 text-sm">

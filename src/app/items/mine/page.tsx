@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { listItemsByOwner } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
+import { EmptyState } from "@/components/layout/empty-state";
 
 export const metadata = { title: "My listings | Rentify" };
 
@@ -12,12 +13,14 @@ export default async function MyListingsPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-8">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-heading text-2xl font-bold">My listings</h1>
+        <h1 className="font-heading text-title font-semibold tracking-tight">My listings</h1>
         <Link href="/items/new" className="text-sm underline underline-offset-4">List an item</Link>
       </div>
 
       {items.length === 0 ? (
-        <p className="text-muted-foreground">You have not listed anything yet.</p>
+        <EmptyState title="No listings yet" action={{ href: "/items/new", label: "List an item" }}>
+          You have not listed anything yet.
+        </EmptyState>
       ) : (
         items.map((item) => (
           <Card key={item.id}>

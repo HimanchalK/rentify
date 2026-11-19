@@ -6,6 +6,7 @@ import { listPendingRequests } from "@/db/queries/verifications";
 import { requireRole } from "@/lib/auth/guards";
 import { DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
 import { approveAction } from "./actions";
+import { EmptyState } from "@/components/layout/empty-state";
 
 
 const ERRORS: Record<string, string> = {
@@ -30,14 +31,14 @@ export default async function AdminVerificationsPage({
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-10">
-      <h1 className="font-heading text-2xl font-bold">Verification requests</h1>
+      <h1 className="font-heading text-title font-semibold tracking-tight">Verification requests</h1>
 
       {message && !erroredId && (
         <p role="alert" className="text-sm text-destructive">{message}</p>
       )}
 
       {requests.length === 0 ? (
-        <p className="text-muted-foreground">No requests are waiting for review.</p>
+        <EmptyState title="All caught up">No requests are waiting for review.</EmptyState>
       ) : (
         requests.map((request) => (
           <Card key={request.id}>

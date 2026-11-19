@@ -10,6 +10,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { CONDITION_LABELS } from "@/lib/validation/item";
 import { idSchema } from "@/lib/validation/verification";
 import { deleteItemAction, setActiveAction } from "../actions";
+import { EmptyState } from "@/components/layout/empty-state";
 
 const ERRORS: Record<string, string> = {
   "has-bookings": "This item has booking history, so it cannot be deleted. Deactivate it instead.",
@@ -74,7 +75,7 @@ export default async function ItemDetailPage({
         <div className="space-y-4">
           <div>
             <p className="text-sm text-muted-foreground">{item.categoryName} · {item.city}</p>
-            <h1 className="font-heading text-3xl font-bold">{item.title}</h1>
+            <h1 className="font-heading text-title font-semibold tracking-tight">{item.title}</h1>
             <p className="text-sm text-muted-foreground">
               {item.averageRating ? (
                 <>
@@ -141,15 +142,15 @@ export default async function ItemDetailPage({
 
       {item.description && (
         <section className="space-y-2">
-          <h2 className="font-heading text-lg font-semibold">Description</h2>
+          <h2 className="font-heading text-section font-semibold tracking-tight">Description</h2>
           <p className="whitespace-pre-line text-sm">{item.description}</p>
         </section>
       )}
 
       <section className="space-y-3">
-        <h2 className="font-heading text-lg font-semibold">Reviews</h2>
+        <h2 className="font-heading text-section font-semibold tracking-tight">Reviews</h2>
         {reviews.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No reviews yet.</p>
+          <EmptyState compact>No reviews yet.</EmptyState>
         ) : (
           reviews.map((review) => (
             <Card key={review.id}>

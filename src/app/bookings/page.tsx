@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { listBookingsForRenter } from "@/db/queries/bookings";
 import { requireUser } from "@/lib/auth/guards";
 import { cancelBookingAction } from "./actions";
+import { EmptyState } from "@/components/layout/empty-state";
 
 export const metadata = { title: "My bookings | Rentify" };
 
@@ -25,7 +26,7 @@ export default async function MyBookingsPage({
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-8">
-      <h1 className="font-heading text-2xl font-bold">My bookings</h1>
+      <h1 className="font-heading text-title font-semibold tracking-tight">My bookings</h1>
 
       {ok && MESSAGES[ok] && (
         <p className="rounded-lg border bg-muted p-3 text-sm">{MESSAGES[ok]}</p>
@@ -37,9 +38,9 @@ export default async function MyBookingsPage({
       )}
 
       {bookings.length === 0 ? (
-        <p className="text-muted-foreground">
+        <EmptyState title="No bookings yet" action={{ href: "/items", label: "Browse items" }}>
           You have not booked anything yet. Browse items to make your first request.
-        </p>
+        </EmptyState>
       ) : (
         bookings.map((booking) => (
           <BookingRow

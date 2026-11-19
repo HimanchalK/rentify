@@ -9,6 +9,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { isOverdue } from "@/lib/dates";
 import { cancelBookingAction } from "../bookings/actions";
 import { approveBookingAction, handOverAction, rejectBookingAction } from "./actions";
+import { EmptyState } from "@/components/layout/empty-state";
 
 export const metadata = { title: "Owner dashboard | Rentify" };
 
@@ -28,8 +29,8 @@ const ERRORS: Record<string, string> = {
 function Section({ title, empty, children }: { title: string; empty: string; children: React.ReactNode[] }) {
   return (
     <section className="space-y-3">
-      <h2 className="font-heading text-lg font-semibold">{title}</h2>
-      {children.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : children}
+      <h2 className="font-heading text-section font-semibold tracking-tight">{title}</h2>
+      {children.length === 0 ? <EmptyState compact>{empty}</EmptyState> : children}
     </section>
   );
 }
@@ -64,7 +65,7 @@ export default async function DashboardPage({
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
       <div>
-        <h1 className="font-heading text-2xl font-bold">Owner dashboard</h1>
+        <h1 className="font-heading text-title font-semibold tracking-tight">Owner dashboard</h1>
         <p className="text-sm text-muted-foreground">
           {pending.length} request{pending.length === 1 ? "" : "s"} waiting ·{" "}
           {active.length} out on rent
