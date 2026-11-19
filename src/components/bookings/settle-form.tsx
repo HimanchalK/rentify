@@ -5,6 +5,7 @@ import { settleReturnAction } from "@/app/dashboard/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatRs } from "@/lib/money";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
@@ -32,7 +33,7 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
 
       <div className="space-y-1">
         <Label htmlFor={id("refundAmount")}>
-          Refund (deposit Rs {Number(depositAmount).toLocaleString()})
+          Refund (deposit {formatRs(depositAmount)})
         </Label>
         <Input id={id("refundAmount")} name="refundAmount" type="number" required
                min={0} max={depositAmount} step="0.01"
