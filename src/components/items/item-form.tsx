@@ -28,9 +28,9 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
   // No encType on the form: with a Server Action, React sends it (files included) as
   // multipart/form-data by itself, and warns if encType is set by hand.
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-5">
       {item && <input type="hidden" name="itemId" value={item.id} />}
-      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      {state.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
 
       <div className="space-y-2">
         <Label htmlFor="title">Title</Label>
@@ -101,7 +101,9 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
         {errors.images && <p className="text-sm text-destructive">{errors.images[0]}</p>}
       </div>
 
-      <Button type="submit" disabled={pending}>{pending ? "Saving..." : submitLabel}</Button>
+      <div className="border-t pt-5">
+        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving..." : submitLabel}</Button>
+      </div>
     </form>
   );
 }

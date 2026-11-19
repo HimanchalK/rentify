@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ItemForm } from "@/components/items/item-form";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { findItemById, listCategories } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
 import { idSchema } from "@/lib/validation/verification";
@@ -23,7 +23,8 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-2xl">Edit listing</CardTitle>
+          <CardTitle className="font-heading text-title font-semibold tracking-tight">Edit listing</CardTitle>
+          <CardDescription className="break-words">{item.title}</CardDescription>
         </CardHeader>
         <CardContent>
           <ItemForm action={updateItemAction} categories={categories} item={item} submitLabel="Save changes" />

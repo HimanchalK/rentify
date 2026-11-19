@@ -14,7 +14,7 @@ export default async function NewItemPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-2xl">List an item</CardTitle>
+          <CardTitle className="font-heading text-title font-semibold tracking-tight">List an item</CardTitle>
           <CardDescription>Tell renters what it is, what it costs and where it is.</CardDescription>
         </CardHeader>
         <CardContent>
