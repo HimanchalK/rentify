@@ -10,6 +10,7 @@ import { isOverdue } from "@/lib/dates";
 import { cancelBookingAction } from "../bookings/actions";
 import { approveBookingAction, handOverAction, rejectBookingAction } from "./actions";
 import { EmptyState } from "@/components/layout/empty-state";
+import { formatRs } from "@/lib/money";
 
 export const metadata = { title: "Owner dashboard | Rentify" };
 
@@ -87,7 +88,7 @@ export default async function DashboardPage({
           <p className="text-sm text-muted-foreground">Completed rentals</p>
         </CardContent></Card>
         <Card><CardContent className="p-4">
-          <p className="text-2xl font-semibold">Rs {Number(summary.totalIncome).toLocaleString()}</p>
+          <p className="text-2xl font-semibold">{formatRs(summary.totalIncome)}</p>
           <p className="text-sm text-muted-foreground">Rental income</p>
         </CardContent></Card>
         <Card><CardContent className="p-4">

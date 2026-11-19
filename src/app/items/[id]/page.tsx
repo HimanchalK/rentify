@@ -11,6 +11,7 @@ import { CONDITION_LABELS } from "@/lib/validation/item";
 import { idSchema } from "@/lib/validation/verification";
 import { deleteItemAction, setActiveAction } from "../actions";
 import { EmptyState } from "@/components/layout/empty-state";
+import { formatRs } from "@/lib/money";
 
 const ERRORS: Record<string, string> = {
   "has-bookings": "This item has booking history, so it cannot be deleted. Deactivate it instead.",
@@ -37,8 +38,8 @@ export default async function ItemDetailPage({
   // the owner's rating is the average of everything they were rated, on any item.
   const [reviews, ownerRating] = await Promise.all([listReviewsForItem(item.id), userRating(item.ownerId)]);
 
-  const price = Number(item.pricePerDay).toLocaleString();
-  const deposit = Number(item.securityDeposit).toLocaleString();
+  const price = formatRs(item.pricePerDay);
+  const deposit = formatRs(item.securityDeposit);
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
@@ -90,8 +91,8 @@ export default async function ItemDetailPage({
 
           <Card>
             <CardContent className="space-y-1 p-4 text-sm">
-              <p><span className="text-2xl font-semibold">Rs {price}</span> <span className="text-muted-foreground">per day</span></p>
-              <p className="text-muted-foreground">Security deposit: Rs {deposit}</p>
+              <p><span className="text-2xl font-semibold">{price}</span> <span className="text-muted-foreground">per day</span></p>
+              <p className="text-muted-foreground">Security deposit: {deposit}</p>
               <p className="text-muted-foreground">Condition: {CONDITION_LABELS[item.condition]}</p>
               <p className="text-muted-foreground">
                 Listed by {item.ownerName}{item.ownerVerified ? " (verified)" : ""}
