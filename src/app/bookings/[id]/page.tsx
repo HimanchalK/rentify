@@ -53,22 +53,22 @@ export default async function BookingDetailPage({
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <Link href={isOwner ? "/dashboard" : "/bookings"} className="text-sm underline underline-offset-4">
-        Back to {isOwner ? "dashboard" : "my bookings"}
+      <Link href={isOwner ? "/dashboard" : "/bookings"} className="w-fit text-sm text-muted-foreground transition-colors hover:text-foreground">
+        ← Back to {isOwner ? "dashboard" : "my bookings"}
       </Link>
 
       {ok === "reviewed" && <p className="rounded-lg border bg-muted p-3 text-sm">Thanks, your review is posted.</p>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-heading text-title font-semibold tracking-tight">
+        <h1 className="min-w-0 font-heading text-title font-semibold tracking-tight break-words">
           <Link href={`/items/${booking.itemId}`} className="hover:underline">{booking.itemTitle}</Link>
         </h1>
         <StatusBadge status={booking.status} overdue={isOverdue(booking.status, booking.endDate)} />
       </div>
 
       <Card>
-        <CardContent className="p-4">
-          <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
+        <CardContent className="p-5">
+          <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm [&_dd]:break-words">
             {rows.map(([label, value]) => (
               <div key={label} className="contents">
                 <dt className="text-muted-foreground">{label}</dt>
@@ -79,12 +79,12 @@ export default async function BookingDetailPage({
         </CardContent>
       </Card>
 
-      <section className="space-y-2">
+      <section className="space-y-3">
         <h2 className="font-heading text-section font-semibold tracking-tight">Security deposit</h2>
         {booking.depositStatus ? (
           <Card>
-            <CardContent className="p-4">
-              <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <CardContent className="p-5">
+              <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm [&_dd]:break-words">
                 <dt className="text-muted-foreground">Amount</dt>
                 <dd>{formatRs(booking.depositAmount ?? 0)}</dd>
                 <dt className="text-muted-foreground">Status</dt>
@@ -114,13 +114,13 @@ export default async function BookingDetailPage({
       </section>
 
       {booking.status === "completed" && (
-        <section className="space-y-2">
+        <section className="space-y-3">
           <h2 className="font-heading text-section font-semibold tracking-tight">Your review</h2>
           {myReview ? (
             <Card>
-              <CardContent className="space-y-1 p-4 text-sm">
+              <CardContent className="space-y-1 p-5 text-sm">
                 <p>You rated {otherName} <StarRating value={myReview.rating} /></p>
-                {myReview.comment && <p className="text-muted-foreground">{myReview.comment}</p>}
+                {myReview.comment && <p className="whitespace-pre-line break-words text-muted-foreground">{myReview.comment}</p>}
               </CardContent>
             </Card>
           ) : (

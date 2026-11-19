@@ -16,16 +16,16 @@ export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; rev
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="space-y-3 rounded-lg border p-4">
+    <form action={formAction} className="space-y-4 rounded-lg border p-5">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="font-medium">How was it renting with {revieweeName}?</p>
-      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      {state.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
 
-      <fieldset className="space-y-1">
+      <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Rating</legend>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="flex items-center gap-1 text-sm">
+            <label key={n} className="flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/10">
               <input type="radio" name="rating" value={n} required
                      defaultChecked={state.values?.rating === String(n)} />
               {n}★
