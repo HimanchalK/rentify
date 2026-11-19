@@ -30,11 +30,11 @@ export default async function AdminVerificationsPage({
   const message = error ? (ERRORS[error] ?? "Something went wrong.") : undefined;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-10">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
       <h1 className="font-heading text-title font-semibold tracking-tight">Verification requests</h1>
 
       {message && !erroredId && (
-        <p role="alert" className="text-sm text-destructive">{message}</p>
+        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{message}</p>
       )}
 
       {requests.length === 0 ? (
@@ -43,8 +43,8 @@ export default async function AdminVerificationsPage({
         requests.map((request) => (
           <Card key={request.id}>
             <CardHeader>
-              <CardTitle className="text-lg">
-                {request.userFullName} <span className="text-sm font-normal text-muted-foreground">({request.userEmail})</span>
+              <CardTitle className="min-w-0 text-base font-semibold break-words">
+                {request.userFullName} <span className="text-sm font-normal break-all text-muted-foreground">({request.userEmail})</span>
               </CardTitle>
               <p className="text-sm text-muted-foreground">
                 {DOCUMENT_TYPE_LABELS[request.documentType]}, submitted {formatDateTime(request.submittedAt)}
@@ -56,7 +56,7 @@ export default async function AdminVerificationsPage({
                 <img
                   src={`/admin/verifications/${request.id}/document`}
                   alt={`ID document of ${request.userFullName}`}
-                  className="max-h-64 rounded-lg border"
+                  className="max-h-64 rounded-md border bg-muted"
                 />
               </a>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start">

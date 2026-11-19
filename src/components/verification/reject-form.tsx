@@ -15,7 +15,7 @@ export function RejectForm({ requestId, error }: { requestId: string; error?: st
           minLength={3}
           maxLength={500}
         />
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
       </div>
       <Button type="submit" variant="outline">Reject</Button>
     </form>

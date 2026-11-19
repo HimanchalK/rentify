@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { countBookingsByStatus, getAdminCounts, listOverdueRentals } from "@/db/queries/admin";
 import { requireRole } from "@/lib/auth/guards";
@@ -27,44 +28,44 @@ export default async function AdminOverviewPage() {
   ];
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-8">
       <h1 className="font-heading text-title font-semibold tracking-tight">Admin overview</h1>
 
       <div className="grid gap-3 sm:grid-cols-3">
         {tiles.map(([label, value]) => (
-          <Card key={label}><CardContent className="p-4">
-            <p className="text-2xl font-semibold">{value}</p>
+          <Card key={label}><CardContent className="space-y-1 p-5">
             <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="text-2xl font-semibold tabular-nums">{value}</p>
           </CardContent></Card>
         ))}
       </div>
       {counts.pendingVerifications > 0 && (
-        <Link href="/admin/verifications" className="text-sm underline underline-offset-4">
+        <Link href="/admin/verifications" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
           Review pending verifications
         </Link>
       )}
 
-      <section className="space-y-2">
+      <section className="space-y-3">
         <h2 className="font-heading text-section font-semibold tracking-tight">Bookings by status</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {STATUSES.map((status) => (
-            <div key={status} className="flex justify-between rounded-lg border p-3 text-sm">
+            <div key={status} className="flex justify-between rounded-lg border px-4 py-3 text-sm">
               <span className="capitalize">{status}</span>
-              <span className="font-semibold">{byStatus[status] ?? 0}</span>
+              <span className="font-semibold tabular-nums">{byStatus[status] ?? 0}</span>
             </div>
           ))}
         </div>
       </section>
 
       {/* ADM-2: active rentals past their end date (BR-16) */}
-      <section className="space-y-2">
+      <section className="space-y-3">
         <h2 className="font-heading text-section font-semibold tracking-tight">Overdue rentals</h2>
         {overdue.length === 0 ? (
           <EmptyState compact>Nothing is overdue.</EmptyState>
         ) : (
           overdue.map((rental) => (
-            <div key={rental.id} className="flex flex-wrap justify-between gap-2 rounded-lg border p-3 text-sm">
-              <span>
+            <div key={rental.id} className="flex flex-wrap justify-between gap-2 rounded-lg border px-4 py-3 text-sm">
+              <span className="min-w-0 break-words">
                 <span className="font-medium">{rental.itemTitle}</span>{" "}
                 <span className="text-muted-foreground">
                   · owner {rental.ownerName} · renter {rental.renterName}
