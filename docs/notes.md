@@ -94,10 +94,11 @@ rentify/
 │   ├── migrate.mjs                # runs new migration files, records them in schema_migrations
 │   └── seed.mjs                   # runs db/seed.sql
 │
-├── public/
-│   └── uploads/                   # uploaded images (git-ignored)
-│       ├── items/
-│       └── verification/
+├── public/                        # static files only (placeholder image)
+│
+├── storage/                       # uploaded files, git-ignored, NOT served from public/
+│   ├── items/                     # item photos, served by /media/items/<file>
+│   └── verification/              # ID documents, served to admins only
 │
 ├── src/
 │   ├── proxy.ts                   # quick redirect when there is no session cookie
@@ -184,7 +185,7 @@ Rules of thumb:
 - Deposits are **simulated**: tracked in the database only (held, refunded, partially refunded, forfeited).
 - Double booking is prevented **by the database** (exclusion constraint), not only by application code.
 - Hand-written numbered SQL migrations, no auto-generated tooling.
-- Images saved to `public/uploads`, with paths stored in the database.
+- Uploads saved under `storage/` (not `public/`, which is not re-read after a build), with paths stored in the database.
 - "Overdue" is derived (active booking whose end date has passed), not a stored status.
 
 ## 8. Database overview

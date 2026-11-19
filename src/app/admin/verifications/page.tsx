@@ -6,7 +6,6 @@ import { requireRole } from "@/lib/auth/guards";
 import { DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
 import { approveAction } from "./actions";
 
-export const metadata = { title: "Verification requests | Rentify" };
 
 const ERRORS: Record<string, string> = {
   reason: "Give a short reason for rejecting.",
@@ -14,6 +13,8 @@ const ERRORS: Record<string, string> = {
   invalid: "That request could not be found.",
 };
 
+// No page-specific title on purpose: a non-admin's 404 response would still carry it
+// and hint that the page exists. The root title "Rentify" is used instead.
 export default async function AdminVerificationsPage({
   searchParams,
 }: {

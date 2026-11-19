@@ -149,14 +149,14 @@ Spec: REV-1, REV-2, DASH-1 (P0), DASH-2, ADM-1 (P1).
 Goal: make it look finished and make sure nothing breaks in front of the examiner.
 
 - [ ] Consistent layout, spacing, colors and shadcn component usage on every page
-- [ ] Empty states ("No items yet", "No reviews yet"), loading states, clear error messages
+- [x] Empty states ("No items yet", "No reviews yet"), loading states, clear error messages
 - [ ] Mobile-friendly check (optional) and laptop-screen check (required)
-- [ ] Security pass: scan the code for string-built SQL, check every action for auth and ownership, check upload limits
-- [ ] Fill test gaps listed in the spec section 7
-- [ ] Overdue report for admin (P2), only if time remains
+- [x] Security pass: scan the code for string-built SQL, check every action for auth and ownership, check upload limits
+- [x] Fill test gaps listed in the spec section 7
+- [x] Overdue report for admin (P2), only if time remains
 - [ ] Reseed a clean database and run through the full demo script twice
-- [ ] Remove unused code and files, check `.env` is not committed
-- [ ] Add a README with setup steps (install, create DB, migrate, seed, run)
+- [x] Remove unused code and files, check `.env` is not committed
+- [x] Add a README with setup steps (install, create DB, migrate, seed, run)
 
 **Done when:** a fresh clone can be set up from the README and the demo runs without surprises.
 
@@ -203,3 +203,4 @@ Never cut: auth, verification, items, bookings with the exclusion constraint, de
 | 2026-11-19 | 1-5 | Checked Phases 1 to 5 against the code and tests and ticked them; left unticked: `ai-usage.md` (missing), ER diagram and DBeaver checks (manual, teammates) | AI check (Claude Code), reviewed by developer |
 | 2026-11-19 | 7 | Deposits and returns: `return-service` settles a return in one transaction (booking completed + deposit final status via SQL CASE, BR-12 enforced by CHECK constraints, rollback tested); settle form on dashboard; booking detail page (RET-2) | AI draft (Claude Code), reviewed by developer |
 | 2026-11-19 | 8 | Reviews (BR-13 checked inside one INSERT ... SELECT), ratings on item page incl. owner rating (BR-14), review form on booking detail, dashboard totals and listings, admin overview | AI draft (Claude Code), reviewed by developer |
+| 2026-11-19 | 9 | Security pass (no string-built SQL, every action guarded, uploads limited), BR-2 moved into createBooking, login/guard tests, admin overdue report, home page, error/404 pages, unused files removed, README; mobile-width overflow check done | AI draft (Claude Code), reviewed by developer |

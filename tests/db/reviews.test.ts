@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { countBookingsByStatus, getAdminCounts } from "@/db/queries/admin";
+import { countBookingsByStatus, getAdminCounts, listOverdueRentals } from "@/db/queries/admin";
 import { createBooking as requestBooking, ownerSummary } from "@/db/queries/bookings";
 import { createItem } from "@/db/queries/items";
 import { createReview, findReviewByReviewer, listReviewsForItem, userRating } from "@/db/queries/reviews";
 import { approveBooking, handOverBooking } from "@/services/booking-service";
+import { daysFromToday } from "@/lib/dates";
 import { settleReturn } from "@/services/return-service";
 import { resetDb } from "../helpers/db";
 import { createCategory, createUser } from "../helpers/factories";
@@ -123,5 +124,25 @@ describe("dashboard and admin numbers (DASH-2, ADM-1)", () => {
 
     expect(await getAdminCounts()).toEqual({ users: 3, items: 1, pendingVerifications: 0 });
     expect(await countBookingsByStatus()).toEqual({ completed: 1, pending: 1 });
+  });
+
+  it("lists active rentals whose end date has passed, oldest due first (ADM-2, BR-16)", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const rent = async (start: string, end: string) => {
+      const { id } = await createBooking({ itemId, renterId, startDate: start, endDate: end, totalPrice: 100 });
+      await approveBooking(id, ownerId);
+      await handOverBooking(id, ownerId);
+      return id;
+    };
+    const late = await rent(daysFromToday(-10), daysFromToday(-5));
+    const lastDayToday = await rent(daysFromToday(-2), daysFromToday(0)); // due today: not late yet
+    const returnedLate = await rent(daysFromToday(-20), daysFromToday(-15));
+    await settleReturn({ bookingId: returnedLate, ownerId, returnNote: "Back.", refundAmount: "2000", reason: "" });
+    const veryLate = await rent(daysFromToday(-30), daysFromToday(-25));
+
+    const overdue = await listOverdueRentals();
+    expect(overdue.map((b) => b.id)).toEqual([veryLate, late]);
+    expect(overdue[0].daysLate).toBe(25);
+    expect(overdue.map((b) => b.id)).not.toContain(lastDayToday);
   });
 });

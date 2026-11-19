@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { countBookingsByStatus, getAdminCounts } from "@/db/queries/admin";
+import { countBookingsByStatus, getAdminCounts, listOverdueRentals } from "@/db/queries/admin";
 import { requireRole } from "@/lib/auth/guards";
+import { formatDate } from "@/lib/dates";
 import type { BookingStatus } from "@/types/models";
 
-export const metadata = { title: "Admin overview | Rentify" };
 
 const STATUSES: BookingStatus[] = ["pending", "approved", "active", "completed", "rejected", "cancelled"];
 
 // ADM-1: a simple overview of the whole site, for admins only.
+// No page-specific title on purpose: a non-admin's 404 response would still carry it
+// and hint that the page exists. The root title "Rentify" is used instead.
 export default async function AdminOverviewPage() {
   await requireRole("admin"); // anyone else gets a 404
-  const [counts, byStatus] = await Promise.all([getAdminCounts(), countBookingsByStatus()]);
+  const [counts, byStatus, overdue] = await Promise.all([
+    getAdminCounts(),
+    countBookingsByStatus(),
+    listOverdueRentals(),
+  ]);
 
   const tiles: [string, number][] = [
     ["Users", counts.users],
@@ -47,6 +53,28 @@ export default async function AdminOverviewPage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* ADM-2: active rentals past their end date (BR-16) */}
+      <section className="space-y-2">
+        <h2 className="font-heading text-lg font-semibold">Overdue rentals</h2>
+        {overdue.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nothing is overdue.</p>
+        ) : (
+          overdue.map((rental) => (
+            <div key={rental.id} className="flex flex-wrap justify-between gap-2 rounded-lg border p-3 text-sm">
+              <span>
+                <span className="font-medium">{rental.itemTitle}</span>{" "}
+                <span className="text-muted-foreground">
+                  · owner {rental.ownerName} · renter {rental.renterName}
+                </span>
+              </span>
+              <span className="text-destructive">
+                due {formatDate(rental.endDate)} ({rental.daysLate} day{rental.daysLate === 1 ? "" : "s"} late)
+              </span>
+            </div>
+          ))
+        )}
       </section>
     </main>
   );
