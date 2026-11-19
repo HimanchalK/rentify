@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" xmlns:c2pa="http://c2pa.org/manifest">
-  <rect width="640" height="480" fill="#e5e7eb"/>
+  <rect width="640" height="480" fill="none"/>
   <rect x="236" y="150" width="168" height="120" rx="12" fill="none" stroke="#9ca3af" stroke-width="8"/>
   <circle cx="284" cy="192" r="14" fill="#9ca3af"/>
   <path d="M244 262 l48 -50 l34 34 l22 -22 l44 38 z" fill="#9ca3af"/>
