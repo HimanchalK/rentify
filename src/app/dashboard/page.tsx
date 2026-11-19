@@ -1,7 +1,10 @@
 import { BookingRow } from "@/components/bookings/booking-row";
 import { SettleForm } from "@/components/bookings/settle-form";
 import { Button } from "@/components/ui/button";
-import { listBookingsForOwner } from "@/db/queries/bookings";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { listBookingsForOwner, ownerSummary } from "@/db/queries/bookings";
+import { listItemsByOwner } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
 import { isOverdue } from "@/lib/dates";
 import { cancelBookingAction } from "../bookings/actions";
@@ -37,7 +40,12 @@ export default async function DashboardPage({
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
   const user = await requireUser();
-  const [bookings, { ok, error }] = await Promise.all([listBookingsForOwner(user.id), searchParams]);
+  const [bookings, listings, summary, { ok, error }] = await Promise.all([
+    listBookingsForOwner(user.id),
+    listItemsByOwner(user.id),
+    ownerSummary(user.id),
+    searchParams,
+  ]);
 
   const pending = bookings.filter((b) => b.status === "pending");
   const approved = bookings.filter((b) => b.status === "approved");
@@ -70,6 +78,22 @@ export default async function DashboardPage({
           {ERRORS[error]}
         </p>
       )}
+
+      {/* DASH-2: totals from completed bookings only */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Card><CardContent className="p-4">
+          <p className="text-2xl font-semibold">{summary.completedCount}</p>
+          <p className="text-sm text-muted-foreground">Completed rentals</p>
+        </CardContent></Card>
+        <Card><CardContent className="p-4">
+          <p className="text-2xl font-semibold">Rs {Number(summary.totalIncome).toLocaleString()}</p>
+          <p className="text-sm text-muted-foreground">Rental income</p>
+        </CardContent></Card>
+        <Card><CardContent className="p-4">
+          <p className="text-2xl font-semibold">{listings.filter((l) => l.isActive).length} / {listings.length}</p>
+          <p className="text-sm text-muted-foreground">Listings active</p>
+        </CardContent></Card>
+      </div>
 
       <Section title="Requests waiting for you" empty="No requests are waiting.">
         {pending.map((booking) => (
@@ -120,6 +144,17 @@ export default async function DashboardPage({
             counterpartyLabel={`Renter: ${booking.renterName}`}
             actions={<SettleForm bookingId={booking.id} depositAmount={booking.depositAmount ?? "0"} />}
           />
+        ))}
+      </Section>
+
+      <Section title="My listings" empty="You have not listed anything yet.">
+        {listings.map((item) => (
+          <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+            <Link href={`/items/${item.id}`} className="font-medium hover:underline">{item.title}</Link>
+            <span className="text-muted-foreground">
+              {item.isActive ? "Active" : "Inactive"} · {item.pendingCount} pending · {item.bookingCount} booking{item.bookingCount === 1 ? "" : "s"}
+            </span>
+          </div>
         ))}
       </Section>
 

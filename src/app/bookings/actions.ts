@@ -3,11 +3,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isUniqueViolation } from "@/db/errors";
 import { createBooking, hasClashingBooking } from "@/db/queries/bookings";
 import { findItemById } from "@/db/queries/items";
+import { createReview } from "@/db/queries/reviews";
 import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { totalPrice } from "@/lib/dates";
 import { bookingRequestSchema, bookingIdSchema } from "@/lib/validation/booking";
+import { reviewSchema } from "@/lib/validation/review";
 import { cancelBooking } from "@/services/booking-service";
 import type { FormState } from "@/types/forms";
 
@@ -57,4 +60,28 @@ export async function cancelBookingAction(formData: FormData): Promise<void> {
 
   const back = formData.get("back") === "dashboard" ? "/dashboard" : "/bookings";
   redirect(result === "done" ? `${back}?ok=cancelled` : `${back}?error=not-allowed`);
+}
+
+// REV-1: the renter or the owner reviews the other person after a completed booking.
+export async function reviewBookingAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+
+  const raw = Object.fromEntries(formData) as Record<string, string>;
+  const values = { rating: raw.rating ?? "", comment: raw.comment ?? "" };
+
+  const parsed = reviewSchema.safeParse(raw);
+  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+
+  let created;
+  try {
+    // BR-13 (completed booking, reviewer took part) is checked inside the INSERT itself.
+    created = await createReview({ ...parsed.data, reviewerId: user.id });
+  } catch (err) {
+    if (isUniqueViolation(err)) return { error: "You have already reviewed this booking.", values };
+    throw err;
+  }
+  if (!created) return { error: "You can only review a completed booking you took part in.", values };
+
+  revalidatePath(`/bookings/${parsed.data.bookingId}`);
+  redirect(`/bookings/${parsed.data.bookingId}?ok=reviewed`);
 }

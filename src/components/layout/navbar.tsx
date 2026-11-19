@@ -17,7 +17,10 @@ export async function Navbar() {
           {user ? (
             <>
               {user.role === "admin" ? (
-                <Link href="/admin/verifications" className="text-sm hover:underline">Verifications</Link>
+                <>
+                  <Link href="/admin" className="text-sm hover:underline">Overview</Link>
+                  <Link href="/admin/verifications" className="text-sm hover:underline">Verifications</Link>
+                </>
               ) : (
                 <>
                   <Link href="/bookings" className="text-sm hover:underline">My bookings</Link>

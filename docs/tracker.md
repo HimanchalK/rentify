@@ -135,12 +135,12 @@ Spec: RET-1 (P0), RET-2 (P1).
 
 Spec: REV-1, REV-2, DASH-1 (P0), DASH-2, ADM-1 (P1).
 
-- [ ] Review query functions, with tests (BR-13, one review per person per booking)
-- [ ] Review form after completed bookings
-- [ ] Ratings on item pages and user profiles (using the `item_ratings` view)
-- [ ] Owner dashboard: my listings, incoming requests by status, active rentals with overdue highlighting
-- [ ] Dashboard summary numbers (P1)
-- [ ] Admin overview counts (P1)
+- [x] Review query functions, with tests (BR-13, one review per person per booking)
+- [x] Review form after completed bookings
+- [x] Ratings on item pages and user profiles (using the `item_ratings` view)
+- [x] Owner dashboard: my listings, incoming requests by status, active rentals with overdue highlighting
+- [x] Dashboard summary numbers (P1)
+- [x] Admin overview counts (P1)
 
 **Done when:** the entire demo flow from the notes works end to end, from registration to review, with correct ratings.
 
@@ -202,3 +202,4 @@ Never cut: auth, verification, items, bookings with the exclusion constraint, de
 | 2026-11-19 | 6 | Fixes: ownership moved into UPDATE WHERE clauses, deposit amount copied in SQL (no SQL in service), `todayISO()` uses local date (new TZ test); added `pnpm typecheck` | AI draft (Claude Code), reviewed by developer |
 | 2026-11-19 | 1-5 | Checked Phases 1 to 5 against the code and tests and ticked them; left unticked: `ai-usage.md` (missing), ER diagram and DBeaver checks (manual, teammates) | AI check (Claude Code), reviewed by developer |
 | 2026-11-19 | 7 | Deposits and returns: `return-service` settles a return in one transaction (booking completed + deposit final status via SQL CASE, BR-12 enforced by CHECK constraints, rollback tested); settle form on dashboard; booking detail page (RET-2) | AI draft (Claude Code), reviewed by developer |
+| 2026-11-19 | 8 | Reviews (BR-13 checked inside one INSERT ... SELECT), ratings on item page incl. owner rating (BR-14), review form on booking detail, dashboard totals and listings, admin overview | AI draft (Claude Code), reviewed by developer |

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingForm } from "@/components/bookings/booking-form";
+import { StarRating } from "@/components/reviews/star-rating";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { findItemById } from "@/db/queries/items";
+import { listReviewsForItem, userRating } from "@/db/queries/reviews";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CONDITION_LABELS } from "@/lib/validation/item";
 import { idSchema } from "@/lib/validation/verification";
@@ -29,6 +31,10 @@ export default async function ItemDetailPage({
   const isOwner = user?.id === item.ownerId;
   // A deactivated listing stays visible to its owner only.
   if (!item.isActive && !isOwner) notFound();
+
+  // BR-14: the item's rating comes from the item_ratings view (item.averageRating);
+  // the owner's rating is the average of everything they were rated, on any item.
+  const [reviews, ownerRating] = await Promise.all([listReviewsForItem(item.id), userRating(item.ownerId)]);
 
   const price = Number(item.pricePerDay).toLocaleString();
   const deposit = Number(item.securityDeposit).toLocaleString();
@@ -70,9 +76,14 @@ export default async function ItemDetailPage({
             <p className="text-sm text-muted-foreground">{item.categoryName} · {item.city}</p>
             <h1 className="font-heading text-3xl font-bold">{item.title}</h1>
             <p className="text-sm text-muted-foreground">
-              {item.averageRating
-                ? `${Number(item.averageRating).toFixed(1)} from ${item.reviewCount} review${item.reviewCount === 1 ? "" : "s"}`
-                : "No reviews yet"}
+              {item.averageRating ? (
+                <>
+                  <StarRating value={item.averageRating} /> from {item.reviewCount} review
+                  {item.reviewCount === 1 ? "" : "s"}
+                </>
+              ) : (
+                "No reviews yet"
+              )}
             </p>
           </div>
 
@@ -83,6 +94,14 @@ export default async function ItemDetailPage({
               <p className="text-muted-foreground">Condition: {CONDITION_LABELS[item.condition]}</p>
               <p className="text-muted-foreground">
                 Listed by {item.ownerName}{item.ownerVerified ? " (verified)" : ""}
+              </p>
+              <p className="text-muted-foreground">
+                Owner rating:{" "}
+                {ownerRating.average ? (
+                  <><StarRating value={ownerRating.average} /> ({ownerRating.count})</>
+                ) : (
+                  "not rated yet"
+                )}
               </p>
             </CardContent>
           </Card>
@@ -126,6 +145,28 @@ export default async function ItemDetailPage({
           <p className="whitespace-pre-line text-sm">{item.description}</p>
         </section>
       )}
+
+      <section className="space-y-3">
+        <h2 className="font-heading text-lg font-semibold">Reviews</h2>
+        {reviews.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No reviews yet.</p>
+        ) : (
+          reviews.map((review) => (
+            <Card key={review.id}>
+              <CardContent className="space-y-1 p-4 text-sm">
+                <p>
+                  <StarRating value={review.rating} />{" "}
+                  <span className="text-muted-foreground">
+                    by {review.reviewerName} ·{" "}
+                    {review.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                  </span>
+                </p>
+                {review.comment && <p>{review.comment}</p>}
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </section>
     </main>
   );
 }

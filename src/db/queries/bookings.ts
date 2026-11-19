@@ -205,3 +205,17 @@ export async function completeBookingAsOwner(
   );
   return rows[0] ?? null;
 }
+
+// DASH-2: the owner's completed rentals and the income from them. total_price is the
+// price stored at request time (BR-4), so later price changes do not alter the total.
+export async function ownerSummary(ownerId: string): Promise<{ completedCount: number; totalIncome: string }> {
+  const rows = await query<{ completedCount: number; totalIncome: string }>(
+    `SELECT count(*)::int AS "completedCount",
+            COALESCE(sum(b.total_price), 0) AS "totalIncome"
+     FROM bookings b
+     JOIN items i ON i.id = b.item_id
+     WHERE i.owner_id = $1 AND b.status = 'completed'`,
+    [ownerId]
+  );
+  return rows[0];
+}
