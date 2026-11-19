@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
-import { createBooking, findBookingById } from "@/db/queries/bookings";
+import { createBooking as requestBooking, findBookingById } from "@/db/queries/bookings";
 import { findDepositByBooking } from "@/db/queries/deposits";
 import { createItem } from "@/db/queries/items";
 import { approveBooking, handOverBooking } from "@/services/booking-service";
@@ -9,6 +9,9 @@ import { resetDb } from "../helpers/db";
 import { createCategory, createUser } from "../helpers/factories";
 
 beforeEach(resetDb);
+
+// The app's createBooking returns null when BR-2 refuses; these tests always book someone else's item.
+const createBooking = async (input: Parameters<typeof requestBooking>[0]) => (await requestBooking(input))!;
 
 // An item with the given deposit, and a booking for it that is already out on rent.
 async function activeRental(deposit = 2000) {

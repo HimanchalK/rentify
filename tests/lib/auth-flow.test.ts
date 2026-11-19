@@ -1,0 +1,80 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The login action and the guards normally talk to the browser (cookies) and to Next.js
+// (redirect). Tests have neither, so vi.mock swaps those two pieces for stand-ins.
+// Everything else (Zod, bcrypt, the database query) is the real code.
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((url: string) => { throw new Error(`REDIRECT ${url}`); }),
+  notFound: vi.fn(() => { throw new Error("NOT FOUND"); }),
+}));
+vi.mock("@/lib/auth/session", () => ({
+  getCurrentUser: vi.fn(),
+  startSession: vi.fn(),
+}));
+
+import { loginAction } from "@/app/(auth)/login/actions";
+import { createUser } from "@/db/queries/users";
+import { hashPassword } from "@/lib/auth/password";
+import { requireRole, requireVerified } from "@/lib/auth/guards";
+import { getCurrentUser, startSession } from "@/lib/auth/session";
+import type { User } from "@/types/models";
+import { resetDb } from "../helpers/db";
+
+beforeEach(async () => {
+  await resetDb();
+  vi.clearAllMocks();
+});
+
+const form = (fields: Record<string, string>) => {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  return data;
+};
+
+describe("login (AUTH-2)", () => {
+  beforeEach(async () => {
+    await createUser({ fullName: "Sita", email: "sita@test.local", passwordHash: await hashPassword("correct-pass") });
+  });
+
+  it("gives the same message for a wrong password and an unknown email", async () => {
+    const wrongPassword = await loginAction({}, form({ email: "sita@test.local", password: "wrong-pass" }));
+    const unknownEmail = await loginAction({}, form({ email: "nobody@test.local", password: "correct-pass" }));
+
+    expect(wrongPassword.error).toBe("Incorrect email or password.");
+    expect(unknownEmail.error).toBe(wrongPassword.error);
+    expect(startSession).not.toHaveBeenCalled();
+  });
+
+  it("starts a session for the right password", async () => {
+    await expect(loginAction({}, form({ email: "sita@test.local", password: "correct-pass" })))
+      .rejects.toThrow("REDIRECT /");
+    expect(startSession).toHaveBeenCalledOnce();
+  });
+});
+
+describe("guards (BR-1, AUTH-3)", () => {
+  const user = (overrides: Partial<User>): User => ({
+    id: "1", fullName: "Test", email: "t@test.local", phone: null,
+    role: "user", isVerified: true, createdAt: new Date(), ...overrides,
+  });
+
+  it("sends an unverified user to the verify page, even if the UI was bypassed", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(user({ isVerified: false }));
+    await expect(requireVerified()).rejects.toThrow("REDIRECT /profile/verify?required=1");
+  });
+
+  it("lets a verified user through", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(user({ isVerified: true }));
+    await expect(requireVerified()).resolves.toMatchObject({ id: "1" });
+  });
+
+  it("sends a visitor to the login page", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(null);
+    await expect(requireVerified()).rejects.toThrow("REDIRECT /login");
+  });
+
+  it("hides admin pages from normal users with a 404", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(user({ role: "user" }));
+    await expect(requireRole("admin")).rejects.toThrow("NOT FOUND");
+  });
+});

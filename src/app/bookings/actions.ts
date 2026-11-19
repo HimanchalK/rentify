@@ -36,13 +36,15 @@ export async function requestBookingAction(_prev: FormState, formData: FormData)
   }
 
   // BR-4: the price is worked out now and stored on the booking.
-  await createBooking({
+  // BR-2 is checked again by the INSERT itself, in case the item changed in the meantime.
+  const created = await createBooking({
     itemId,
     renterId: user.id,
     startDate,
     endDate,
     totalPrice: totalPrice(item.pricePerDay, startDate, endDate),
   });
+  if (!created) return { error: "That item is not available.", values };
 
   revalidatePath("/bookings");
   redirect("/bookings?ok=requested");

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
 import { createBooking, findBookingById, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
 import { findDepositByBooking } from "@/db/queries/deposits";
-import { createItem } from "@/db/queries/items";
+import { createItem, setItemActive } from "@/db/queries/items";
 import { approveBooking, cancelBooking, handOverBooking, rejectBooking } from "@/services/booking-service";
 import { resetDb } from "../helpers/db";
 import { createCategory, createUser } from "../helpers/factories";
@@ -23,10 +23,31 @@ async function world() {
   return { ownerId, renterId, otherId, itemId };
 }
 
-const book = (itemId: string, renterId: string, startDate: string, endDate: string) =>
-  createBooking({ itemId, renterId, startDate, endDate, totalPrice: 900 });
+// createBooking returns null when BR-2 refuses; these helpers always book someone else's item.
+const book = async (itemId: string, renterId: string, startDate: string, endDate: string) =>
+  (await createBooking({ itemId, renterId, startDate, endDate, totalPrice: 900 }))!;
 
 const statusOf = async (id: string) => (await findBookingById(id))?.status;
+
+describe("requesting a booking (BR-2)", () => {
+  it("creates a pending request for someone else's active item", async () => {
+    const { renterId, itemId } = await world();
+    const booking = await createBooking({ itemId, renterId, startDate: "2030-01-01", endDate: "2030-01-03", totalPrice: 900 });
+    expect(await statusOf(booking!.id)).toBe("pending");
+  });
+
+  it("refuses a request for your own item", async () => {
+    const { ownerId, itemId } = await world();
+    expect(await createBooking({ itemId, renterId: ownerId, startDate: "2030-01-01", endDate: "2030-01-03", totalPrice: 900 })).toBeNull();
+    expect(await listBookingsForOwner(ownerId)).toHaveLength(0);
+  });
+
+  it("refuses a request for a deactivated item", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    await setItemActive(itemId, ownerId, false);
+    expect(await createBooking({ itemId, renterId, startDate: "2030-01-01", endDate: "2030-01-03", totalPrice: 900 })).toBeNull();
+  });
+});
 
 describe("approving a booking (the transaction)", () => {
   it("approves it and creates the deposit, holding the item's deposit amount (BR-5)", async () => {
