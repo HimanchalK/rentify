@@ -1,0 +1,61 @@
+import { z } from "zod";
+
+export const CONDITIONS = ["new", "like_new", "good", "fair"] as const;
+
+export const CONDITION_LABELS: Record<(typeof CONDITIONS)[number], string> = {
+  new: "New",
+  like_new: "Like new",
+  good: "Good",
+  fair: "Fair",
+};
+
+// Form fields arrive as strings, so numbers are coerced before being checked.
+const money = (label: string) =>
+  z.coerce
+    .number({ error: `Enter a valid ${label}` })
+    .max(9_999_999, `${label} is too large`)
+    .refine((n) => Number.isFinite(n), `Enter a valid ${label}`);
+
+export const itemSchema = z.object({
+  title: z.string().trim().min(3, "Give the item a title").max(120, "Title is too long"),
+  description: z.string().trim().max(2000, "Description is too long").default(""),
+  categoryId: z.string().regex(/^\d{1,18}$/, "Choose a category"),
+  pricePerDay: money("price").refine((n) => n > 0, "Price per day must be more than 0"),
+  securityDeposit: money("deposit").refine((n) => n >= 0, "Deposit cannot be negative"),
+  condition: z.enum(CONDITIONS, { error: "Choose the item's condition" }),
+  city: z.string().trim().min(2, "Enter the city").max(80, "City name is too long"),
+});
+
+export type ItemInput = z.infer<typeof itemSchema>;
+
+// Everything in the URL is optional and may be rubbish, so bad values are dropped
+// rather than turned into errors: a broken link should still show a usable page.
+const optionalText = z
+  .string()
+  .trim()
+  .max(80)
+  .optional()
+  .catch(undefined)
+  .transform((v) => (v ? v : undefined));
+
+const optionalNumber = z.coerce.number().nonnegative().optional().catch(undefined);
+
+const optionalDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .optional()
+  .catch(undefined)
+  .transform((v) => (v ? v : undefined));
+
+export const searchSchema = z.object({
+  q: optionalText,
+  category: z.string().regex(/^\d{1,18}$/).optional().catch(undefined),
+  city: optionalText,
+  minPrice: optionalNumber,
+  maxPrice: optionalNumber,
+  from: optionalDate,
+  to: optionalDate,
+  page: z.coerce.number().int().min(1).max(1000).optional().catch(undefined),
+});
+
+export type SearchInput = z.infer<typeof searchSchema>;

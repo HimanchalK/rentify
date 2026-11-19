@@ -1,0 +1,106 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { CONDITIONS, CONDITION_LABELS } from "@/lib/validation/item";
+import type { Category, ItemDetail } from "@/types/models";
+import type { FormState } from "@/types/forms";
+
+const initialState: FormState = {};
+
+const field = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
+
+type Props = {
+  action: (prev: FormState, formData: FormData) => Promise<FormState>;
+  categories: Category[];
+  item?: ItemDetail; // present when editing
+  submitLabel: string;
+};
+
+export function ItemForm({ action, categories, item, submitLabel }: Props) {
+  const [state, formAction, pending] = useActionState(action, initialState);
+  const errors = state.fieldErrors ?? {};
+  // After a failed submit, show what was typed; otherwise the item's saved values.
+  const value = (name: keyof NonNullable<FormState["values"]>, fallback?: string | number) =>
+    state.values?.[name] ?? (fallback !== undefined ? String(fallback) : "");
+
+  return (
+    <form action={formAction} className="space-y-4" encType="multipart/form-data">
+      {item && <input type="hidden" name="itemId" value={item.id} />}
+      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+
+      <div className="space-y-2">
+        <Label htmlFor="title">Title</Label>
+        <Input id="title" name="title" defaultValue={value("title", item?.title)} required maxLength={120} />
+        {errors.title && <p className="text-sm text-destructive">{errors.title[0]}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="description">Description</Label>
+        <textarea
+          id="description"
+          name="description"
+          rows={4}
+          maxLength={2000}
+          defaultValue={value("description", item?.description)}
+          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+        />
+        {errors.description && <p className="text-sm text-destructive">{errors.description[0]}</p>}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="categoryId">Category</Label>
+          <select id="categoryId" name="categoryId" required className={field}
+                  defaultValue={value("categoryId", item?.categoryId)}>
+            <option value="" disabled>Choose a category</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          {errors.categoryId && <p className="text-sm text-destructive">{errors.categoryId[0]}</p>}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="condition">Condition</Label>
+          <select id="condition" name="condition" required className={field}
+                  defaultValue={value("condition", item?.condition)}>
+            <option value="" disabled>Choose the condition</option>
+            {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}
+          </select>
+          {errors.condition && <p className="text-sm text-destructive">{errors.condition[0]}</p>}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="pricePerDay">Price per day (Rs)</Label>
+          <Input id="pricePerDay" name="pricePerDay" type="number" min="1" step="1" required
+                 defaultValue={value("pricePerDay", item?.pricePerDay)} />
+          {errors.pricePerDay && <p className="text-sm text-destructive">{errors.pricePerDay[0]}</p>}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="securityDeposit">Security deposit (Rs)</Label>
+          <Input id="securityDeposit" name="securityDeposit" type="number" min="0" step="1" required
+                 defaultValue={value("securityDeposit", item?.securityDeposit)} />
+          {errors.securityDeposit && <p className="text-sm text-destructive">{errors.securityDeposit[0]}</p>}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="city">City</Label>
+        <Input id="city" name="city" required maxLength={80} defaultValue={value("city", item?.city)} />
+        {errors.city && <p className="text-sm text-destructive">{errors.city[0]}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="images">
+          {item ? "Add more photos (optional)" : "Photos (JPG or PNG, up to 4)"}
+        </Label>
+        <Input id="images" name="images" type="file" accept="image/png,image/jpeg" multiple />
+        {errors.images && <p className="text-sm text-destructive">{errors.images[0]}</p>}
+      </div>
+
+      <Button type="submit" disabled={pending}>{pending ? "Saving..." : submitLabel}</Button>
+    </form>
+  );
+}

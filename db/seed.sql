@@ -31,10 +31,10 @@ INSERT INTO users (id, full_name, email, password_hash, phone, role, is_verified
 -- ---------------------------------------------------------------------
 INSERT INTO verification_requests
   (user_id, document_type, document_path, status, admin_id, admin_note, submitted_at, reviewed_at) VALUES
-  (2, 'citizenship',     '/placeholder.svg', 'approved', 1, 'Document is clear.', now() - interval '40 days', now() - interval '39 days'),
-  (3, 'passport',        '/placeholder.svg', 'approved', 1, 'Verified.',          now() - interval '38 days', now() - interval '37 days'),
-  (4, 'driving_license', '/placeholder.svg', 'approved', 1, 'Verified.',          now() - interval '36 days', now() - interval '35 days'),
-  (5, 'citizenship',     '/placeholder.svg', 'pending',  NULL, NULL,              now() - interval '1 day',   NULL);
+  (2, 'citizenship',     'sample-id.png', 'approved', 1, 'Document is clear.', now() - interval '40 days', now() - interval '39 days'),
+  (3, 'passport',        'sample-id.png', 'approved', 1, 'Verified.',          now() - interval '38 days', now() - interval '37 days'),
+  (4, 'driving_license', 'sample-id.png', 'approved', 1, 'Verified.',          now() - interval '36 days', now() - interval '35 days'),
+  (5, 'citizenship',     'sample-id.png', 'pending',  NULL, NULL,              now() - interval '1 day',   NULL);
 
 -- ---------------------------------------------------------------------
 -- categories

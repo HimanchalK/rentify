@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { StatusBadge } from "@/components/bookings/status-badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { formatDate, isOverdue } from "@/lib/dates";
+import type { BookingDetail } from "@/types/models";
+
+// One booking, shown the same way on the renter's page and the owner's dashboard.
+// `actions` holds whatever buttons that page offers for this booking.
+export function BookingRow({
+  booking,
+  counterpartyLabel,
+  actions,
+}: {
+  booking: BookingDetail;
+  counterpartyLabel: string;
+  actions?: React.ReactNode;
+}) {
+  const overdue = isOverdue(booking.status, booking.endDate);
+
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={booking.itemImage ?? "/placeholder.svg"} alt=""
+             className="h-16 w-16 shrink-0 rounded object-cover" />
+
+        <div className="flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/items/${booking.itemId}`} className="font-medium hover:underline">
+              {booking.itemTitle}
+            </Link>
+            <StatusBadge status={booking.status} overdue={overdue} />
+          </div>
+
+          <p className="text-sm text-muted-foreground">
+            {formatDate(booking.startDate)} to {formatDate(booking.endDate)} ·
+            {" "}Rs {Number(booking.totalPrice).toLocaleString()} total
+          </p>
+          <p className="text-sm text-muted-foreground">{counterpartyLabel}</p>
+
+          {booking.depositStatus && (
+            <p className="text-xs text-muted-foreground">
+              Deposit Rs {Number(booking.depositAmount).toLocaleString()}:{" "}
+              {booking.depositStatus === "held" ? "held" : `${booking.depositStatus.replace("_", " ")}`}
+              {booking.depositStatus !== "held" && Number(booking.depositRefunded) > 0 &&
+                ` (Rs ${Number(booking.depositRefunded).toLocaleString()} returned)`}
+              {booking.depositReason && ` · ${booking.depositReason}`}
+            </p>
+          )}
+
+          {overdue && (
+            <p className="text-xs text-destructive">
+              This rental was due back on {formatDate(booking.endDate)}.
+            </p>
+          )}
+        </div>
+
+        {actions && <div className="flex flex-wrap gap-2 sm:flex-col">{actions}</div>}
+      </CardContent>
+    </Card>
+  );
+}

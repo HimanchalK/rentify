@@ -1,0 +1,77 @@
+import { RejectForm } from "@/components/verification/reject-form";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { listPendingRequests } from "@/db/queries/verifications";
+import { requireRole } from "@/lib/auth/guards";
+import { DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
+import { approveAction } from "./actions";
+
+export const metadata = { title: "Verification requests | Rentify" };
+
+const ERRORS: Record<string, string> = {
+  reason: "Give a short reason for rejecting.",
+  reviewed: "That request was already reviewed.",
+  invalid: "That request could not be found.",
+};
+
+export default async function AdminVerificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; request?: string }>;
+}) {
+  await requireRole("admin"); // anyone else gets a 404
+  const [requests, { error, request: erroredId }] = await Promise.all([
+    listPendingRequests(),
+    searchParams,
+  ]);
+  const message = error ? (ERRORS[error] ?? "Something went wrong.") : undefined;
+
+  return (
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-10">
+      <h1 className="font-heading text-2xl font-bold">Verification requests</h1>
+
+      {message && !erroredId && (
+        <p role="alert" className="text-sm text-destructive">{message}</p>
+      )}
+
+      {requests.length === 0 ? (
+        <p className="text-muted-foreground">No requests are waiting for review.</p>
+      ) : (
+        requests.map((request) => (
+          <Card key={request.id}>
+            <CardHeader>
+              <CardTitle className="text-lg">
+                {request.userFullName} <span className="text-sm font-normal text-muted-foreground">({request.userEmail})</span>
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {DOCUMENT_TYPE_LABELS[request.documentType]}, submitted {request.submittedAt.toLocaleString()}
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <a href={`/admin/verifications/${request.id}/document`} target="_blank" rel="noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/admin/verifications/${request.id}/document`}
+                  alt={`ID document of ${request.userFullName}`}
+                  className="max-h-64 rounded-lg border"
+                />
+              </a>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <form action={approveAction}>
+                  <input type="hidden" name="requestId" value={request.id} />
+                  <Button type="submit">Approve</Button>
+                </form>
+                <div className="flex-1">
+                  <RejectForm
+                    requestId={request.id}
+                    error={erroredId === request.id ? message : undefined}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))
+      )}
+    </main>
+  );
+}

@@ -1,5 +1,5 @@
 import "server-only";
-import { Pool, type PoolClient, type QueryResultRow } from "pg";
+import { Pool, type QueryResultRow } from "pg";
 
 // Reuse one pool across hot reloads in development
 const globalForPg = globalThis as unknown as { pgPool?: Pool };
@@ -9,23 +9,40 @@ export const pool =
 
 if (process.env.NODE_ENV !== "production") globalForPg.pgPool = pool;
 
+// Anything that can run a parameterized query: the pool (normal use) or one transaction.
+// Query functions that must work inside a transaction take an optional Db argument.
+export type Db = {
+  query<T extends QueryResultRow = QueryResultRow>(text: string, params?: unknown[]): Promise<T[]>;
+};
+
+export const db: Db = {
+  async query(text, params = []) {
+    const result = await pool.query(text, params);
+    return result.rows;
+  },
+};
+
 // Run one parameterized statement and return the rows
-export async function query<T extends QueryResultRow = QueryResultRow>(
+export function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params: unknown[] = []
 ): Promise<T[]> {
-  const result = await pool.query<T>(text, params);
-  return result.rows;
+  return db.query<T>(text, params);
 }
 
-// Run several statements as one all-or-nothing unit
-export async function withTransaction<T>(
-  fn: (client: PoolClient) => Promise<T>
-): Promise<T> {
+// Run several statements as one all-or-nothing unit.
+// Inside fn, use `tx` (not the pool) so every statement joins the same transaction.
+export async function withTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
   const client = await pool.connect();
+  const tx: Db = {
+    async query(text, params = []) {
+      const result = await client.query(text, params);
+      return result.rows;
+    },
+  };
   try {
     await client.query("BEGIN");
-    const result = await fn(client);
+    const result = await fn(tx);
     await client.query("COMMIT");
     return result;
   } catch (err) {

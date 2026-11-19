@@ -17,3 +17,9 @@ export async function requireRole(role: UserRole): Promise<User> {
   if (user.role !== role) notFound();
   return user;
 }
+// For actions that need a verified account (listing and booking items).
+export async function requireVerified(): Promise<User> {
+  const user = await requireUser();
+  if (!user.isVerified) redirect("/profile/verify?required=1");
+  return user;
+}

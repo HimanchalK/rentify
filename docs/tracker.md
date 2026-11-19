@@ -34,16 +34,16 @@ Goal: everything needed is installed and working.
 
 Goal: an empty but fully wired project.
 
-- [ ] Create the Next.js 16 app (TypeScript, Tailwind, App Router)
-- [ ] Install packages: `pg`, `zod`, `bcryptjs`, `vitest`, `server-only`
-- [ ] Initialize shadcn/ui and add the first components (button, input, card, form pieces)
-- [ ] Create the folder structure from `notes.md` (db, scripts, src/db, src/services, src/lib, tests, docs)
-- [ ] Add `.env.local` and `.env.example` with `DATABASE_URL` (and a test database URL)
-- [ ] Write `src/db/index.ts`: shared `pg` Pool, `query` helper, `withTransaction` helper
-- [ ] Write `scripts/migrate.mjs` (plain JavaScript, run with `node`; runs `db/migrations/*.sql` in order, records them in `schema_migrations`)
-- [ ] Configure Vitest and a test setup that resets `rentify_test`
+- [x] Create the Next.js 16 app (TypeScript, Tailwind, App Router)
+- [x] Install packages: `pg`, `zod`, `bcryptjs`, `vitest`, `server-only`
+- [x] Initialize shadcn/ui and add the first components (button, input, card, form pieces)
+- [x] Create the folder structure from `notes.md` (db, scripts, src/db, src/services, src/lib, tests, docs)
+- [x] Add `.env.local` and `.env.example` with `DATABASE_URL` (and a test database URL)
+- [x] Write `src/db/index.ts`: shared `pg` Pool, `query` helper, `withTransaction` helper
+- [x] Write `scripts/migrate.mjs` (plain JavaScript, run with `node`; runs `db/migrations/*.sql` in order, records them in `schema_migrations`)
+- [x] Configure Vitest and a test setup that resets `rentify_test`
 - [ ] Create `AGENTS.md` (short rules), `docs/requirements.md`, this tracker, and `docs/ai-usage.md`
-- [ ] Write one passing test that connects to the test database
+- [x] Write one passing test that connects to the test database
 
 **Done when:** `pnpm dev` shows the starter page, `pnpm test` passes the connection test, and the migrate script runs with zero migrations.
 
@@ -52,13 +52,13 @@ Goal: an empty but fully wired project.
 Goal: the complete schema exists, is documented, and matches the ER diagram.
 
 - [ ] Teammates: draft the ER diagram from `requirements.md` section 5
-- [ ] Write `001_init.sql`: tables, primary and foreign keys, `ON DELETE` choices, CHECK and UNIQUE constraints
-- [ ] Add the `btree_gist` extension and the exclusion constraint on bookings (BR-6)
-- [ ] Add indexes and the views `item_ratings` and `available_items`
+- [x] Write `001_init.sql`: tables, primary and foreign keys, `ON DELETE` choices, CHECK and UNIQUE constraints
+- [x] Add the `btree_gist` extension and the exclusion constraint on bookings (BR-6)
+- [x] Add indexes and the views `item_ratings` and `available_items`
 - [ ] Run the migration and inspect the result in DBeaver
 - [ ] Compare the DBeaver ER view with the team's diagram and fix any mismatch
-- [ ] Write `db/seed.sql` with the demo data listed in the spec section 8
-- [ ] Write database tests: overlapping approved bookings are rejected, bad ratings and dates are rejected, duplicate emails are rejected
+- [x] Write `db/seed.sql` with the demo data listed in the spec section 8
+- [x] Write database tests: overlapping approved bookings are rejected, bad ratings and dates are rejected, duplicate emails are rejected
 
 **Done when:** migrate and seed run on a fresh database in one go, the constraint tests pass, and the ER diagram matches the schema.
 
@@ -66,14 +66,14 @@ Goal: the complete schema exists, is documented, and matches the ER diagram.
 
 Spec: AUTH-1, AUTH-2, AUTH-3 (all P0).
 
-- [ ] Password hashing and verifying functions, with tests
-- [ ] User and session query functions, with tests
-- [ ] Session create, read, delete and expiry logic, with tests
-- [ ] `requireUser()` and `requireRole()` guards
-- [ ] Register page and Server Action (Zod validation, duplicate email handling)
-- [ ] Login and logout pages and actions (generic error message)
-- [ ] `proxy.ts` redirect for private routes
-- [ ] Basic layout with navbar showing the logged-in state
+- [x] Password hashing and verifying functions, with tests
+- [x] User and session query functions, with tests
+- [x] Session create, read, delete and expiry logic, with tests
+- [x] `requireUser()` and `requireRole()` guards
+- [x] Register page and Server Action (Zod validation, duplicate email handling)
+- [x] Login and logout pages and actions (generic error message)
+- [x] `proxy.ts` redirect for private routes
+- [x] Basic layout with navbar showing the logged-in state
 
 **Done when:** you can register, log in, log out and be blocked from private pages, all through the browser.
 
@@ -81,12 +81,12 @@ Spec: AUTH-1, AUTH-2, AUTH-3 (all P0).
 
 Spec: VER-1, VER-2, VER-3 (P0).
 
-- [ ] Verification request queries and tests
-- [ ] Upload helper (type and size checks, generated file names)
-- [ ] "Verify my account" page and action
-- [ ] Admin verification list page with approve and reject (transaction on approve)
-- [ ] `requireVerified()` guard used by list and book actions
-- [ ] Message and link for unverified users who try to list or book
+- [x] Verification request queries and tests
+- [x] Upload helper (type and size checks, generated file names)
+- [x] "Verify my account" page and action
+- [x] Admin verification list page with approve and reject (transaction on approve)
+- [x] `requireVerified()` guard used by list and book actions
+- [x] Message and link for unverified users who try to list or book
 
 **Done when:** a new user submits an ID, the seeded admin approves it, and the user can now list and book. Non-admins cannot reach the admin page.
 
@@ -94,13 +94,13 @@ Spec: VER-1, VER-2, VER-3 (P0).
 
 Spec: ITEM-1, ITEM-2, ITEM-3, SEARCH-1 (P0).
 
-- [ ] Item and image query functions, with tests
-- [ ] Create item page and action (with image upload)
-- [ ] Edit and deactivate item (owner only), delete blocked by BR-15
-- [ ] Browse page with pagination
-- [ ] Filters: keyword, category, price range, city
-- [ ] Date-availability filter (excludes items with overlapping approved or active bookings)
-- [ ] Item detail page (owner info, rating placeholder, booking form placeholder)
+- [x] Item and image query functions, with tests
+- [x] Create item page and action (with image upload)
+- [x] Edit and deactivate item (owner only), delete blocked by BR-15
+- [x] Browse page with pagination
+- [x] Filters: keyword, category, price range, city
+- [x] Date-availability filter (excludes items with overlapping approved or active bookings)
+- [x] Item detail page (owner info, rating placeholder, booking form placeholder)
 
 **Done when:** you can list items, edit them, and find them using every filter.
 
@@ -108,14 +108,14 @@ Spec: ITEM-1, ITEM-2, ITEM-3, SEARCH-1 (P0).
 
 Spec: BOOK-1 to BOOK-5 (P0).
 
-- [ ] Booking query functions, with tests
-- [ ] Request booking: validation (BR-2, BR-3), price calculation (BR-4)
-- [ ] `booking-service`: approve in one transaction (status, deposit created, overlapping pending auto-rejected)
-- [ ] Reject, cancel (with deposit refund when approved), hand over
-- [ ] Friendly error for exclusion-constraint conflicts
-- [ ] "My bookings" page for renters
-- [ ] Incoming requests list for owners
-- [ ] Tests for every status transition in BR-9, including invalid ones
+- [x] Booking query functions, with tests
+- [x] Request booking: validation (BR-2, BR-3), price calculation (BR-4)
+- [x] `booking-service`: approve in one transaction (status, deposit created, overlapping pending auto-rejected)
+- [x] Reject, cancel (with deposit refund when approved), hand over
+- [x] Friendly error for exclusion-constraint conflicts
+- [x] "My bookings" page for renters
+- [x] Incoming requests list for owners
+- [x] Tests for every status transition in BR-9, including invalid ones
 
 **Done when:** the full flow request, approve, hand over works in the browser, and double booking is impossible.
 
@@ -198,3 +198,6 @@ Never cut: auth, verification, items, bookings with the exclusion constraint, de
 | Date | Phase | Task | How (AI / hand / mixed) |
 |---|---|---|---|
 | 2026-10-31 | Planning | Wrote `notes.md`, `requirements.md`, `tracker.md` | AI draft, reviewed by developer |
+| 2026-11-19 | 6 | Bookings: queries, booking-service (approve/reject/cancel/hand over), My bookings and owner dashboard; tested in browser | AI draft, reviewed by developer |
+| 2026-11-19 | 6 | Fixes: ownership moved into UPDATE WHERE clauses, deposit amount copied in SQL (no SQL in service), `todayISO()` uses local date (new TZ test); added `pnpm typecheck` | AI draft (Claude Code), reviewed by developer |
+| 2026-11-19 | 1-5 | Checked Phases 1 to 5 against the code and tests and ticked them; left unticked: `ai-usage.md` (missing), ER diagram and DBeaver checks (manual, teammates) | AI check (Claude Code), reviewed by developer |

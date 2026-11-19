@@ -1,0 +1,51 @@
+"use client";
+
+import { useActionState } from "react";
+import { submitVerificationAction } from "@/app/profile/verify/actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
+import type { FormState } from "@/types/forms";
+
+const initialState: FormState = {};
+
+export function VerifyForm() {
+  const [state, formAction, pending] = useActionState(submitVerificationAction, initialState);
+  const errors = state.fieldErrors ?? {};
+
+  return (
+    <form action={formAction} className="space-y-4">
+      {state.error && (
+        <p role="alert" className="text-sm text-destructive">{state.error}</p>
+      )}
+
+      <div className="space-y-2">
+        <Label htmlFor="documentType">Document type</Label>
+        <select
+          id="documentType"
+          name="documentType"
+          defaultValue=""
+          required
+          className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+        >
+          <option value="" disabled>Choose a document</option>
+          {DOCUMENT_TYPES.map((type) => (
+            <option key={type} value={type}>{DOCUMENT_TYPE_LABELS[type]}</option>
+          ))}
+        </select>
+        {errors.documentType && <p className="text-sm text-destructive">{errors.documentType[0]}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="document">Photo of the document (JPG or PNG, up to 5 MB)</Label>
+        <Input id="document" name="document" type="file" accept="image/png,image/jpeg" required />
+        {errors.document && <p className="text-sm text-destructive">{errors.document[0]}</p>}
+      </div>
+
+      <Button type="submit" disabled={pending}>
+        {pending ? "Submitting..." : "Submit for review"}
+      </Button>
+    </form>
+  );
+}

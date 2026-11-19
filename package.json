@@ -11,6 +11,7 @@
     "migrate:test": "node --env-file=.env.local scripts/migrate.mjs test",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
     "test": "vitest run",
+    "typecheck": "tsc --noEmit",
     "packageManager": "pnpm@12.16.1"
   },
   "dependencies": {

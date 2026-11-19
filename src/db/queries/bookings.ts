@@ -1,0 +1,167 @@
+import "server-only";
+import { db as defaultDb, query, type Db } from "@/db";
+import type { BookingDetail, BookingStatus } from "@/types/models";
+
+const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
+  to_char(b.start_date, 'YYYY-MM-DD') AS "startDate",
+  to_char(b.end_date, 'YYYY-MM-DD')   AS "endDate",
+  b.total_price AS "totalPrice", b.status, b.created_at AS "createdAt",
+  b.decided_at AS "decidedAt", b.handed_over_at AS "handedOverAt",
+  b.returned_at AS "returnedAt", b.return_note AS "returnNote"`;
+
+const JOINED_COLUMNS = `${BOOKING_COLUMNS},
+  i.title AS "itemTitle", i.city AS "itemCity", i.owner_id AS "ownerId",
+  (SELECT im.image_path FROM item_images im
+    WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1) AS "itemImage",
+  owner.full_name  AS "ownerName",
+  renter.full_name AS "renterName",
+  d.amount AS "depositAmount", d.status AS "depositStatus",
+  d.refunded_amount AS "depositRefunded", d.reason AS "depositReason"`;
+
+const JOINS = `FROM bookings b
+  JOIN items i      ON i.id = b.item_id
+  JOIN users owner  ON owner.id = i.owner_id
+  JOIN users renter ON renter.id = b.renter_id
+  LEFT JOIN deposits d ON d.booking_id = b.id`;
+
+export async function createBooking(input: {
+  itemId: string;
+  renterId: string;
+  startDate: string;
+  endDate: string;
+  totalPrice: number;
+}): Promise<{ id: string }> {
+  const rows = await query<{ id: string }>(
+    `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id`,
+    [input.itemId, input.renterId, input.startDate, input.endDate, input.totalPrice]
+  );
+  return rows[0];
+}
+
+export async function findBookingById(id: string, db: Db = defaultDb): Promise<BookingDetail | null> {
+  const rows = await db.query<BookingDetail>(
+    `SELECT ${JOINED_COLUMNS} ${JOINS} WHERE b.id = $1`,
+    [id]
+  );
+  return rows[0] ?? null;
+}
+
+// What the renter sees: newest first.
+export function listBookingsForRenter(renterId: string): Promise<BookingDetail[]> {
+  return query<BookingDetail>(
+    `SELECT ${JOINED_COLUMNS} ${JOINS}
+     WHERE b.renter_id = $1
+     ORDER BY b.created_at DESC, b.id DESC`,
+    [renterId]
+  );
+}
+
+// What the owner sees: every booking on any item they own.
+export function listBookingsForOwner(ownerId: string): Promise<BookingDetail[]> {
+  return query<BookingDetail>(
+    `SELECT ${JOINED_COLUMNS} ${JOINS}
+     WHERE i.owner_id = $1
+     ORDER BY b.created_at DESC, b.id DESC`,
+    [ownerId]
+  );
+}
+
+// Does this item already have an approved or active booking over these dates?
+// The database refuses the clash anyway (exclusion constraint); this is so the renter
+// gets a clear message instead of a database error.
+export async function hasClashingBooking(
+  itemId: string,
+  startDate: string,
+  endDate: string
+): Promise<boolean> {
+  const rows = await query(
+    `SELECT 1 FROM bookings
+     WHERE item_id = $1
+       AND status IN ('approved', 'active')
+       AND daterange(start_date, end_date, '[]') && daterange($2::date, $3::date, '[]')
+     LIMIT 1`,
+    [itemId, startDate, endDate]
+  );
+  return rows.length > 0;
+}
+
+/**
+ * The owner moves a booking from one status to another (approve, reject, hand over).
+ * Two conditions sit in the WHERE clause:
+ *   - the item's owner must be ownerId, so another user's booking simply does not match;
+ *   - the current status must be one of `from`, so an out-of-order change (approving a
+ *     cancelled booking, handing over a pending one) matches no row.
+ * Either way the result is null and nothing changes. Two clicks at once cannot both
+ * succeed, because only one UPDATE can match.
+ */
+export async function changeStatusAsOwner(
+  bookingId: string,
+  ownerId: string,
+  from: BookingStatus[],
+  to: BookingStatus,
+  stamp: "decided" | "handedOver",
+  db: Db = defaultDb
+): Promise<{ id: string } | null> {
+  // Only the column name varies, and it is picked from two fixed strings, never from input.
+  const column = stamp === "decided" ? "decided_at" : "handed_over_at";
+  const rows = await db.query<{ id: string }>(
+    `UPDATE bookings b
+     SET status = $3, ${column} = now()
+     FROM items i
+     WHERE b.id = $1
+       AND i.id = b.item_id
+       AND i.owner_id = $2
+       AND b.status = ANY($4::text[])
+     RETURNING b.id`,
+    [bookingId, ownerId, to, from]
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Cancelling (BR-9, BOOK-3). The renter may cancel while pending or approved; the item's
+ * owner only once approved. Both rules are in the WHERE clause, so anyone else, or an
+ * active or completed booking, matches no row and nothing changes.
+ */
+export async function cancelBookingAsParticipant(
+  bookingId: string,
+  userId: string,
+  db: Db = defaultDb
+): Promise<{ id: string } | null> {
+  const rows = await db.query<{ id: string }>(
+    `UPDATE bookings b
+     SET status = 'cancelled', decided_at = now()
+     FROM items i
+     WHERE b.id = $1
+       AND i.id = b.item_id
+       AND (   (b.renter_id = $2 AND b.status IN ('pending', 'approved'))
+            OR (i.owner_id  = $2 AND b.status = 'approved'))
+     RETURNING b.id`,
+    [bookingId, userId]
+  );
+  return rows[0] ?? null;
+}
+
+// BR-7: once a booking is approved, every other PENDING request for the same item whose
+// dates overlap it is rejected automatically. Runs inside the approval transaction.
+export async function rejectOverlappingPending(
+  bookingId: string,
+  db: Db = defaultDb
+): Promise<number> {
+  const rows = await db.query(
+    `UPDATE bookings other
+     SET status = 'rejected', decided_at = now()
+     FROM bookings approved
+     WHERE approved.id = $1
+       AND other.item_id = approved.item_id
+       AND other.id <> approved.id
+       AND other.status = 'pending'
+       AND daterange(other.start_date, other.end_date, '[]')
+           && daterange(approved.start_date, approved.end_date, '[]')
+     RETURNING other.id`,
+    [bookingId]
+  );
+  return rows.length;
+}

@@ -1,0 +1,227 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { query } from "@/db";
+import { createBooking, findBookingById, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
+import { findDepositByBooking } from "@/db/queries/deposits";
+import { createItem } from "@/db/queries/items";
+import { approveBooking, cancelBooking, handOverBooking, rejectBooking } from "@/services/booking-service";
+import { resetDb } from "../helpers/db";
+import { createCategory, createUser } from "../helpers/factories";
+
+beforeEach(resetDb);
+
+const DEPOSIT = 2000;
+
+async function world() {
+  const ownerId = await createUser();
+  const renterId = await createUser();
+  const otherId = await createUser();
+  const categoryId = await createCategory("Tools");
+  const { id: itemId } = await createItem(ownerId, {
+    title: "Bosch Drill", description: "", categoryId,
+    pricePerDay: 300, securityDeposit: DEPOSIT, condition: "good", city: "Kathmandu",
+  });
+  return { ownerId, renterId, otherId, itemId };
+}
+
+const book = (itemId: string, renterId: string, startDate: string, endDate: string) =>
+  createBooking({ itemId, renterId, startDate, endDate, totalPrice: 900 });
+
+const statusOf = async (id: string) => (await findBookingById(id))?.status;
+
+describe("approving a booking (the transaction)", () => {
+  it("approves it and creates the deposit, holding the item's deposit amount (BR-5)", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    expect(await approveBooking(id, ownerId)).toBe("approved");
+    expect(await statusOf(id)).toBe("approved");
+
+    const deposit = await findDepositByBooking(id);
+    expect(Number(deposit?.amount)).toBe(DEPOSIT);
+    expect(deposit?.status).toBe("held");
+    expect((await findBookingById(id))?.decidedAt).not.toBeNull();
+  });
+
+  it("auto-rejects overlapping pending requests, and leaves others alone (BR-7)", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    const { id: approved } = await book(itemId, renterId, "2030-01-10", "2030-01-15");
+    const { id: overlapping } = await book(itemId, otherId, "2030-01-14", "2030-01-20");
+    const { id: separate } = await book(itemId, otherId, "2030-02-01", "2030-02-05");
+
+    await approveBooking(approved, ownerId);
+
+    expect(await statusOf(overlapping)).toBe("rejected");
+    expect(await statusOf(separate)).toBe("pending");
+  });
+
+  it("refuses when the dates are already taken, changing nothing (BR-6)", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    const { id: first } = await book(itemId, renterId, "2030-03-01", "2030-03-05");
+    await approveBooking(first, ownerId);
+
+    // This one overlaps but was created before the first was approved, so it is still pending
+    const { id: clashing } = await query<{ id: string }>(
+      `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price, status)
+       VALUES ($1, $2, '2030-03-04', '2030-03-08', 900, 'pending') RETURNING id`,
+      [itemId, otherId]
+    ).then((rows) => rows[0]);
+
+    expect(await approveBooking(clashing, ownerId)).toBe("clash");
+    expect(await statusOf(clashing)).toBe("pending"); // nothing changed
+    expect(await findDepositByBooking(clashing)).toBeNull(); // no stray deposit
+  });
+
+  it("cannot be approved by someone who does not own the item", async () => {
+    const { renterId, otherId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    expect(await approveBooking(id, otherId)).toBe("not-pending");
+    expect(await statusOf(id)).toBe("pending");
+    expect(await findDepositByBooking(id)).toBeNull();
+  });
+
+  it("cannot be approved twice (no second deposit)", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    expect(await approveBooking(id, ownerId)).toBe("approved");
+    expect(await approveBooking(id, ownerId)).toBe("not-pending");
+    expect(await query("SELECT 1 FROM deposits WHERE booking_id = $1", [id])).toHaveLength(1);
+  });
+});
+
+describe("rejecting", () => {
+  it("rejects a pending request, with no deposit created", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    expect(await rejectBooking(id, ownerId)).toBe("done");
+    expect(await statusOf(id)).toBe("rejected");
+    expect(await findDepositByBooking(id)).toBeNull();
+  });
+
+  it("cannot reject someone else's item, or an already approved booking", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    expect(await rejectBooking(id, otherId)).toBe("not-allowed");
+
+    await approveBooking(id, ownerId);
+    expect(await rejectBooking(id, ownerId)).toBe("not-allowed");
+    expect(await statusOf(id)).toBe("approved");
+  });
+});
+
+describe("cancelling (BR-11)", () => {
+  it("lets the renter cancel while pending, with nothing to refund", async () => {
+    const { renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    expect(await cancelBooking(id, renterId)).toBe("done");
+    expect(await statusOf(id)).toBe("cancelled");
+  });
+
+  it("refunds the deposit in full when an approved booking is cancelled", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    await approveBooking(id, ownerId);
+
+    expect(await cancelBooking(id, renterId)).toBe("done");
+    const deposit = await findDepositByBooking(id);
+    expect(deposit?.status).toBe("refunded");
+    expect(Number(deposit?.refundedAmount)).toBe(DEPOSIT);
+  });
+
+  it("lets the owner cancel an approved booking too", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    await approveBooking(id, ownerId);
+
+    expect(await cancelBooking(id, ownerId)).toBe("done");
+    expect((await findDepositByBooking(id))?.status).toBe("refunded");
+  });
+
+  it("frees the dates, so the item can be approved for the same range again", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    const { id: first } = await book(itemId, renterId, "2030-04-01", "2030-04-05");
+    await approveBooking(first, ownerId);
+    await cancelBooking(first, renterId);
+
+    const { id: second } = await book(itemId, otherId, "2030-04-01", "2030-04-05");
+    expect(await approveBooking(second, ownerId)).toBe("approved");
+  });
+
+  it("refuses for an unrelated user, and once the rental is active", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    expect(await cancelBooking(id, otherId)).toBe("not-allowed");
+
+    await approveBooking(id, ownerId);
+    await handOverBooking(id, ownerId);
+    expect(await cancelBooking(id, renterId)).toBe("not-allowed");
+    expect(await statusOf(id)).toBe("active");
+  });
+
+  it("does not let the owner cancel a request that is still pending", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    expect(await cancelBooking(id, ownerId)).toBe("not-allowed");
+  });
+});
+
+describe("handing over (BR-9)", () => {
+  it("moves an approved booking to active and records the time", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    await approveBooking(id, ownerId);
+
+    expect(await handOverBooking(id, ownerId)).toBe("done");
+    const booking = await findBookingById(id);
+    expect(booking?.status).toBe("active");
+    expect(booking?.handedOverAt).not.toBeNull();
+  });
+
+  it("cannot hand over a pending booking, or one belonging to another owner", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    expect(await handOverBooking(id, ownerId)).toBe("not-allowed"); // still pending
+
+    await approveBooking(id, ownerId);
+    expect(await handOverBooking(id, otherId)).toBe("not-allowed");
+    expect(await statusOf(id)).toBe("approved");
+  });
+});
+
+describe("booking lists and clash check", () => {
+  it("shows a booking to its renter and to the item's owner, but not to anyone else", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    expect(await listBookingsForRenter(renterId)).toHaveLength(1);
+    expect(await listBookingsForOwner(ownerId)).toHaveLength(1);
+    expect(await listBookingsForRenter(otherId)).toHaveLength(0);
+    expect(await listBookingsForOwner(otherId)).toHaveLength(0);
+  });
+
+  it("includes the item, the other party and the deposit in the list", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    await approveBooking(id, ownerId);
+
+    const [row] = await listBookingsForRenter(renterId);
+    expect(row.itemTitle).toBe("Bosch Drill");
+    expect(row.ownerId).toBe(ownerId);
+    expect(row.renterName).toBeTruthy();
+    expect(row.depositStatus).toBe("held");
+    expect(row.startDate).toBe("2030-01-01"); // a plain date, not a timestamp
+  });
+
+  it("reports a clash only for approved or active bookings", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-05-10", "2030-05-15");
+
+    expect(await hasClashingBooking(itemId, "2030-05-12", "2030-05-18")).toBe(false); // still pending
+    await approveBooking(id, ownerId);
+    expect(await hasClashingBooking(itemId, "2030-05-15", "2030-05-18")).toBe(true);  // shares a day
+    expect(await hasClashingBooking(itemId, "2030-05-16", "2030-05-18")).toBe(false); // starts after
+  });
+});
