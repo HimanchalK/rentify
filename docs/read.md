@@ -2,7 +2,7 @@
 
 Internal guide for Himanchal, Pariskrit and Sonam. It explains the whole project in plain
 English, with the exact technical details next to it. Every claim here was checked against
-the code on 6 Dec 2026 (commit `0d1e891`). File paths are given so you can open the code if
+the code on 6 Dec 2026 (commit "Simpler browse filters: one search row, city list, removable filter chips"). File paths are given so you can open the code if
 the examiner asks "show me".
 
 How to read it:
@@ -1661,12 +1661,12 @@ of the app.)
   - The first booking draft checked ownership as a separate step instead of in the
     UPDATE's WHERE, and the service read the deposit amount itself instead of leaving it to
     SQL. Himanchal instructed Claude Code to move ownership into the WHERE clauses and copy
-    the deposit amount inside the INSERT ... SELECT (commit `edcef16`: "ownership in UPDATE
+    the deposit amount inside the INSERT ... SELECT (commit "Verification, items, search and bookings (Phases 4 to 6); tracker updated", whose message says "ownership in UPDATE
     WHERE clauses, deposit amount copied in SQL (no SQL in service)").
   - An AI-written test assumed one PostgreSQL error code (23503); on our machine it was
     23001. Caught because we ran the tests instead of trusting them.
   - Search: an empty price box became 0 and matched nothing; one date or reversed dates
-    crashed `daterange`. Caught on a fresh seed (commit `ce206c2`).
+    crashed `daterange`. Caught on a fresh seed (commit "Fix search: empty price boxes, one-date and reversed ranges; add listCities").
 
 ### 14.5 Timeline from git (`git log`)
 
@@ -1699,7 +1699,7 @@ of the app.)
 5. **Server Actions reject bodies over 1 MB.** A 5 MB ID photo failed with a raw 413
    ("payload too large"). **Fix:** `experimental.serverActions.bodySizeLimit: "8mb"`.
    Also: the item form had `encType="multipart/form-data"` set by hand; with Server Actions,
-   React sets the encoding itself and warns, so it was removed (commit `9853ef4`).
+   React sets the encoding itself and warns, so it was removed (commit "Fix item form: drop encType on Server Action form").
 6. **An AI-written test baked in a PostgreSQL version assumption.** `ON DELETE RESTRICT`
    reports **23503** on some versions and **23001** on ours. **Fix:** the test accepts either
    (`DELETE_BLOCKED_CODES` in `tests/db/constraints.test.ts`). Only found because we ran the
@@ -1719,15 +1719,15 @@ of the app.)
     / `todayISO()` in `src/lib/dates.ts`, found in review.
 11. **AI put logic in the wrong place**: ownership checked as a separate step instead of
     in the WHERE clause, and SQL in the service to fetch the deposit amount. Fixed on
-    Himanchal's instruction (commit `edcef16`); both are now hard rules in `AGENTS.md`.
+    Himanchal's instruction (commit "Verification, items, search and bookings (Phases 4 to 6); tracker updated"); both are now hard rules in `AGENTS.md`.
 12. **Search filters on a fresh seed:** empty price box → 0; single date / reversed range →
-    `daterange` error. **Fix:** forgiving `searchSchema` (commit `ce206c2`).
+    `daterange` error. **Fix:** forgiving `searchSchema` (commit "Fix search: empty price boxes, one-date and reversed ranges; add listCities").
 13. **Fresh clone on Windows was interrupted:** pnpm blocked esbuild's install script, and
     `pnpm typecheck` needed Next's generated route types. **Fix:** `allowBuilds` settled in
-    `pnpm-workspace.yaml` (commit `944a839`) and `typecheck` = `next typegen && tsc --noEmit`
-    (commit `3ccd9d3`).
+    `pnpm-workspace.yaml` (commit "Settle esbuild build approval so fresh installs work") and `typecheck` = `next typegen && tsc --noEmit`
+    (commit "Make typecheck work on a fresh clone").
 14. **US-style timestamps** on verification pages, found in demo run 1. **Fix:**
-    `formatDateTime()` with `en-GB` everywhere (commit `83b6e66`).
+    `formatDateTime()` with `en-GB` everywhere (commit "Show all timestamps in one date format").
 
 ---
 
