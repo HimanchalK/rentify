@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/bookings/status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { StarRating } from "@/components/reviews/star-rating";
+import { Page, PageHeader, Section } from "@/components/layout/page";
+import { Alert } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { findBookingForParticipant } from "@/db/queries/bookings";
 import { findReviewByReviewer } from "@/db/queries/reviews";
@@ -52,19 +54,14 @@ export default async function BookingDetailPage({
   if (booking.returnNote) rows.push(["Condition on return", booking.returnNote]);
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <Link href={isOwner ? "/dashboard" : "/bookings"} className="w-fit text-sm text-muted-foreground transition-colors hover:text-foreground">
-        ← Back to {isOwner ? "dashboard" : "my bookings"}
-      </Link>
+    <Page width="form">
+      <PageHeader
+        back={isOwner ? { href: "/dashboard", label: "Back to dashboard" } : { href: "/bookings", label: "Back to my bookings" }}
+        title={<Link href={`/items/${booking.itemId}`} className="hover:underline">{booking.itemTitle}</Link>}
+        action={<StatusBadge status={booking.status} overdue={isOverdue(booking.status, booking.endDate)} />}
+      />
 
-      {ok === "reviewed" && <p className="rounded-lg border bg-muted p-3 text-sm">Thanks, your review is posted.</p>}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="min-w-0 font-heading text-title font-semibold tracking-tight break-words">
-          <Link href={`/items/${booking.itemId}`} className="hover:underline">{booking.itemTitle}</Link>
-        </h1>
-        <StatusBadge status={booking.status} overdue={isOverdue(booking.status, booking.endDate)} />
-      </div>
+      {ok === "reviewed" && <Alert tone="success">Thanks, your review is posted.</Alert>}
 
       <Card className="py-0">
         <CardContent className="p-5">
@@ -79,8 +76,7 @@ export default async function BookingDetailPage({
         </CardContent>
       </Card>
 
-      <section className="space-y-3">
-        <h2 className="font-heading text-section font-semibold tracking-tight">Security deposit</h2>
+      <Section title="Security deposit">
         {booking.depositStatus ? (
           <Card className="py-0">
             <CardContent className="p-5">
@@ -111,11 +107,10 @@ export default async function BookingDetailPage({
             No deposit yet. It is held once the owner approves the booking.
           </p>
         )}
-      </section>
+      </Section>
 
       {booking.status === "completed" && (
-        <section className="space-y-3">
-          <h2 className="font-heading text-section font-semibold tracking-tight">Your review</h2>
+        <Section title="Your review">
           {myReview ? (
             <Card className="py-0">
               <CardContent className="space-y-1 p-5 text-sm">
@@ -126,8 +121,8 @@ export default async function BookingDetailPage({
           ) : (
             <ReviewForm bookingId={booking.id} revieweeName={otherName} />
           )}
-        </section>
+        </Section>
       )}
-    </main>
+    </Page>
   );
 }

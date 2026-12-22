@@ -1,9 +1,11 @@
 import { BookingRow } from "@/components/bookings/booking-row";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { listBookingsForRenter } from "@/db/queries/bookings";
 import { requireUser } from "@/lib/auth/guards";
 import { cancelBookingAction } from "./actions";
 import { EmptyState } from "@/components/layout/empty-state";
+import { Page, PageHeader } from "@/components/layout/page";
 
 export const metadata = { title: "My bookings | Rentify" };
 
@@ -25,40 +27,36 @@ export default async function MyBookingsPage({
   const [bookings, { ok, error }] = await Promise.all([listBookingsForRenter(user.id), searchParams]);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-8">
-      <h1 className="font-heading text-title font-semibold tracking-tight">My bookings</h1>
+    <Page>
+      <PageHeader title="My bookings" description="Items you asked to rent, newest first." />
 
-      {ok && MESSAGES[ok] && (
-        <p className="rounded-lg border bg-muted p-3 text-sm">{MESSAGES[ok]}</p>
-      )}
-      {error && ERRORS[error] && (
-        <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-          {ERRORS[error]}
-        </p>
-      )}
+      {ok && MESSAGES[ok] && <Alert tone="success">{MESSAGES[ok]}</Alert>}
+      {error && ERRORS[error] && <Alert tone="error">{ERRORS[error]}</Alert>}
 
       {bookings.length === 0 ? (
         <EmptyState title="No bookings yet" action={{ href: "/items", label: "Browse items" }}>
           You have not booked anything yet. Browse items to make your first request.
         </EmptyState>
       ) : (
-        bookings.map((booking) => (
-          <BookingRow
-            key={booking.id}
-            booking={booking}
-            counterpartyLabel={`Owner: ${booking.ownerName}`}
-            actions={
-              // BR-9: a renter may cancel only while it is pending or approved.
-              ["pending", "approved"].includes(booking.status) ? (
-                <form action={cancelBookingAction}>
-                  <input type="hidden" name="bookingId" value={booking.id} />
-                  <Button type="submit" variant="outline" size="sm">Cancel</Button>
-                </form>
-              ) : null
-            }
-          />
-        ))
+        <div className="space-y-3">
+          {bookings.map((booking) => (
+            <BookingRow
+              key={booking.id}
+              booking={booking}
+              counterpartyLabel={`Owner: ${booking.ownerName}`}
+              actions={
+                // BR-9: a renter may cancel only while it is pending or approved.
+                ["pending", "approved"].includes(booking.status) ? (
+                  <form action={cancelBookingAction}>
+                    <input type="hidden" name="bookingId" value={booking.id} />
+                    <Button type="submit" variant="outline">Cancel</Button>
+                  </form>
+                ) : null
+              }
+            />
+          ))}
+        </div>
       )}
-    </main>
+    </Page>
   );
 }

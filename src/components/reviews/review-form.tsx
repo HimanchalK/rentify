@@ -4,9 +4,8 @@ import { useActionState } from "react";
 import { reviewBookingAction } from "@/app/bookings/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { inputClassName } from "@/components/ui/input";
+import { textareaClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
@@ -17,34 +16,40 @@ export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; rev
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="space-y-4 rounded-lg border p-5">
+    <form action={formAction} className="space-y-5 rounded-lg border bg-card p-5">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="font-medium">How was it renting with {revieweeName}?</p>
       {state.error && <Alert tone="error">{state.error}</Alert>}
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Rating</legend>
-        <div className="flex flex-wrap gap-2">
+        {/* Real radio buttons, hidden behind stars. A star is filled when it, or any star
+            after it, is checked (or pointed at): that is what the :has(~ ...) classes say. */}
+        <div className="-mx-1 flex w-fit">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/10">
-              <input type="radio" name="rating" value={n} required
+            <label key={n} className="relative cursor-pointer rounded-md px-1 text-3xl leading-none text-muted-foreground/40 transition-colors hover:text-star has-[:checked]:text-star has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 [&:has(~label:hover)]:text-star [&:has(~label_:checked)]:text-star">
+              <input type="radio" name="rating" value={n} required className="sr-only"
                      defaultChecked={state.values?.rating === String(n)} />
-              {n}★
+              <span aria-hidden>★</span>
+              <span className="sr-only">{n} star{n === 1 ? "" : "s"}</span>
             </label>
           ))}
         </div>
         {errors.rating && <p className="text-sm text-destructive">{errors.rating[0]}</p>}
       </fieldset>
 
-      <div className="space-y-1">
+      <div className="space-y-2">
         <Label htmlFor="comment">Comment (optional)</Label>
-        <textarea id="comment" name="comment" rows={3} maxLength={1000}
+        <textarea id="comment" name="comment" rows={4} maxLength={1000}
                   defaultValue={state.values?.comment ?? ""}
-                  className={cn(inputClassName, "h-auto py-2")} />
+                  placeholder="What went well? What should others know?"
+                  className={textareaClassName} />
         {errors.comment && <p className="text-sm text-destructive">{errors.comment[0]}</p>}
       </div>
 
-      <Button type="submit" disabled={pending}>{pending ? "Saving..." : "Post review"}</Button>
+      <div className="flex justify-end">
+        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving..." : "Post review"}</Button>
+      </div>
     </form>
   );
 }

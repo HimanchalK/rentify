@@ -1,7 +1,9 @@
 import { BookingRow } from "@/components/bookings/booking-row";
 import { SettleForm } from "@/components/bookings/settle-form";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
+import { Alert } from "@/components/ui/alert";
+import { Badge, CountBadge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { listBookingsForOwner, ownerSummary } from "@/db/queries/bookings";
 import { listItemsByOwner } from "@/db/queries/items";
@@ -10,6 +12,7 @@ import { isOverdue } from "@/lib/dates";
 import { cancelBookingAction } from "../bookings/actions";
 import { approveBookingAction, handOverAction, rejectBookingAction } from "./actions";
 import { EmptyState } from "@/components/layout/empty-state";
+import { Page, PageHeader, Section } from "@/components/layout/page";
 import { formatRs } from "@/lib/money";
 
 export const metadata = { title: "Owner dashboard | Rentify" };
@@ -27,12 +30,18 @@ const ERRORS: Record<string, string> = {
   unknown: "That booking could not be found.",
 };
 
-function Section({ title, empty, children }: { title: string; empty: string; children: React.ReactNode[] }) {
+// One group of bookings. The count next to the title says how many are in it.
+function Group({ title, count, urgent = false, empty, children }: {
+  title: string;
+  count: number;
+  urgent?: boolean; // something the owner has to act on: a red count instead of a grey one
+  empty: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="space-y-3">
-      <h2 className="font-heading text-section font-semibold tracking-tight">{title}</h2>
-      {children.length === 0 ? <EmptyState compact>{empty}</EmptyState> : children}
-    </section>
+    <Section title={title} badge={count === 0 ? null : urgent ? <CountBadge count={count} label="waiting" /> : <Badge>{count}</Badge>}>
+      {count === 0 ? <EmptyState compact>{empty}</EmptyState> : <div className="space-y-3">{children}</div>}
+    </Section>
   );
 }
 
@@ -59,27 +68,26 @@ export default async function DashboardPage({
     <form action={cancelBookingAction}>
       <input type="hidden" name="bookingId" value={id} />
       <input type="hidden" name="back" value="dashboard" />
-      <Button type="submit" variant="outline" size="sm">Cancel</Button>
+      <Button type="submit" variant="outline">Cancel</Button>
     </form>
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-8">
-      <div>
-        <h1 className="font-heading text-title font-semibold tracking-tight">Owner dashboard</h1>
-        <p className="text-sm text-muted-foreground">
-          {pending.length} request{pending.length === 1 ? "" : "s"} waiting ·{" "}
-          {active.length} out on rent
-          {overdueCount > 0 && ` · ${overdueCount} overdue`}
-        </p>
-      </div>
+    <Page>
+      <PageHeader
+        title="Owner dashboard"
+        description={
+          <>
+            {pending.length} request{pending.length === 1 ? "" : "s"} waiting ·{" "}
+            {active.length} out on rent
+            {overdueCount > 0 && ` · ${overdueCount} overdue`}
+          </>
+        }
+        action={<Link href="/items/new" className={buttonVariants()}>List an item</Link>}
+      />
 
-      {ok && MESSAGES[ok] && <p className="rounded-lg border bg-muted p-3 text-sm">{MESSAGES[ok]}</p>}
-      {error && ERRORS[error] && (
-        <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-          {ERRORS[error]}
-        </p>
-      )}
+      {ok && MESSAGES[ok] && <Alert tone="success">{MESSAGES[ok]}</Alert>}
+      {error && ERRORS[error] && <Alert tone="error">{ERRORS[error]}</Alert>}
 
       {/* DASH-2: totals from completed bookings only */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -97,7 +105,7 @@ export default async function DashboardPage({
         </CardContent></Card>
       </div>
 
-      <Section title="Requests waiting for you" empty="No requests are waiting.">
+      <Group title="Requests waiting for you" count={pending.length} urgent empty="No requests are waiting.">
         {pending.map((booking) => (
           <BookingRow
             key={booking.id}
@@ -105,21 +113,21 @@ export default async function DashboardPage({
             counterpartyLabel={`Renter: ${booking.renterName}`}
             actions={
               <>
-                <form action={approveBookingAction}>
-                  <input type="hidden" name="bookingId" value={booking.id} />
-                  <Button type="submit" size="sm">Approve</Button>
-                </form>
                 <form action={rejectBookingAction}>
                   <input type="hidden" name="bookingId" value={booking.id} />
-                  <Button type="submit" variant="outline" size="sm">Reject</Button>
+                  <Button type="submit" variant="outline">Reject</Button>
+                </form>
+                <form action={approveBookingAction}>
+                  <input type="hidden" name="bookingId" value={booking.id} />
+                  <Button type="submit">Approve</Button>
                 </form>
               </>
             }
           />
         ))}
-      </Section>
+      </Group>
 
-      <Section title="Approved, waiting for handover" empty="Nothing is waiting to be handed over.">
+      <Group title="Approved, waiting for handover" count={approved.length} empty="Nothing is waiting to be handed over.">
         {approved.map((booking) => (
           <BookingRow
             key={booking.id}
@@ -127,44 +135,51 @@ export default async function DashboardPage({
             counterpartyLabel={`Renter: ${booking.renterName}`}
             actions={
               <>
+                {cancel(booking.id)}
                 <form action={handOverAction}>
                   <input type="hidden" name="bookingId" value={booking.id} />
-                  <Button type="submit" size="sm">Mark handed over</Button>
+                  <Button type="submit">Mark handed over</Button>
                 </form>
-                {cancel(booking.id)}
               </>
             }
           />
         ))}
-      </Section>
+      </Group>
 
-      <Section title="Out on rent" empty="Nothing is out on rent.">
+      <Group title="Out on rent" count={active.length} empty="Nothing is out on rent.">
         {active.map((booking) => (
           <BookingRow
             key={booking.id}
             booking={booking}
             counterpartyLabel={`Renter: ${booking.renterName}`}
-            actions={<SettleForm bookingId={booking.id} depositAmount={booking.depositAmount ?? "0"} />}
+            footer={<SettleForm bookingId={booking.id} depositAmount={booking.depositAmount ?? "0"} />}
           />
         ))}
+      </Group>
+
+      <Section title="My listings" badge={listings.length > 0 && <Badge>{listings.length}</Badge>}>
+        {listings.length === 0 ? (
+          <EmptyState compact>You have not listed anything yet.</EmptyState>
+        ) : (
+          <ul className="divide-y rounded-lg border bg-card text-sm">
+            {listings.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 sm:px-5">
+                <Link href={`/items/${item.id}`} className="min-w-0 font-medium break-words hover:underline">{item.title}</Link>
+                <span className="flex items-center gap-3 text-muted-foreground tabular-nums">
+                  {item.pendingCount} pending · {item.bookingCount} booking{item.bookingCount === 1 ? "" : "s"}
+                  <Badge tone={item.isActive ? "emerald" : "neutral"}>{item.isActive ? "Active" : "Inactive"}</Badge>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
 
-      <Section title="My listings" empty="You have not listed anything yet.">
-        {listings.map((item) => (
-          <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-sm">
-            <Link href={`/items/${item.id}`} className="min-w-0 font-medium break-words hover:underline">{item.title}</Link>
-            <span className="text-muted-foreground">
-              {item.isActive ? "Active" : "Inactive"} · {item.pendingCount} pending · {item.bookingCount} booking{item.bookingCount === 1 ? "" : "s"}
-            </span>
-          </div>
-        ))}
-      </Section>
-
-      <Section title="Past bookings" empty="Nothing here yet.">
+      <Group title="Past bookings" count={past.length} empty="Nothing here yet.">
         {past.map((booking) => (
           <BookingRow key={booking.id} booking={booking} counterpartyLabel={`Renter: ${booking.renterName}`} />
         ))}
-      </Section>
-    </main>
+      </Group>
+    </Page>
   );
 }
