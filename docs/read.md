@@ -886,9 +886,10 @@ If you are not the owner, the row simply does not match, nothing changes, and th
 returns `false`. Same pattern for `setItemActive` (`UPDATE items SET is_active = $3 WHERE id
 = $1 AND owner_id = $2`) and `deleteItem` (`DELETE FROM items WHERE id = $1 AND owner_id = $2`).
 
-**`countBookingsForItem`**: `SELECT count(*) AS count FROM bookings WHERE item_id = $1`.
-The delete action checks this first so the owner gets a friendly message (BR-15); the FK's
-`ON DELETE RESTRICT` would refuse anyway.
+**`deleteItem`**: `DELETE FROM items WHERE id = $1 AND owner_id = $2 RETURNING id`.
+With bookings, the FK's `ON DELETE RESTRICT` refuses (BR-15). The action recognises that
+error with `isDeleteBlocked` (`src/db/errors.ts`) and shows a friendly message. We do not
+count bookings first, because one could arrive between the count and the delete.
 
 **`findItemById`**: item page; one row with images gathered into an array:
 ```sql
@@ -1546,7 +1547,7 @@ still fails.
 | Create listing | `app/items/new/page.tsx` (`requireVerified`), `items/item-form.tsx` | `createItemAction` (`requireVerified`) | `createItemWithImages` (transaction) | `createItem`, `addItemImages` | items, item_images |
 | Edit listing | `app/items/[id]/edit/page.tsx` | `updateItemAction` (`requireUser`) | `updateItemWithImages` (transaction) | `updateItem`, `replaceItemImages` | items, item_images |
 | Deactivate / reactivate | item page buttons | `setActiveAction` (hidden `itemId`, `isActive`) | — | `setItemActive` | items |
-| Delete | item page button | `deleteItemAction` | — | `findItemById`, `countBookingsForItem`, `deleteItem` | items (+ images cascade) |
+| Delete | item page button | `deleteItemAction` | — | `findItemById`, `deleteItem` | items (+ images cascade) |
 | My listings | `app/items/mine/page.tsx` | — (read) | — | `listItemsByOwner` | items, item_images, bookings |
 | Browse / search | `app/items/page.tsx`, `items/item-filters.tsx`, `item-card.tsx`; home `app/page.tsx` | — (read, URL params) | — | `searchItems`, `listCategories`, `listCities` | items, categories, users, item_ratings, item_images, bookings |
 | Item detail | `app/items/[id]/page.tsx` | — (read) | — | `findItemById`, `listReviewsForItem`, `userRating` | items, item_ratings, reviews… |
@@ -1736,10 +1737,8 @@ of the app.)
 
 ## 16. Limitations and future work
 
-### Known bugs (we know, and we chose to document rather than patch before the viva)
-- **Delete item: check then delete is not atomic.** If a booking arrived between
-  `countBookingsForItem` and `deleteItem`, the RESTRICT FK would still refuse, but the
-  user would see the error page instead of the friendly message.
+### Known bugs
+None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker log).
 
 ### Simplifications / gaps
 - `available_items` view is defined but unused.

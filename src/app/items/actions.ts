@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isDeleteBlocked } from "@/db/errors";
 import {
-  countBookingsForItem,
   deleteItem,
   findItemById,
   setItemActive,
@@ -132,12 +132,14 @@ export async function deleteItemAction(formData: FormData): Promise<void> {
   const item = await findItemById(id.data);
   if (!item || item.ownerId !== user.id) redirect("/items/mine");
 
-  // BR-15: an item with booking history stays, so the history stays too.
-  if ((await countBookingsForItem(id.data)) > 0) {
-    redirect(`/items/${id.data}?error=has-bookings`);
+  // BR-15: an item with booking history stays, so the history stays too. The database
+  // refuses the delete, and we turn that error into a friendly message.
+  try {
+    await deleteItem(id.data, user.id);
+  } catch (err) {
+    if (isDeleteBlocked(err)) redirect(`/items/${id.data}?error=has-bookings`);
+    throw err;
   }
-
-  await deleteItem(id.data, user.id);
   await Promise.all(item.images.map(deleteItemImage));
   revalidatePath("/items");
   redirect("/items/mine");

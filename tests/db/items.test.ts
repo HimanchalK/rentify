@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
+import { isDeleteBlocked } from "@/db/errors";
 import {
   addItemImages,
-  countBookingsForItem,
   createItem,
   deleteItem,
   findItemById,
@@ -99,15 +99,16 @@ describe("ownership (a user can only change their own items)", () => {
 describe("deleting (BR-15)", () => {
   it("deletes an item that has no bookings", async () => {
     const { ownerId, itemId } = await setup();
-    expect(await countBookingsForItem(itemId)).toBe(0);
     expect(await deleteItem(itemId, ownerId)).toBe(true);
     expect(await findItemById(itemId)).toBeNull();
   });
 
-  it("counts bookings so the app can refuse to delete", async () => {
-    const { itemId, otherId } = await setup();
+  it("is refused by the database when the item has a booking, and the app recognises why", async () => {
+    const { ownerId, itemId, otherId } = await setup();
     await createBooking(itemId, otherId, "2030-01-01", "2030-01-03", "completed");
-    expect(await countBookingsForItem(itemId)).toBe(1);
+    const err = await deleteItem(itemId, ownerId).catch((e: unknown) => e);
+    expect(isDeleteBlocked(err)).toBe(true);
+    expect(await findItemById(itemId)).not.toBeNull();
   });
 
   it("removes the item's images with it (ON DELETE CASCADE)", async () => {

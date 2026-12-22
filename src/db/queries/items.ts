@@ -56,16 +56,9 @@ export async function setItemActive(itemId: string, ownerId: string, isActive: b
   return rows.length > 0;
 }
 
-// Deleting is only allowed while an item has no bookings at all (BR-15). The database
-// also refuses it (ON DELETE RESTRICT); this check is so the owner gets a clear message.
-export async function countBookingsForItem(itemId: string): Promise<number> {
-  const rows = await query<{ count: string }>(
-    `SELECT count(*) AS count FROM bookings WHERE item_id = $1`,
-    [itemId]
-  );
-  return Number(rows[0].count);
-}
-
+// Deleting is only allowed while an item has no bookings at all (BR-15). The foreign key
+// (ON DELETE RESTRICT) enforces it: with bookings, this throws and isDeleteBlocked(err)
+// is true. There is no separate count first, because a booking could arrive in between.
 export async function deleteItem(itemId: string, ownerId: string): Promise<boolean> {
   const rows = await query(
     `DELETE FROM items WHERE id = $1 AND owner_id = $2 RETURNING id`,
