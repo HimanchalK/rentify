@@ -7,9 +7,9 @@ export function ItemCard({ item }: { item: ItemSummary }) {
   return (
     <Link
       href={`/items/${item.id}`}
-      className="group block min-w-0 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="group block min-w-0 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      <div className="aspect-[4/3] overflow-hidden rounded-lg bg-muted">
+      <div className="aspect-[4/3] overflow-hidden rounded-xl bg-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.image ?? "/placeholder.svg"}
@@ -18,18 +18,24 @@ export function ItemCard({ item }: { item: ItemSummary }) {
         />
       </div>
       <div className="space-y-0.5 pt-3">
-        <p className="truncate text-[13px] text-muted-foreground" title={`${item.categoryName} · ${item.city}`}>
+        <h3 className="line-clamp-2 font-medium break-words" title={item.title}>{item.title}</h3>
+        <p className="truncate text-sm text-muted-foreground" title={`${item.categoryName} · ${item.city}`}>
           {item.categoryName} · {item.city}
         </p>
-        <h3 className="line-clamp-2 font-medium" title={item.title}>{item.title}</h3>
-        <p className="text-sm">
+        <p className="text-sm text-muted-foreground">
+          {item.averageRating ? (
+            <>
+              <span aria-hidden className="text-star">★</span> <span className="sr-only">Rated</span>
+              <span className="text-foreground">{Number(item.averageRating).toFixed(1)}</span>
+              {` (${item.reviewCount.toLocaleString("en-US")})`}
+            </>
+          ) : (
+            "No reviews yet"
+          )}
+        </p>
+        <p className="pt-1 text-sm">
           <span className="font-semibold">{formatRs(item.pricePerDay)}</span>
           <span className="text-muted-foreground"> / day</span>
-        </p>
-        <p className="text-[13px] text-muted-foreground">
-          {item.averageRating
-            ? `★ ${Number(item.averageRating).toFixed(1)} from ${item.reviewCount.toLocaleString("en-US")} review${item.reviewCount === 1 ? "" : "s"}`
-            : "No reviews yet"}
         </p>
       </div>
     </Link>
