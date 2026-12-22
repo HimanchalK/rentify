@@ -1,21 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
 import { submitVerificationAction } from "@/app/profile/verify/actions";
 import { PhotoInput } from "@/components/photos/photo-input";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { useErrorToast } from "@/components/ui/use-error-toast";
+import { useFormAction } from "@/components/ui/use-form-action";
 import { inputClassName } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
-import type { FormState } from "@/types/forms";
-
-const initialState: FormState = {};
 
 export function VerifyForm() {
-  const [state, formAction] = useActionState(submitVerificationAction, initialState);
-  useErrorToast(state);
-  const errors = state.fieldErrors ?? {};
+  const { formAction, errors } = useFormAction(submitVerificationAction);
 
   return (
     <form action={formAction} className="space-y-5">

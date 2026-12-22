@@ -1,19 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
 import { loginAction } from "@/app/(auth)/login/actions";
 import { AuthField } from "@/components/auth/auth-field";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { useErrorToast } from "@/components/ui/use-error-toast";
+import { useFormAction } from "@/components/ui/use-form-action";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import type { FormState } from "@/types/forms";
-
-const initialState: FormState = {};
 
 export function LoginForm() {
-  const [state, formAction] = useActionState(loginAction, initialState);
-  useErrorToast(state);
+  const { formAction, values } = useFormAction(loginAction);
 
   return (
     <Card className="w-full max-w-sm">
@@ -23,7 +18,7 @@ export function LoginForm() {
       </CardHeader>
       <form action={formAction}>
         <CardContent className="space-y-4">
-          <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={state.values?.email} required />
+          <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={values?.email} required />
           <AuthField id="password" label="Password" type="password" autoComplete="current-password" required />
         </CardContent>
         <CardFooter className="mt-2 flex flex-col gap-4">

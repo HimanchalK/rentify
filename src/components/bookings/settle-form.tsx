@@ -1,24 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
 import { settleReturnAction } from "@/app/dashboard/actions";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { useErrorToast } from "@/components/ui/use-error-toast";
+import { useFormAction } from "@/components/ui/use-form-action";
 import { Input, textareaClassName } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { formatRs } from "@/lib/money";
-import type { FormState } from "@/types/forms";
-
-const initialState: FormState = {};
 
 // RET-1: shown under each rental that is out on rent. <details> opens and closes it without
 // any JavaScript, and the form stays in the page either way. The deposit amount is shown to help
 // the owner, but never trusted: the database checks the refund against the real amount.
 export function SettleForm({ bookingId, depositAmount }: { bookingId: string; depositAmount: string }) {
-  const [state, formAction] = useActionState(settleReturnAction, initialState);
-  useErrorToast(state);
-  const errors = state.fieldErrors ?? {};
+  const { formAction, errors, values } = useFormAction(settleReturnAction);
   const id = (name: string) => `${name}-${bookingId}`; // several forms share one page
 
   return (
@@ -33,7 +27,7 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
 
         <Field id={id("returnNote")} label="Condition on return" error={errors.returnNote}>
           <textarea id={id("returnNote")} name="returnNote" rows={3} required maxLength={500}
-                    defaultValue={state.values?.returnNote ?? ""}
+                    defaultValue={values?.returnNote ?? ""}
                     className={textareaClassName} />
         </Field>
 
@@ -41,11 +35,11 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
           <Field id={id("refundAmount")} label={<>Refund (deposit {formatRs(depositAmount)})</>} error={errors.refundAmount}>
             <Input id={id("refundAmount")} name="refundAmount" type="number" required
                    min={0} max={depositAmount} step="0.01"
-                   defaultValue={state.values?.refundAmount ?? depositAmount} />
+                   defaultValue={values?.refundAmount ?? depositAmount} />
           </Field>
 
           <Field id={id("reason")} label="Reason (needed if you keep any of it)" error={errors.reason}>
-            <Input id={id("reason")} name="reason" maxLength={500} defaultValue={state.values?.reason ?? ""} />
+            <Input id={id("reason")} name="reason" maxLength={500} defaultValue={values?.reason ?? ""} />
           </Field>
         </div>
 

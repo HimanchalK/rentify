@@ -1,20 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
 import { reviewBookingAction } from "@/app/bookings/actions";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { useErrorToast } from "@/components/ui/use-error-toast";
+import { useFormAction } from "@/components/ui/use-form-action";
 import { textareaClassName } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
-import type { FormState } from "@/types/forms";
-
-const initialState: FormState = {};
 
 // REV-1: shown on a completed booking to the renter and the owner, until they have reviewed.
 export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; revieweeName: string }) {
-  const [state, formAction] = useActionState(reviewBookingAction, initialState);
-  useErrorToast(state);
-  const errors = state.fieldErrors ?? {};
+  const { formAction, errors, values } = useFormAction(reviewBookingAction);
 
   return (
     <form action={formAction} className="space-y-5 rounded-lg border bg-card p-5">
@@ -29,7 +23,7 @@ export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; rev
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className="relative cursor-pointer rounded-md px-1 text-3xl leading-none text-muted-foreground/40 transition-[color,scale] duration-150 ease-out hover:text-star motion-safe:hover:scale-110 motion-safe:active:scale-90 has-[:checked]:text-star has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 [&:has(~label:hover)]:text-star [&:has(~label_:checked)]:text-star">
               <input type="radio" name="rating" value={n} required className="peer sr-only"
-                     defaultChecked={state.values?.rating === String(n)} />
+                     defaultChecked={values?.rating === String(n)} />
               <span aria-hidden className="inline-block peer-checked:animate-pop">★</span>
               <span className="sr-only">{n} star{n === 1 ? "" : "s"}</span>
             </label>
@@ -40,7 +34,7 @@ export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; rev
 
       <Field id="comment" label="Comment (optional)" error={errors.comment}>
         <textarea id="comment" name="comment" rows={4} maxLength={1000}
-                  defaultValue={state.values?.comment ?? ""}
+                  defaultValue={values?.comment ?? ""}
                   placeholder="What went well? What should others know?"
                   className={textareaClassName} />
       </Field>

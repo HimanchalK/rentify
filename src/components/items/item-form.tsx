@@ -1,16 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
 import { PhotoInput } from "@/components/photos/photo-input";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { useErrorToast } from "@/components/ui/use-error-toast";
+import { useFormAction } from "@/components/ui/use-form-action";
 import { Input, inputClassName, textareaClassName } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { CONDITIONS, CONDITION_LABELS } from "@/lib/validation/item";
 import type { Category, ItemDetail } from "@/types/models";
 import type { FormState } from "@/types/forms";
-
-const initialState: FormState = {};
 
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -20,12 +17,10 @@ type Props = {
 };
 
 export function ItemForm({ action, categories, item, submitLabel }: Props) {
-  const [state, formAction] = useActionState(action, initialState);
-  useErrorToast(state);
-  const errors = state.fieldErrors ?? {};
+  const { formAction, errors, values } = useFormAction(action);
   // After a failed submit, show what was typed; otherwise the item's saved values.
   const value = (name: keyof NonNullable<FormState["values"]>, fallback?: string | number) =>
-    state.values?.[name] ?? (fallback !== undefined ? String(fallback) : "");
+    values?.[name] ?? (fallback !== undefined ? String(fallback) : "");
 
   // The two dropdowns also use their value as `key`: React only applies a <select>'s
   // defaultValue when it is created, so a new key makes it show the value again.

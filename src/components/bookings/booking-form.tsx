@@ -1,16 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { requestBookingAction } from "@/app/bookings/actions";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { useErrorToast } from "@/components/ui/use-error-toast";
+import { useFormAction } from "@/components/ui/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { countDays, todayISO } from "@/lib/dates";
 import { formatRs } from "@/lib/money";
-import type { FormState } from "@/types/forms";
-
-const initialState: FormState = {};
 
 // `from` and `to` are the days searched for, if any, so nobody has to type them twice.
 export function BookingForm({ itemId, pricePerDay, from = "", to = "" }: {
@@ -19,11 +16,9 @@ export function BookingForm({ itemId, pricePerDay, from = "", to = "" }: {
   from?: string;
   to?: string;
 }) {
-  const [state, formAction] = useActionState(requestBookingAction, initialState);
-  useErrorToast(state);
-  const [start, setStart] = useState(state.values?.startDate ?? from);
-  const [end, setEnd] = useState(state.values?.endDate ?? to);
-  const errors = state.fieldErrors ?? {};
+  const { formAction, errors, values } = useFormAction(requestBookingAction);
+  const [start, setStart] = useState(values?.startDate ?? from);
+  const [end, setEnd] = useState(values?.endDate ?? to);
 
   // Shown while typing; the server works the real total out again before saving.
   const days = start && end && end >= start ? countDays(start, end) : 0;

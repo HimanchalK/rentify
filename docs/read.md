@@ -1608,7 +1608,7 @@ sends it through the same `images` or `document` field as before.
 
 How a form talks to a Server Action: `<form action={approveBookingAction}>` with
 `<input type="hidden" name="bookingId" value=...>`. Next.js turns the function into a
-POST endpoint automatically. Forms that show errors use React's `useActionState` and
+POST endpoint automatically. Forms that show errors use React's `useActionState` (inside our `useFormAction`) and
 return a `FormState` (`{ error, fieldErrors, values }`, `src/types/forms.ts`). Button-only
 actions redirect with `?ok=...` or `?error=...` in the URL.
 
@@ -1931,7 +1931,7 @@ auth and UI direction came from short team discussions.
 - **How do the pop-up messages work?** The action redirects to a URL like `?ok=approved`. The page
   looks that code up in its own list and gives the text to `<FlashToast>`, which shows the toast
   and cleans the URL. The text never comes from the URL, so nobody can put their own message in
-  a link. Form errors come back from the action and are shown by `useErrorToast`.
+  a link. Form errors come back from the action and are shown by `useFormAction`.
 - **How is the avatar menu made?** Base UI's `Menu` (keyboard and focus handling). Log out is
   still a normal form that calls `logoutAction`.
 - **Weaknesses?** Section 16. Say them first.
