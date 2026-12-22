@@ -231,10 +231,11 @@ rentify/
 │   │   ├── profile/verify/# submit ID document
 │   │   ├── admin/         # overview, verifications, [id]/document/route.ts
 │   │   └── media/items/[filename]/route.ts  # serves item photos
-│   ├── components/        # UI pieces only, no database code
+│   ├── components/        # UI pieces only, no database code (photos/ = upload and crop;
+│   │                      #   rules in docs/design.md)
 │   ├── db/
 │   │   ├── index.ts       # connection pool, query(), withTransaction()
-│   │   ├── errors.ts      # recognise PostgreSQL error codes 23505, 23514
+│   │   ├── errors.ts      # recognise PostgreSQL error codes 23505, 23514, 23503/23001
 │   │   └── queries/       # THE ONLY PLACE SQL LIVES: users, sessions, verifications,
 │   │                      #   items, bookings, deposits, reviews, admin
 │   ├── services/          # multi-table flows in one transaction:
@@ -245,6 +246,7 @@ rentify/
 │   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification
 │   │   ├── uploads.ts     # file type/size checks, random file names
 │   │   ├── dates.ts       # day counting, price, overdue
+│   │   ├── photo.ts       # crop arithmetic for the photo editor
 │   │   └── money.ts       # formatRs()
 │   └── types/             # TypeScript types for rows and forms
 │
@@ -1438,7 +1440,8 @@ working until it expires. That's why we chose a sessions table.)
 | View an ID document | ✗ (404) | ✗ (404) | ✗ (404) | | | ✔ | route checks `role === "admin"` |
 
 (Note: the seeded admin has `is_verified = true`, so the server would let the admin list or
-book. The navbar just doesn't show those links to admins. A small gap; see section 16.)
+book. The navbar and avatar menu don't show those links to admins, but Home and Browse still
+have a "List an item" button. A small gap; see section 16.)
 
 ---
 
@@ -1507,6 +1510,30 @@ still fails.
 - Failed requests clean up after themselves: orphan files are deleted if the database
   insert fails.
 
+**Before the upload: the photo editor (runs in the browser only)**
+
+The server code above did not change for this. The browser prepares the photo, then the form
+sends it through the same `images` or `document` field as before.
+
+1. The user picks a file in `<PhotoInput>` (`src/components/photos/photo-input.tsx`).
+2. `makePhotoFile()` (`src/components/photos/draw.ts`) opens it with `createImageBitmap`,
+   draws it on a `<canvas>`, and saves the canvas as a new JPG. The longest side is at most
+   1600 px for item photos and 2000 px for ID documents, so the text on an ID stays readable.
+3. **Adjust** opens `photo-editor.tsx`: whole photo or 4:3 crop, drag, zoom, rotate. It only
+   changes five values (`PhotoEdit`: `turns, crop, zoom, x, y`). ID documents get Rotate only,
+   so nobody cuts off part of an ID by accident.
+4. `src/lib/photo.ts` turns those values into the box to keep. It is plain arithmetic with
+   no browser code, so it is tested (`tests/lib/photo.test.ts`).
+5. The new file is put back into the file field with a `DataTransfer` object, because a page
+   is not allowed to build a file field's list directly.
+
+- **Why shrink?** Four photos of 5 MB each would be 20 MB, but a request may only be 8 MB.
+- **Bonus:** drawing the photo again drops hidden data, such as the GPS position phones store.
+- **Is this security?** No. A user can skip the browser code, so the server still checks size,
+  type and magic bytes on every file.
+- **Showing photos:** the item page uses `<WholePhoto>` (`object-contain`, nothing cut off,
+  with a blurred copy behind it). Cards use `object-cover`, which crops, so the grid stays even.
+
 ### 11.4 Other protections in the code
 
 - Generic errors: same login message for both failures; 404 (not 403) for other people's
@@ -1540,7 +1567,7 @@ still fails.
 |---|---|---|---|---|---|
 | Register | `app/(auth)/register/page.tsx`, `components/auth/register-form.tsx` | `registerAction` | — | `createUser`, `createSession` | users, sessions |
 | Login | `app/(auth)/login/page.tsx`, `login-form.tsx` | `loginAction` | — | `findUserByEmail`, `createSession` | users, sessions |
-| Logout | navbar button | `logoutAction` | — | `deleteSession` | sessions |
+| Logout | avatar menu (`layout/user-menu.tsx`) | `logoutAction` | — | `deleteSession` | sessions |
 | Submit ID | `app/profile/verify/page.tsx`, `verification/verify-form.tsx` | `submitVerificationAction` (`requireUser`) | — | `createVerificationRequest` (+ `saveVerificationDocument`) | verification_requests |
 | Admin review | `app/admin/verifications/page.tsx`, `reject-form.tsx` | `approveAction`, `rejectAction` (`requireRole("admin")`) | `approveVerification` (transaction), `rejectVerification` | `reviewRequest`, `setUserVerified`, `listPendingRequests` | verification_requests, users |
 | View ID document | `<img>` on admin page | `admin/verifications/[id]/document/route.ts` | — | `findRequestById` | verification_requests |
@@ -1594,7 +1621,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 | `tests/db/reviews.test.ts` | 10 | BR-13 rules, BR-14 averages, owner summary, admin counts, overdue report. |
 | `tests/db/verifications.test.ts` | 8 | submit, approve (user verified in same transaction), reject with note, no double review. |
 | `tests/db/users.test.ts`, `sessions.test.ts` | 5 + 5 | create user (lower-cased email, no hash returned); session lookup, expiry, deletion. |
-| `tests/lib/*.test.ts` | 69 total | password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
+| `tests/lib/*.test.ts` | 77 total | photo crop maths, password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
 | `tests/db/connection.test.ts` | 1 | connected to the test DB. |
 
 **Rule we followed** (`AGENTS.md`): write the failing test first for database and service
@@ -1745,8 +1772,9 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 - There is no way to remove a single photo: uploading while editing replaces all of them.
 - `.env.example` (mentioned in the spec, NFR-9) and `docs/ai-usage.md` (in the tracker)
   don't exist.
-- Admin is verified in the seed, so the server would let the admin list/book (only the
-  navbar hides it).
+- Admin is verified in the seed, so the server lets the admin list and book. The navbar hides
+  the owner pages from admins, so an admin with a listing has to open `/dashboard` by hand to
+  approve a request.
 - Payments are simulated (deposits are only numbers in the database).
 - No login rate-limiting, no session cleanup, no password reset or email verification.
 - Item prices are validated as JavaScript numbers (`z.coerce.number`), while refunds are
@@ -1787,6 +1815,7 @@ auth and UI direction came from short team discussions.
 | **bigint** | 64-bit integer; arrives in JavaScript as a string through `pg`. |
 | **btree_gist** | PostgreSQL extension letting GiST indexes handle `=` on normal columns. |
 | **Cache Components** | A Next.js 16 feature for caching page parts; we turned it off. |
+| **Canvas** (`<canvas>`) | A drawing area in the browser. We draw a photo on it to crop, rotate and shrink it. |
 | **CASCADE / RESTRICT / SET NULL** | ON DELETE rules: delete children too / refuse / blank the link. |
 | **CASE** | SQL's if/else inside a query. |
 | **CHECK constraint** | A rule every row must satisfy. |
@@ -1795,6 +1824,7 @@ auth and UI direction came from short team discussions.
 | **Cookie** | A small value the browser stores and sends back on every request. |
 | **Correlated subquery** | A subquery that runs once per row of the outer query. |
 | **CSRF** | Cross-site request forgery: another site tricking your browser into submitting a form to ours. |
+| **DataTransfer** | A browser object that holds files. We use it to put an edited photo back into a file field. |
 | **daterange / `&&`** | A PostgreSQL range of dates / the "overlaps" operator. |
 | **Exclusion constraint** | "No two rows may conflict" by a rule you choose (here: same item + overlapping dates). |
 | **Expression index** | An index on a computed value, e.g. `lower(email)`. |
@@ -1811,6 +1841,7 @@ auth and UI direction came from short team discussions.
 | **Migration** | A versioned SQL file that changes the schema. |
 | **Normalization (1NF/2NF/3NF)** | Organizing tables so each fact is stored once. |
 | **numeric(10,2)** | Exact decimal number, 10 digits, 2 after the point. |
+| **object-contain / object-cover** | CSS for a photo in a frame: show all of it / fill the frame and cut the rest. |
 | **ORM** | Object-Relational Mapper: a library that writes SQL for you. We don't use one. |
 | **Parameterized query / placeholder** | SQL with `$1, $2` slots; values sent separately so they can't become code. |
 | **Partial index** | An index (or unique rule) that covers only rows matching a WHERE. |
@@ -1831,6 +1862,7 @@ auth and UI direction came from short team discussions.
 | **SQL injection** | Attack where typed input gets executed as SQL. |
 | **Transaction** | A group of queries that all succeed or all fail. |
 | **UNIQUE** | No two rows may share the value(s). |
+| **useFormStatus** | A React hook that tells a button when its own form is being sent. `<SubmitButton>` uses it for the spinner. |
 | **User enumeration** | Discovering which emails have accounts from the app's responses. |
 | **View** | A saved SELECT you can query like a table. |
 | **Window function** | `count(*) OVER ()`: a calculation across rows that doesn't collapse them. |
@@ -1869,4 +1901,15 @@ auth and UI direction came from short team discussions.
 - **How did you review AI output?** Read every diff and query, ran tests (built to fail),
   typecheck, fresh-seed click-throughs, two full demo runs; examples in section 14.4.
 - **What's overdue?** Status `active` and `end_date < today`, computed not stored (BR-16).
+- **How does photo cropping work?** In the browser: draw the chosen part on a `<canvas>`, save
+  it as a JPG, put it back in the form with `DataTransfer`. The server is unchanged.
+- **Why check files on the server if the browser already prepared them?** Browser code can be
+  skipped, so it is only a convenience. The server check is the real one.
+- **What stops a double click on Approve?** The button is disabled while its form is sending
+  (`useFormStatus`). Even without that, `WHERE status = 'pending'` lets only the first one work.
+- **How does the navbar badge get its number?** `countPendingForOwner()` for owners,
+  `getAdminCounts()` for admins, read on the server. It updates on a page load or after an
+  action, not live.
+- **How is the avatar menu made?** Base UI's `Menu` (keyboard and focus handling). Log out is
+  still a normal form that calls `logoutAction`.
 - **Weaknesses?** Section 16. Say them first.
