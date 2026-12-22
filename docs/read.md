@@ -173,7 +173,7 @@ Versions are from `package.json`.
 
 | Tool | Version | What it is (plain English) | Why we picked it |
 |---|---|---|---|
-| **Next.js** | 16.4.3 | A framework for building websites with React. Runs both the pages and the server code. | One codebase for frontend and backend, which suits a one-developer team. App Router + **Server Actions** mean no separate REST API to write. |
+| **Next.js** | 16.5.3 | A framework for building websites with React. Runs both the pages and the server code. | One codebase for frontend and backend, which suits a one-developer team. App Router + **Server Actions** mean no separate REST API to write. |
 | **React** | 19.3.0 | The library that draws the user interface from components. | Comes with Next.js. |
 | **TypeScript** | ^5 | JavaScript with types: the editor catches mistakes like passing a number where text is expected. | Fewer runtime bugs, clearer code. |
 | **PostgreSQL** | 13+ (we use 18) | The relational database. | Has `daterange`, exclusion constraints and `btree_gist`, which let the *database itself* prevent double booking. MySQL has no exclusion constraints. |
