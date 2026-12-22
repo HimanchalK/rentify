@@ -2,7 +2,7 @@ import { BookingCard } from "@/components/bookings/booking-card";
 import { BookingRow } from "@/components/bookings/booking-row";
 import { SettleForm } from "@/components/bookings/settle-form";
 import { buttonVariants } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { ActionButton } from "@/components/ui/action-button";
 import Link from "next/link";
 import { FlashToast } from "@/components/ui/flash-toast";
 import { Badge } from "@/components/ui/badge";
@@ -72,11 +72,7 @@ export default async function DashboardPage({
   };
 
   const cancel = (id: string) => (
-    <form action={cancelBookingAction}>
-      <input type="hidden" name="bookingId" value={id} />
-      <input type="hidden" name="back" value="dashboard" />
-      <SubmitButton variant="outline">Cancel</SubmitButton>
-    </form>
+    <ActionButton action={cancelBookingAction} fields={{ bookingId: id, back: "dashboard" }} variant="outline">Cancel</ActionButton>
   );
 
   return (
@@ -124,14 +120,8 @@ export default async function DashboardPage({
                 tag="New request"
                 actions={
                   <>
-                    <form action={rejectBookingAction}>
-                      <input type="hidden" name="bookingId" value={booking.id} />
-                      <SubmitButton variant="outline">Reject</SubmitButton>
-                    </form>
-                    <form action={approveBookingAction}>
-                      <input type="hidden" name="bookingId" value={booking.id} />
-                      <SubmitButton>Approve</SubmitButton>
-                    </form>
+                    <ActionButton action={rejectBookingAction} fields={{ bookingId: booking.id }} variant="outline">Reject</ActionButton>
+                    <ActionButton action={approveBookingAction} fields={{ bookingId: booking.id }}>Approve</ActionButton>
                   </>
                 }
               />
@@ -149,10 +139,7 @@ export default async function DashboardPage({
             actions={
               <>
                 {cancel(booking.id)}
-                <form action={handOverAction}>
-                  <input type="hidden" name="bookingId" value={booking.id} />
-                  <SubmitButton>Mark handed over</SubmitButton>
-                </form>
+                <ActionButton action={handOverAction} fields={{ bookingId: booking.id }}>Mark handed over</ActionButton>
               </>
             }
           />

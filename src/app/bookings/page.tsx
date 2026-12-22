@@ -1,6 +1,6 @@
 import { BookingRow } from "@/components/bookings/booking-row";
 import { FlashToast } from "@/components/ui/flash-toast";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { ActionButton } from "@/components/ui/action-button";
 import { listBookingsForRenter } from "@/db/queries/bookings";
 import { requireUser } from "@/lib/auth/guards";
 import { cancelBookingAction } from "./actions";
@@ -47,10 +47,7 @@ export default async function MyBookingsPage({
               actions={
                 // BR-9: a renter may cancel only while it is pending or approved.
                 ["pending", "approved"].includes(booking.status) ? (
-                  <form action={cancelBookingAction}>
-                    <input type="hidden" name="bookingId" value={booking.id} />
-                    <SubmitButton variant="outline">Cancel</SubmitButton>
-                  </form>
+                  <ActionButton action={cancelBookingAction} fields={{ bookingId: booking.id }} variant="outline">Cancel</ActionButton>
                 ) : null
               }
             />

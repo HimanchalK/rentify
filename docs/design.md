@@ -78,7 +78,8 @@ the pieces below instead of writing new styles.
 - `animate-rise`: new messages and opened forms. `stagger`: lists and grids, one after another.
   `animate-pop`: a badge whose count changed, or the star just picked.
 - `<SubmitButton>` for every form that calls a Server Action: it shows a spinner while sending
-  and cannot be pressed twice.
+  and cannot be pressed twice. `<ActionButton>` is a whole form with only that button, for
+  actions that just need an id (approve, cancel, delete).
 - Tailwind's `scale-*` classes set the CSS `scale` property, so list `scale` in `transition-[...]`,
   not `transform`; otherwise the change jumps instead of animating.
 - Nothing loops, except the spinner. With "reduce motion" on, movement becomes a plain fade.

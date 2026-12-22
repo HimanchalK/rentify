@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { FlashToast } from "@/components/ui/flash-toast";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { ActionButton } from "@/components/ui/action-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { findItemById } from "@/db/queries/items";
 import { listReviewsForItem, userRating } from "@/db/queries/reviews";
@@ -104,17 +104,8 @@ export default async function ItemDetailPage({
               </div>
               {isOwner ? (
                 <div className="grid grid-cols-2 gap-2 border-t pt-4 [&_button]:w-full">
-                  <form action={setActiveAction}>
-                    <input type="hidden" name="itemId" value={item.id} />
-                    <input type="hidden" name="isActive" value={item.isActive ? "false" : "true"} />
-                    <SubmitButton variant="outline">
-                      {item.isActive ? "Deactivate" : "Reactivate"}
-                    </SubmitButton>
-                  </form>
-                  <form action={deleteItemAction}>
-                    <input type="hidden" name="itemId" value={item.id} />
-                    <SubmitButton variant="destructive">Delete</SubmitButton>
-                  </form>
+                  <ActionButton action={setActiveAction} fields={{ itemId: item.id, isActive: item.isActive ? "false" : "true" }} variant="outline">{item.isActive ? "Deactivate" : "Reactivate"}</ActionButton>
+                  <ActionButton action={deleteItemAction} fields={{ itemId: item.id }} variant="destructive">Delete</ActionButton>
                   <Link href={`/items/${item.id}/edit`} className={buttonVariants({ className: "col-span-2" })}>
                     Edit listing
                   </Link>
