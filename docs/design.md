@@ -32,6 +32,13 @@ the pieces below instead of writing new styles.
 - Long text uses `textareaClassName` and gets the full width.
 - Messages at the top of a form or page use `<Alert>` (`error`, `success`, `info`).
 
+## Photos (`components/photos/`)
+
+- Uploading: `<PhotoInput>`, never a bare file field. It previews, edits and shrinks photos in
+  the browser. Item photos can be cropped; ID documents can only be rotated.
+- An item's own page shows the whole photo (`<WholePhoto>`). Cards and thumbnails crop to fit,
+  so grids stay even.
+
 ## Badges (`components/ui/badge.tsx`)
 
 - `<Badge>` names a state (Approved, Active). `<StatusBadge>` does it for bookings.

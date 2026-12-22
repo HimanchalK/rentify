@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingForm } from "@/components/bookings/booking-form";
+import { WholePhoto } from "@/components/photos/whole-photo";
 import { StarRating } from "@/components/reviews/star-rating";
 import { Page, PageHeader, Section } from "@/components/layout/page";
 import { Alert } from "@/components/ui/alert";
@@ -72,17 +73,11 @@ export default async function ItemDetailPage({
           booking box moves to a column on the right and stays in view while scrolling. */}
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0 space-y-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={item.images[0] ?? "/placeholder.svg"}
-            alt={item.title}
-            className="aspect-[3/2] w-full rounded-xl bg-muted object-cover"
-          />
+          <WholePhoto src={item.images[0] ?? "/placeholder.svg"} alt={item.title} className="rounded-xl" />
           {item.images.length > 1 && (
             <div className="grid grid-cols-3 gap-2">
               {item.images.slice(1).map((src) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" className="aspect-[3/2] w-full rounded-lg bg-muted object-cover" />
+                <WholePhoto key={src} src={src} alt="" className="rounded-lg" />
               ))}
             </div>
           )}

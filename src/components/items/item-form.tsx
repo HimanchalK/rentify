@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { PhotoInput } from "@/components/photos/photo-input";
 import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, inputClassName, textareaClassName } from "@/components/ui/input";
@@ -24,6 +25,9 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
   // After a failed submit, show what was typed; otherwise the item's saved values.
   const value = (name: keyof NonNullable<FormState["values"]>, fallback?: string | number) =>
     state.values?.[name] ?? (fallback !== undefined ? String(fallback) : "");
+
+  // The two dropdowns also use their value as `key`: React only applies a <select>'s
+  // defaultValue when it is created, so a new key makes it show the value again.
 
   // No encType on the form: with a Server Action, React sends it (files included) as
   // multipart/form-data by itself, and warns if encType is set by hand.
@@ -54,7 +58,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="categoryId">Category</Label>
-          <select id="categoryId" name="categoryId" required className={inputClassName}
+          <select key={value("categoryId")} id="categoryId" name="categoryId" required className={inputClassName}
                   defaultValue={value("categoryId", item?.categoryId)}>
             <option value="" disabled>Choose a category</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -64,7 +68,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
 
         <div className="space-y-2">
           <Label htmlFor="condition">Condition</Label>
-          <select id="condition" name="condition" required className={inputClassName}
+          <select key={value("condition")} id="condition" name="condition" required className={inputClassName}
                   defaultValue={value("condition", item?.condition)}>
             <option value="" disabled>Choose the condition</option>
             {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}
@@ -97,9 +101,9 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
         <Label htmlFor="images">
           {item ? "Replace photos (optional)" : "Photos"}
         </Label>
-        <Input id="images" name="images" type="file" accept="image/png,image/jpeg" multiple aria-describedby="images-hint" />
+        <PhotoInput id="images" max={4} allowCrop maxSide={1600} hintId="images-hint" />
         <p id="images-hint" className="text-sm text-muted-foreground">
-          JPG or PNG, up to 4.{item && " Leave this empty to keep the current photos."}
+          JPG or PNG, up to 4. The first one is the main photo.{item && " Leave this empty to keep the current photos."}
         </p>
         {errors.images && <p className="text-sm text-destructive">{errors.images[0]}</p>}
       </div>

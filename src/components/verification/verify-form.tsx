@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 import { submitVerificationAction } from "@/app/profile/verify/actions";
+import { PhotoInput } from "@/components/photos/photo-input";
 import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { Input, inputClassName } from "@/components/ui/input";
+import { inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
 import type { FormState } from "@/types/forms";
@@ -39,8 +40,9 @@ export function VerifyForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="document">Photo of the document (JPG or PNG, up to 5 MB)</Label>
-        <Input id="document" name="document" type="file" accept="image/png,image/jpeg" required />
+        <Label htmlFor="document">Photo of the document</Label>
+        <PhotoInput id="document" maxSide={2000} required hintId="document-hint" />
+        <p id="document-hint" className="text-sm text-muted-foreground">JPG or PNG. Make sure all the text can be read.</p>
         {errors.document && <p className="text-sm text-destructive">{errors.document[0]}</p>}
       </div>
 
