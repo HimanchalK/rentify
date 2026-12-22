@@ -17,6 +17,26 @@ export const metadata = { title: "Booking | Rentify" };
 
 const when = (value: Date | null) => (value ? formatDateTime(value) : "-");
 
+type Row = [label: string, value: string];
+
+// A card with one label and value per line.
+function Details({ rows }: { rows: Row[] }) {
+  return (
+    <Card className="py-0">
+      <CardContent className="p-5">
+        <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm [&_dd]:break-words">
+          {rows.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
 // RET-2: one booking, seen by its renter or the item's owner. Anyone else gets a 404,
 // because the query only returns the row when the user takes part in the booking.
 export default async function BookingDetailPage({
@@ -37,7 +57,7 @@ export default async function BookingDetailPage({
   // REV-1: once completed, each side may review the other person once.
   const myReview = booking.status === "completed" ? await findReviewByReviewer(booking.id, user.id) : null;
   const otherName = isOwner ? booking.renterName : booking.ownerName;
-  const rows: [string, React.ReactNode][] = [
+  const rows: Row[] = [
     ["Dates", `${formatDate(booking.startDate)} to ${formatDate(booking.endDate)}`],
     ["Total price", formatRs(booking.totalPrice)],
     ["Owner", booking.ownerName],
@@ -46,6 +66,15 @@ export default async function BookingDetailPage({
     ["Returned", when(booking.returnedAt)],
   ];
   if (booking.returnNote) rows.push(["Condition on return", booking.returnNote]);
+
+  const deposit: Row[] = [];
+  if (booking.depositStatus) {
+    deposit.push(["Amount", formatRs(booking.depositAmount ?? 0)], ["Status", DEPOSIT_LABELS[booking.depositStatus]]);
+    if (booking.depositStatus !== "held") {
+      deposit.push(["Returned to renter", formatRs(booking.depositRefunded ?? 0)], ["Settled", when(booking.depositSettledAt)]);
+    }
+    if (booking.depositReason) deposit.push(["Owner's reason", booking.depositReason]);
+  }
 
   return (
     <Page width="form">
@@ -57,45 +86,11 @@ export default async function BookingDetailPage({
 
       <FlashToast param="ok" tone="success" message={ok === "reviewed" ? "Thanks, your review is posted." : undefined} />
 
-      <Card className="py-0">
-        <CardContent className="p-5">
-          <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm [&_dd]:break-words">
-            {rows.map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </CardContent>
-      </Card>
+      <Details rows={rows} />
 
       <Section title="Security deposit">
-        {booking.depositStatus ? (
-          <Card className="py-0">
-            <CardContent className="p-5">
-              <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm [&_dd]:break-words">
-                <dt className="text-muted-foreground">Amount</dt>
-                <dd>{formatRs(booking.depositAmount ?? 0)}</dd>
-                <dt className="text-muted-foreground">Status</dt>
-                <dd>{DEPOSIT_LABELS[booking.depositStatus]}</dd>
-                {booking.depositStatus !== "held" && (
-                  <>
-                    <dt className="text-muted-foreground">Returned to renter</dt>
-                    <dd>{formatRs(booking.depositRefunded ?? 0)}</dd>
-                    <dt className="text-muted-foreground">Settled</dt>
-                    <dd>{when(booking.depositSettledAt)}</dd>
-                  </>
-                )}
-                {booking.depositReason && (
-                  <>
-                    <dt className="text-muted-foreground">Owner&apos;s reason</dt>
-                    <dd>{booking.depositReason}</dd>
-                  </>
-                )}
-              </dl>
-            </CardContent>
-          </Card>
+        {deposit.length > 0 ? (
+          <Details rows={deposit} />
         ) : (
           <p className="text-sm text-muted-foreground">
             No deposit yet. It is held once the owner approves the booking.

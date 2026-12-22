@@ -1,39 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { registerAction } from "@/app/(auth)/register/actions";
+import { AuthCard } from "@/components/auth/auth-card";
 import { AuthField } from "@/components/auth/auth-field";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/components/ui/use-form-action";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function RegisterForm() {
   const { formAction, errors, values } = useFormAction(registerAction);
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle className="font-heading text-section font-semibold tracking-tight">Create your account</CardTitle>
-        <CardDescription>List items you are not using, or rent what you need.</CardDescription>
-      </CardHeader>
-      <form action={formAction}>
-        <CardContent className="space-y-4">
-          <AuthField id="fullName" label="Full name" autoComplete="name" defaultValue={values?.fullName} error={errors.fullName} required />
-          <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={values?.email} error={errors.email} required />
-          <AuthField id="phone" label="Phone (optional)" type="tel" autoComplete="tel" defaultValue={values?.phone} error={errors.phone} />
-          <AuthField id="password" label="Password" type="password" autoComplete="new-password" error={errors.password} required />
-          <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword} required />
-        </CardContent>
-        <CardFooter className="mt-2 flex flex-col gap-4">
-          <SubmitButton className="w-full">
-            Create account
-          </SubmitButton>
-          <p className="text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link href="/login" className="font-medium text-foreground underline underline-offset-4">Log in</Link>
-          </p>
-        </CardFooter>
-      </form>
-    </Card>
+    <AuthCard title="Create your account" description="List items you are not using, or rent what you need."
+              action={formAction} submitLabel="Create account"
+              other={{ question: "Already have an account?", href: "/login", label: "Log in" }}>
+      <AuthField id="fullName" label="Full name" autoComplete="name" defaultValue={values?.fullName} error={errors.fullName} required />
+      <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={values?.email} error={errors.email} required />
+      <AuthField id="phone" label="Phone (optional)" type="tel" autoComplete="tel" defaultValue={values?.phone} error={errors.phone} />
+      <AuthField id="password" label="Password" type="password" autoComplete="new-password" error={errors.password} required />
+      <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword} required />
+    </AuthCard>
   );
 }

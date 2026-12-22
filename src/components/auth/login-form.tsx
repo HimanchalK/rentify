@@ -1,36 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { loginAction } from "@/app/(auth)/login/actions";
+import { AuthCard } from "@/components/auth/auth-card";
 import { AuthField } from "@/components/auth/auth-field";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/components/ui/use-form-action";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function LoginForm() {
   const { formAction, values } = useFormAction(loginAction);
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle className="font-heading text-section font-semibold tracking-tight">Log in</CardTitle>
-        <CardDescription>Welcome back to Rentify.</CardDescription>
-      </CardHeader>
-      <form action={formAction}>
-        <CardContent className="space-y-4">
-          <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={values?.email} required />
-          <AuthField id="password" label="Password" type="password" autoComplete="current-password" required />
-        </CardContent>
-        <CardFooter className="mt-2 flex flex-col gap-4">
-          <SubmitButton className="w-full">
-            Log in
-          </SubmitButton>
-          <p className="text-sm text-muted-foreground">
-            New to Rentify?{" "}
-            <Link href="/register" className="font-medium text-foreground underline underline-offset-4">Create an account</Link>
-          </p>
-        </CardFooter>
-      </form>
-    </Card>
+    <AuthCard title="Log in" description="Welcome back to Rentify." action={formAction} submitLabel="Log in"
+              other={{ question: "New to Rentify?", href: "/register", label: "Create an account" }}>
+      <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={values?.email} required />
+      <AuthField id="password" label="Password" type="password" autoComplete="current-password" required />
+    </AuthCard>
   );
 }
