@@ -185,7 +185,6 @@ Versions are from `package.json`.
 | **Vitest** | ^5.0.5 | Test runner. | Fast, TypeScript works out of the box. |
 | **pnpm** | 12.16.1 | Package manager (installs libraries). | Fast, strict about dependencies. |
 | **Sonner** | 2.0.8 | Small pop-up messages ("toasts"). | Handles stacking, timing, pausing on hover and screen readers for us. |
-| Hugeicons | ^4.4.0 / ^1.1.10 | Icon set. | Icons for the UI. |
 | `server-only` | ^0.0.1 | A marker package: the build fails if a file importing it ends up in browser code. | Keeps database and auth code off the client. |
 
 ---
