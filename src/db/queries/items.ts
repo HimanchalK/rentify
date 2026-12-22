@@ -1,5 +1,5 @@
 import "server-only";
-import { query } from "@/db";
+import { db as defaultDb, query, type Db } from "@/db";
 import type { Category, ItemDetail, ItemSummary, OwnerItem } from "@/types/models";
 import type { ItemInput, SearchInput } from "@/lib/validation/item";
 
@@ -26,8 +26,13 @@ export async function createItem(ownerId: string, input: ItemInput): Promise<{ i
 
 // The owner check is part of the WHERE clause, so another user's item simply does not
 // match and nothing is updated. Returns false in that case.
-export async function updateItem(itemId: string, ownerId: string, input: ItemInput): Promise<boolean> {
-  const rows = await query(
+export async function updateItem(
+  itemId: string,
+  ownerId: string,
+  input: ItemInput,
+  db: Db = defaultDb
+): Promise<boolean> {
+  const rows = await db.query(
     `UPDATE items
      SET category_id = $3, title = $4, description = $5, price_per_day = $6,
          security_deposit = $7, condition = $8, city = $9
@@ -192,16 +197,24 @@ export async function searchItems(
   };
 }
 
-export async function replaceItemImages(itemId: string, paths: string[]): Promise<void> {
-  await query(`DELETE FROM item_images WHERE item_id = $1`, [itemId]);
-  await addItemImages(itemId, paths);
+// Swaps an item's photos for new ones and returns the old paths. Deleting first frees
+// positions 0, 1, 2... for the new rows. Call it inside a transaction (pass tx), so a
+// failed INSERT cannot leave the item without photos.
+export async function replaceItemImages(itemId: string, paths: string[], db: Db): Promise<string[]> {
+  const old = await db.query<{ imagePath: string }>(
+    `DELETE FROM item_images WHERE item_id = $1 RETURNING image_path AS "imagePath"`,
+    [itemId]
+  );
+  await addItemImages(itemId, paths, db);
+  return old.map((row) => row.imagePath);
 }
 
-export async function addItemImages(itemId: string, paths: string[]): Promise<void> {
+// Numbers photos from position 0, so the item must not have any photos yet.
+export async function addItemImages(itemId: string, paths: string[], db: Db = defaultDb): Promise<void> {
   if (paths.length === 0) return;
   // One INSERT with as many value groups as there are images
   const groups = paths.map((_, i) => `($1, $${i * 2 + 2}, $${i * 2 + 3})`).join(", ");
   const values: unknown[] = [itemId];
   paths.forEach((path, i) => values.push(path, i));
-  await query(`INSERT INTO item_images (item_id, image_path, position) VALUES ${groups}`, values);
+  await db.query(`INSERT INTO item_images (item_id, image_path, position) VALUES ${groups}`, values);
 }

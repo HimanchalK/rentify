@@ -95,7 +95,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
 
       <div className="space-y-2">
         <Label htmlFor="images">
-          {item ? "Add more photos (optional)" : "Photos (JPG or PNG, up to 4)"}
+          {item ? "Replace photos (optional, up to 4; leave empty to keep the current ones)" : "Photos (JPG or PNG, up to 4)"}
         </Label>
         <Input id="images" name="images" type="file" accept="image/png,image/jpeg" multiple />
         {errors.images && <p className="text-sm text-destructive">{errors.images[0]}</p>}

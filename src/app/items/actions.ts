@@ -10,12 +10,12 @@ import {
   deleteItem,
   findItemById,
   setItemActive,
-  updateItem,
 } from "@/db/queries/items";
 import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { checkImageUpload, deleteItemImage, MAX_ITEM_IMAGES, saveItemImage } from "@/lib/uploads";
 import { itemSchema } from "@/lib/validation/item";
 import { idSchema } from "@/lib/validation/verification";
+import { updateItemWithImages } from "@/services/item-service";
 import type { FormState } from "@/types/forms";
 
 // Reads the "images" file inputs, checks each one, and saves the valid ones.
@@ -97,12 +97,19 @@ export async function updateItemAction(_prev: FormState, formData: FormData): Pr
   if (!images.ok) return { fieldErrors: { images: [images.error] }, values };
 
   // The owner id is part of the UPDATE, so someone else's item never matches.
-  const updated = await updateItem(id.data, user.id, parsed.data);
-  if (!updated) {
+  let replaced: string[] | null;
+  try {
+    replaced = await updateItemWithImages(id.data, user.id, parsed.data, images.paths);
+  } catch (err) {
+    await Promise.all(images.paths.map(deleteItemImage)); // nothing was saved, so drop the new files
+    throw err;
+  }
+  if (!replaced) {
     await Promise.all(images.paths.map(deleteItemImage));
     return { error: "That item could not be found." };
   }
-  await addItemImages(id.data, images.paths);
+  // Only now that the change is committed is it safe to delete the old files.
+  await Promise.all(replaced.map(deleteItemImage));
 
   revalidatePath("/items");
   revalidatePath(`/items/${id.data}`);

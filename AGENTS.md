@@ -58,7 +58,7 @@ Zod · bcryptjs · Vitest. Package manager: **pnpm**.
 - Reads: server components call query functions directly. There is no REST layer.
 - Writes: forms call Server Actions in an `actions.ts` beside the page.
 - Services exist only for flows touching several tables in one transaction
-  (`booking-service.ts`, `verification-service.ts`).
+  (`booking-service.ts`, `return-service.ts`, `verification-service.ts`, `item-service.ts`).
 - `snake_case` in SQL, aliased to `camelCase` in the query function. Pages never see raw rows.
 - PostgreSQL `bigint` ids arrive as **strings**; `numeric` money columns too.
 
