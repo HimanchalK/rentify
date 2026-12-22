@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 182 tests against rentify_test
+pnpm test                          # 7. 183 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -1571,7 +1571,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **182 tests in 24 files, all passing** (run on 22 Dec 2026).
+- **Numbers today:** **183 tests in 25 files, all passing** (run on 22 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as

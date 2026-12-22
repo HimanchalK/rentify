@@ -148,7 +148,7 @@ Spec: REV-1, REV-2, DASH-1 (P0), DASH-2, ADM-1 (P1).
 
 Goal: make it look finished and make sure nothing breaks in front of the examiner.
 
-- [ ] Consistent layout, spacing, colors and shadcn component usage on every page
+- [x] Consistent layout, spacing, colors and shadcn component usage on every page
 - [x] Empty states ("No items yet", "No reviews yet"), loading states, clear error messages
 - [ ] Mobile-friendly check (optional) and laptop-screen check (required)
 - [x] Security pass: scan the code for string-built SQL, check every action for auth and ownership, check upload limits
@@ -209,3 +209,4 @@ Never cut: auth, verification, items, bookings with the exclusion constraint, de
 | 2026-12-22 | 9 | Fixed duplicate-key error when uploading photos while editing an item: new photos now replace the old ones, text and photos saved in one transaction (`item-service`), old files deleted after commit; 4 tests | AI draft (Claude Code), to be reviewed by developer |
 | 2026-12-22 | 9 | Creating an item and its photos now runs in one transaction (`createItemWithImages` in `item-service`), so a failed photo insert no longer leaves a listing without photos; 2 tests | AI draft (Claude Code), to be reviewed by developer |
 | 2026-12-22 | 9 | Deleting an item no longer counts bookings first (a booking could arrive in between); the foreign key refuses the delete and `isDeleteBlocked` turns that into the friendly message | AI draft (Claude Code), to be reviewed by developer |
+| 2026-12-22 | 9 | UI revamp: working dark theme, shared page/alert/badge components, navbar count badges (`countPendingForOwner`, 1 test), full-width settle and review forms, sticky booking box; rules in `docs/design.md`; checked on phone and desktop in both themes | AI draft (Claude Code), to be reviewed by developer |

@@ -96,6 +96,8 @@ purpose and confirm it goes red.
 
 ## UI work
 
+Follow `docs/design.md`: page widths, buttons, badges and forms all have one shared version.
+
 The visual layer may change freely. The wiring may not:
 - Never rename or remove a form field `name`, a hidden input, or a `<form action={...}>` handler.
   Approve, reject, cancel, hand over, upload and search all depend on exact names

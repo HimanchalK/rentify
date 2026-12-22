@@ -1,0 +1,48 @@
+# Rentify: design rules
+
+Airbnb for browsing (big photos, a booking box that stays in view), Vercel for the
+dashboard and admin (neutral colours, thin borders, compact rows). Build new screens from
+the pieces below instead of writing new styles.
+
+## Colour (`src/app/globals.css`)
+
+- Light and dark follow the system setting. Every colour is a token with a value for each.
+- `primary`: main buttons. Near-black on light, near-white on dark.
+- `brand` (teal): the logo and small highlights only, never a main button.
+- `destructive`: errors, deleting, and count badges. `star`: ratings.
+- No hex values in components.
+
+## Layout (`components/layout/page.tsx`)
+
+- Every page is a `<Page>`: `wide` (lines up with the navbar) or `form` (narrow).
+  Login and register are the exception: one centred card.
+- Start with `<PageHeader>`: title, one line of text, main action on the right.
+- Split longer pages with `<Section>`.
+
+## Buttons (`components/ui/button.tsx`)
+
+- One filled button per group; the rest are `outline`. Deleting is `destructive`.
+- The main button is always on the right, or last. On a phone, buttons fill the width.
+- Buttons in a row are the same size.
+- A link that looks like a button uses `buttonVariants()`. Never copy the classes by hand.
+
+## Forms
+
+- Label, field, hint, then error, with `space-y-2` between them.
+- Long text uses `textareaClassName` and gets the full width.
+- Messages at the top of a form or page use `<Alert>` (`error`, `success`, `info`).
+
+## Badges (`components/ui/badge.tsx`)
+
+- `<Badge>` names a state (Approved, Active). `<StatusBadge>` does it for bookings.
+- `<CountBadge>` is red and means "you have something to do". It hides at zero and stops at 99+.
+- The navbar counts are read on the server, so they update when a page loads or after an
+  action, not live.
+
+## Motion
+
+- Only hover, press and focus feedback, 200ms or less. No entrance animations.
+
+## Before finishing a screen
+
+Check phone and desktop, light and dark, an empty list, and a very long name.
