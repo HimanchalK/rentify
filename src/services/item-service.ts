@@ -1,7 +1,21 @@
 import "server-only";
 import { withTransaction } from "@/db";
-import { replaceItemImages, updateItem } from "@/db/queries/items";
+import { addItemImages, createItem, replaceItemImages, updateItem } from "@/db/queries/items";
 import type { ItemInput } from "@/lib/validation/item";
+
+// Creating an item writes to two tables (items and item_images), so it runs as one
+// transaction: if saving the photos fails, the item is not created either.
+export async function createItemWithImages(
+  ownerId: string,
+  input: ItemInput,
+  paths: string[]
+): Promise<{ id: string }> {
+  return withTransaction(async (tx) => {
+    const item = await createItem(ownerId, input, tx);
+    await addItemImages(item.id, paths, tx);
+    return item;
+  });
+}
 
 /**
  * Editing an item can touch two tables (items and item_images), so it runs as one

@@ -4,9 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  addItemImages,
   countBookingsForItem,
-  createItem,
   deleteItem,
   findItemById,
   setItemActive,
@@ -15,7 +13,7 @@ import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { checkImageUpload, deleteItemImage, MAX_ITEM_IMAGES, saveItemImage } from "@/lib/uploads";
 import { itemSchema } from "@/lib/validation/item";
 import { idSchema } from "@/lib/validation/verification";
-import { updateItemWithImages } from "@/services/item-service";
+import { createItemWithImages, updateItemWithImages } from "@/services/item-service";
 import type { FormState } from "@/types/forms";
 
 // Reads the "images" file inputs, checks each one, and saves the valid ones.
@@ -67,9 +65,8 @@ export async function createItemAction(_prev: FormState, formData: FormData): Pr
 
   let itemId: string;
   try {
-    const item = await createItem(user.id, parsed.data);
+    const item = await createItemWithImages(user.id, parsed.data, images.paths);
     itemId = item.id;
-    await addItemImages(item.id, images.paths);
   } catch (err) {
     await Promise.all(images.paths.map(deleteItemImage));
     throw err;

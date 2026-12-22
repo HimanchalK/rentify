@@ -12,8 +12,12 @@ export function listCategories(): Promise<Category[]> {
   return query<Category>(`SELECT id, name FROM categories ORDER BY name`);
 }
 
-export async function createItem(ownerId: string, input: ItemInput): Promise<{ id: string }> {
-  const rows = await query<{ id: string }>(
+export async function createItem(
+  ownerId: string,
+  input: ItemInput,
+  db: Db = defaultDb
+): Promise<{ id: string }> {
+  const rows = await db.query<{ id: string }>(
     `INSERT INTO items (owner_id, category_id, title, description, price_per_day,
                         security_deposit, condition, city)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)

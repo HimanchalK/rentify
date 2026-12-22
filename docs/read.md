@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 180 tests against rentify_test
+pnpm test                          # 7. 182 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -1223,7 +1223,8 @@ this, e.g. `changeStatusAsOwner(..., tx)`.
 | `cancelBooking` (same file) | 1. `cancelBookingAsParticipant` 2. `refundDepositInFull` | A cancelled booking whose deposit is still "held". |
 | `settleReturn` (`src/services/return-service.ts`) | 1. `completeBookingAsOwner` 2. `settleDeposit` | A booking marked completed while its deposit is unsettled, e.g. when the refund is invalid. |
 | `approveVerification` (`src/services/verification-service.ts`) | 1. `reviewRequest` → approved 2. `setUserVerified(true)` | Request approved but user not verified (or the reverse). |
-| `updateItemWithImages` (`src/services/item-service.ts`) | 1. `updateItem` 2. `replaceItemImages` (delete old rows, insert new ones; skipped if no new photos) | Text saved but photos not, or an item left with no photos. |
+| `createItemWithImages` (`src/services/item-service.ts`) | 1. `createItem` 2. `addItemImages` | A listing without the photos the owner uploaded. |
+| `updateItemWithImages` (same file) | 1. `updateItem` 2. `replaceItemImages` (delete old rows, insert new ones; skipped if no new photos) | Text saved but photos not, or an item left with no photos. |
 | `scripts/migrate.mjs` | each migration file + its `schema_migrations` row | A half-created schema. |
 | `scripts/seed.mjs` | the whole seed file | A half-loaded demo. |
 
@@ -1542,7 +1543,7 @@ still fails.
 | Submit ID | `app/profile/verify/page.tsx`, `verification/verify-form.tsx` | `submitVerificationAction` (`requireUser`) | — | `createVerificationRequest` (+ `saveVerificationDocument`) | verification_requests |
 | Admin review | `app/admin/verifications/page.tsx`, `reject-form.tsx` | `approveAction`, `rejectAction` (`requireRole("admin")`) | `approveVerification` (transaction), `rejectVerification` | `reviewRequest`, `setUserVerified`, `listPendingRequests` | verification_requests, users |
 | View ID document | `<img>` on admin page | `admin/verifications/[id]/document/route.ts` | — | `findRequestById` | verification_requests |
-| Create listing | `app/items/new/page.tsx` (`requireVerified`), `items/item-form.tsx` | `createItemAction` (`requireVerified`) | — | `createItem`, `addItemImages` | items, item_images |
+| Create listing | `app/items/new/page.tsx` (`requireVerified`), `items/item-form.tsx` | `createItemAction` (`requireVerified`) | `createItemWithImages` (transaction) | `createItem`, `addItemImages` | items, item_images |
 | Edit listing | `app/items/[id]/edit/page.tsx` | `updateItemAction` (`requireUser`) | `updateItemWithImages` (transaction) | `updateItem`, `replaceItemImages` | items, item_images |
 | Deactivate / reactivate | item page buttons | `setActiveAction` (hidden `itemId`, `isActive`) | — | `setItemActive` | items |
 | Delete | item page button | `deleteItemAction` | — | `findItemById`, `countBookingsForItem`, `deleteItem` | items (+ images cascade) |
@@ -1569,7 +1570,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **180 tests in 24 files, all passing** (run on 22 Dec 2026).
+- **Numbers today:** **182 tests in 24 files, all passing** (run on 22 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as
@@ -1736,9 +1737,6 @@ of the app.)
 ## 16. Limitations and future work
 
 ### Known bugs (we know, and we chose to document rather than patch before the viva)
-- **Creating an item and its images is two statements without a transaction**
-  (`createItem` then `addItemImages` in `createItemAction`). If the image insert failed,
-  the item would remain without photos. This breaks our own rule 4 in `AGENTS.md`.
 - **Delete item: check then delete is not atomic.** If a booking arrived between
   `countBookingsForItem` and `deleteItem`, the RESTRICT FK would still refuse, but the
   user would see the error page instead of the friendly message.

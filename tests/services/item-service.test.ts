@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { addItemImages, findItemById } from "@/db/queries/items";
+import { addItemImages, findItemById, listItemsByOwner } from "@/db/queries/items";
 import type { ItemInput } from "@/lib/validation/item";
-import { updateItemWithImages } from "@/services/item-service";
+import { createItemWithImages, updateItemWithImages } from "@/services/item-service";
 import { resetDb } from "../helpers/db";
 import { createScenario } from "../helpers/factories";
 
@@ -23,6 +23,25 @@ async function setup() {
   };
   return { ...scenario, input };
 }
+
+describe("createItemWithImages", () => {
+  it("creates the item together with its photos, in order", async () => {
+    const { ownerId, input } = await setup();
+    const paths = ["/media/items/a.jpg", "/media/items/b.jpg"];
+    const { id } = await createItemWithImages(ownerId, input, paths);
+    const item = await findItemById(id);
+    expect(item?.title).toBe("New title");
+    expect(item?.images).toEqual(paths);
+  });
+
+  it("does not create the item if saving a photo fails", async () => {
+    const { ownerId, input } = await setup();
+    const badPath = null as unknown as string; // image_path is NOT NULL, so the INSERT fails
+    await expect(createItemWithImages(ownerId, input, [badPath])).rejects.toThrow();
+    const titles = (await listItemsByOwner(ownerId)).map((item) => item.title);
+    expect(titles).not.toContain("New title");
+  });
+});
 
 describe("updateItemWithImages", () => {
   it("replaces the old photos and returns their paths", async () => {
