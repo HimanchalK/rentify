@@ -1,5 +1,5 @@
 import { BookingRow } from "@/components/bookings/booking-row";
-import { Alert } from "@/components/ui/alert";
+import { FlashToast } from "@/components/ui/flash-toast";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { listBookingsForRenter } from "@/db/queries/bookings";
 import { requireUser } from "@/lib/auth/guards";
@@ -30,8 +30,8 @@ export default async function MyBookingsPage({
     <Page>
       <PageHeader title="My bookings" description="Items you asked to rent, newest first." />
 
-      {ok && MESSAGES[ok] && <Alert tone="success">{MESSAGES[ok]}</Alert>}
-      {error && ERRORS[error] && <Alert tone="error">{ERRORS[error]}</Alert>}
+      <FlashToast param="ok" tone="success" message={ok && MESSAGES[ok]} />
+      <FlashToast param="error" tone="error" message={error && ERRORS[error]} />
 
       {bookings.length === 0 ? (
         <EmptyState title="No bookings yet" action={{ href: "/items", label: "Browse items" }}>

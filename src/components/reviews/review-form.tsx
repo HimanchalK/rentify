@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 import { reviewBookingAction } from "@/app/bookings/actions";
-import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useErrorToast } from "@/components/ui/use-error-toast";
 import { textareaClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { FormState } from "@/types/forms";
@@ -13,13 +13,13 @@ const initialState: FormState = {};
 // REV-1: shown on a completed booking to the renter and the owner, until they have reviewed.
 export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; revieweeName: string }) {
   const [state, formAction] = useActionState(reviewBookingAction, initialState);
+  useErrorToast(state);
   const errors = state.fieldErrors ?? {};
 
   return (
     <form action={formAction} className="space-y-5 rounded-lg border bg-card p-5">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="font-medium">How was it renting with {revieweeName}?</p>
-      {state.error && <Alert tone="error">{state.error}</Alert>}
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Rating</legend>

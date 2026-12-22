@@ -30,7 +30,15 @@ the pieces below instead of writing new styles.
 
 - Label, field, hint, then error, with `space-y-2` between them.
 - Long text uses `textareaClassName` and gets the full width.
-- Messages at the top of a form or page use `<Alert>` (`error`, `success`, `info`).
+- An error about one field stays under that field. A general form error is a toast
+  (`useErrorToast(state)`).
+
+## Messages
+
+- Something just happened: a toast (Sonner). After a redirect such as `?ok=approved`, the page
+  uses `<FlashToast>`.
+- Something is still true, e.g. "this listing is deactivated": `<Alert>`, because it must not
+  disappear after five seconds.
 
 ## Photos (`components/photos/`)
 

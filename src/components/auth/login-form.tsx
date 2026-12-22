@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction } from "@/app/(auth)/login/actions";
 import { AuthField } from "@/components/auth/auth-field";
-import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useErrorToast } from "@/components/ui/use-error-toast";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FormState } from "@/types/forms";
 
@@ -13,6 +13,7 @@ const initialState: FormState = {};
 
 export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, initialState);
+  useErrorToast(state);
 
   return (
     <Card className="w-full max-w-sm">
@@ -22,9 +23,6 @@ export function LoginForm() {
       </CardHeader>
       <form action={formAction}>
         <CardContent className="space-y-4">
-          {state.error && (
-            <Alert tone="error">{state.error}</Alert>
-          )}
           <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={state.values?.email} required />
           <AuthField id="password" label="Password" type="password" autoComplete="current-password" required />
         </CardContent>

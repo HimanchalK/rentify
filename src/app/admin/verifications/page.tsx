@@ -2,7 +2,7 @@ import { RejectForm } from "@/components/verification/reject-form";
 import { formatDateTime } from "@/lib/dates";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Page, PageHeader } from "@/components/layout/page";
-import { Alert } from "@/components/ui/alert";
+import { FlashToast } from "@/components/ui/flash-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { listPendingRequests } from "@/db/queries/verifications";
 import { requireRole } from "@/lib/auth/guards";
@@ -35,7 +35,8 @@ export default async function AdminVerificationsPage({
     <Page>
       <PageHeader title="Verification requests" description="Check each ID document, then approve it or reject it with a reason." />
 
-      {message && !erroredId && <Alert tone="error">{message}</Alert>}
+      {/* An error about one request is shown at that request instead, next to its field. */}
+      <FlashToast param="error" tone="error" message={erroredId ? undefined : message} />
 
       {requests.length === 0 ? (
         <EmptyState title="All caught up">No requests are waiting for review.</EmptyState>

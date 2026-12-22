@@ -5,6 +5,7 @@ import { WholePhoto } from "@/components/photos/whole-photo";
 import { StarRating } from "@/components/reviews/star-rating";
 import { Page, PageHeader, Section } from "@/components/layout/page";
 import { Alert } from "@/components/ui/alert";
+import { FlashToast } from "@/components/ui/flash-toast";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -48,7 +49,7 @@ export default async function ItemDetailPage({
 
   return (
     <Page className="gap-6">
-      {error && ERRORS[error] && <Alert tone="error">{ERRORS[error]}</Alert>}
+      <FlashToast param="error" tone="error" message={error && ERRORS[error]} />
       {!item.isActive && <Alert>This listing is deactivated, so only you can see it.</Alert>}
 
       <PageHeader

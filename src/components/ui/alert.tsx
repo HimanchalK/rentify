@@ -6,7 +6,8 @@ const TONES = {
   info: "border-border bg-muted text-foreground",
 };
 
-// The one message box of the site: form errors, "saved" messages and notices.
+// A notice that stays on the page, for something that is still true, e.g. "this listing is
+// deactivated". For something that just happened, show a toast instead.
 // Errors get role="alert", so a screen reader reads them out as soon as they appear.
 export function Alert({ tone = "info", className, children }: {
   tone?: keyof typeof TONES;

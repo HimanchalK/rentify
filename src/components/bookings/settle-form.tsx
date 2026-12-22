@@ -2,9 +2,9 @@
 
 import { useActionState } from "react";
 import { settleReturnAction } from "@/app/dashboard/actions";
-import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useErrorToast } from "@/components/ui/use-error-toast";
 import { Input, textareaClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatRs } from "@/lib/money";
@@ -17,6 +17,7 @@ const initialState: FormState = {};
 // the owner, but never trusted: the database checks the refund against the real amount.
 export function SettleForm({ bookingId, depositAmount }: { bookingId: string; depositAmount: string }) {
   const [state, formAction] = useActionState(settleReturnAction, initialState);
+  useErrorToast(state);
   const errors = state.fieldErrors ?? {};
   const id = (name: string) => `${name}-${bookingId}`; // several forms share one page
 
@@ -29,7 +30,6 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
       </summary>
       <form action={formAction} className="space-y-4 border-t bg-muted/40 group-open:animate-rise p-4 sm:p-5">
         <input type="hidden" name="bookingId" value={bookingId} />
-        {state.error && <Alert tone="error">{state.error}</Alert>}
 
         <div className="space-y-2">
           <Label htmlFor={id("returnNote")}>Condition on return</Label>

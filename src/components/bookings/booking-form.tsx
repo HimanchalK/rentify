@@ -2,8 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { requestBookingAction } from "@/app/bookings/actions";
-import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useErrorToast } from "@/components/ui/use-error-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { countDays, todayISO } from "@/lib/dates";
@@ -14,6 +14,7 @@ const initialState: FormState = {};
 
 export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerDay: string }) {
   const [state, formAction] = useActionState(requestBookingAction, initialState);
+  useErrorToast(state);
   const [start, setStart] = useState(state.values?.startDate ?? "");
   const [end, setEnd] = useState(state.values?.endDate ?? "");
   const errors = state.fieldErrors ?? {};
@@ -26,7 +27,6 @@ export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerD
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="itemId" value={itemId} />
       <p className="font-medium">Request these dates</p>
-      {state.error && <Alert tone="error">{state.error}</Alert>}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:gap-2">
         <div className="min-w-0 space-y-2">

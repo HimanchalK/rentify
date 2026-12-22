@@ -3,7 +3,7 @@ import { SettleForm } from "@/components/bookings/settle-form";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import Link from "next/link";
-import { Alert } from "@/components/ui/alert";
+import { FlashToast } from "@/components/ui/flash-toast";
 import { Badge, CountBadge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { listBookingsForOwner, ownerSummary } from "@/db/queries/bookings";
@@ -87,8 +87,8 @@ export default async function DashboardPage({
         action={<Link href="/items/new" className={buttonVariants()}>List an item</Link>}
       />
 
-      {ok && MESSAGES[ok] && <Alert tone="success">{MESSAGES[ok]}</Alert>}
-      {error && ERRORS[error] && <Alert tone="error">{ERRORS[error]}</Alert>}
+      <FlashToast param="ok" tone="success" message={ok && MESSAGES[ok]} />
+      <FlashToast param="error" tone="error" message={error && ERRORS[error]} />
 
       {/* DASH-2: totals from completed bookings only */}
       <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">

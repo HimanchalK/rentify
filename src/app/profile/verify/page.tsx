@@ -2,6 +2,7 @@ import { VerifyForm } from "@/components/verification/verify-form";
 import { formatDateTime } from "@/lib/dates";
 import { Page, PageHeader } from "@/components/layout/page";
 import { Alert } from "@/components/ui/alert";
+import { FlashToast } from "@/components/ui/flash-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { findLatestRequestForUser } from "@/db/queries/verifications";
 import { requireUser } from "@/lib/auth/guards";
@@ -25,9 +26,11 @@ export default async function VerifyPage({
         description="We check an ID document so owners and renters can trust each other."
       />
 
-      {required && !user.isVerified && (
-        <Alert tone="error">You need a verified account to list or book items. Submit your ID below to get verified.</Alert>
-      )}
+      <FlashToast
+        param="required"
+        tone="info"
+        message={required && !user.isVerified ? "You need a verified account to list or book items. Submit your ID below to get verified." : undefined}
+      />
 
       <Card>
         <CardContent className="space-y-4">

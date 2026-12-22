@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 import { PhotoInput } from "@/components/photos/photo-input";
-import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useErrorToast } from "@/components/ui/use-error-toast";
 import { Input, inputClassName, textareaClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CONDITIONS, CONDITION_LABELS } from "@/lib/validation/item";
@@ -21,6 +21,7 @@ type Props = {
 
 export function ItemForm({ action, categories, item, submitLabel }: Props) {
   const [state, formAction] = useActionState(action, initialState);
+  useErrorToast(state);
   const errors = state.fieldErrors ?? {};
   // After a failed submit, show what was typed; otherwise the item's saved values.
   const value = (name: keyof NonNullable<FormState["values"]>, fallback?: string | number) =>
@@ -34,7 +35,6 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
   return (
     <form action={formAction} className="space-y-5">
       {item && <input type="hidden" name="itemId" value={item.id} />}
-      {state.error && <Alert tone="error">{state.error}</Alert>}
 
       <div className="space-y-2">
         <Label htmlFor="title">Title</Label>

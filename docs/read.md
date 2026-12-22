@@ -184,6 +184,7 @@ Versions are from `package.json`.
 | **bcryptjs** | ^3.0.3 | Password hashing in pure JavaScript. | Same bcrypt algorithm, but no native C++ build step, so `pnpm install` works on Windows. |
 | **Vitest** | ^5.0.5 | Test runner. | Fast, TypeScript works out of the box. |
 | **pnpm** | 12.16.1 | Package manager (installs libraries). | Fast, strict about dependencies. |
+| **Sonner** | 2.0.8 | Small pop-up messages ("toasts"). | Handles stacking, timing, pausing on hover and screen readers for us. |
 | Hugeicons | ^4.4.0 / ^1.1.10 | Icon set. | Icons for the UI. |
 | `server-only` | ^0.0.1 | A marker package: the build fails if a file importing it ends up in browser code. | Keeps database and auth code off the client. |
 
@@ -1908,6 +1909,10 @@ auth and UI direction came from short team discussions.
 - **How does the navbar badge get its number?** `countPendingForOwner()` for owners,
   `getAdminCounts()` for admins, read on the server. It updates on a page load or after an
   action, not live.
+- **How do the pop-up messages work?** The action redirects to a URL like `?ok=approved`. The page
+  looks that code up in its own list and gives the text to `<FlashToast>`, which shows the toast
+  and cleans the URL. The text never comes from the URL, so nobody can put their own message in
+  a link. Form errors come back from the action and are shown by `useErrorToast`.
 - **How is the avatar menu made?** Base UI's `Menu` (keyboard and focus handling). Log out is
   still a normal form that calls `logoutAction`.
 - **Weaknesses?** Section 16. Say them first.

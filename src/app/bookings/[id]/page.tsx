@@ -4,7 +4,7 @@ import { StatusBadge } from "@/components/bookings/status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { StarRating } from "@/components/reviews/star-rating";
 import { Page, PageHeader, Section } from "@/components/layout/page";
-import { Alert } from "@/components/ui/alert";
+import { FlashToast } from "@/components/ui/flash-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { findBookingForParticipant } from "@/db/queries/bookings";
 import { findReviewByReviewer } from "@/db/queries/reviews";
@@ -61,7 +61,7 @@ export default async function BookingDetailPage({
         action={<StatusBadge status={booking.status} overdue={isOverdue(booking.status, booking.endDate)} />}
       />
 
-      {ok === "reviewed" && <Alert tone="success">Thanks, your review is posted.</Alert>}
+      <FlashToast param="ok" tone="success" message={ok === "reviewed" ? "Thanks, your review is posted." : undefined} />
 
       <Card className="py-0">
         <CardContent className="p-5">

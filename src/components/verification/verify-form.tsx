@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { submitVerificationAction } from "@/app/profile/verify/actions";
 import { PhotoInput } from "@/components/photos/photo-input";
-import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useErrorToast } from "@/components/ui/use-error-toast";
 import { inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
@@ -14,13 +14,11 @@ const initialState: FormState = {};
 
 export function VerifyForm() {
   const [state, formAction] = useActionState(submitVerificationAction, initialState);
+  useErrorToast(state);
   const errors = state.fieldErrors ?? {};
 
   return (
     <form action={formAction} className="space-y-5">
-      {state.error && (
-        <Alert tone="error">{state.error}</Alert>
-      )}
 
       <div className="space-y-2">
         <Label htmlFor="documentType">Document type</Label>
