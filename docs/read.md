@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 197 tests against rentify_test
+pnpm test                          # 7. 199 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -953,8 +953,11 @@ if (filters.from && filters.to) {
      SELECT 1 FROM bookings b
      WHERE b.item_id = i.id
        AND b.status IN ('approved', 'active')
-       AND daterange(b.start_date, b.end_date, '[]')
+       AND (
+         daterange(b.start_date, b.end_date, '[]')
            && daterange(${placeholder(filters.from)}::date, ${placeholder(filters.to)}::date, '[]')
+         OR (b.status = 'active' AND b.end_date < ${placeholder(todayISO())}::date)
+       )
    )`);
 }
 ```
@@ -987,8 +990,8 @@ LIMIT $n OFFSET $m
   `from` and `to`, so the browser puts them in the URL (`/items?from=2026-12-27&to=2026-12-29`).
   `searchSchema` checks them. Each result links to `/items/9?from=...&to=...`, and the item
   page fills in the booking form from that. Nothing is reserved until the owner approves.
-- Pending requests do not hide an item. An overdue item still shows as free for later dates,
-  because its booked end date has passed even though it is not back yet.
+- Pending requests do not hide an item. An overdue item (`active`, end date before today) is
+  hidden for any dates until the owner settles the return, because it is not back yet.
 - **Pagination:** `PAGE_SIZE = 9`; `LIMIT 9 OFFSET (page-1)*9`. `count(*) OVER ()` is a
   **window function**: it adds the total number of matching rows to every row, so one query
   gives both the page and the total (for "page 2 of 5").
@@ -1616,7 +1619,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **197 tests in 26 files, all passing** (run on 22 Dec 2026).
+- **Numbers today:** **199 tests in 26 files, all passing** (run on 22 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as

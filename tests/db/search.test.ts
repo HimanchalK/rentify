@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { query } from "@/db";
 import { createItem, listCategoriesWithItems, listCities, PAGE_SIZE, searchItems, setItemActive } from "@/db/queries/items";
+import { daysFromToday, todayISO } from "@/lib/dates";
 import type { ItemInput } from "@/lib/validation/item";
 import { resetDb } from "../helpers/db";
 import { createBooking, createCategory, createUser } from "../helpers/factories";
@@ -88,6 +90,22 @@ describe("date availability filter", () => {
     const { drill, renterId } = await world();
     await createBooking(drill, renterId, "2030-03-10", "2030-03-15", "approved");
     expect(await titles({ from: "2030-03-16", to: "2030-03-20" })).toHaveLength(3);
+  });
+
+  it("hides a late item for any dates until it is returned", async () => {
+    const { drill, renterId } = await world();
+    const booking = await createBooking(drill, renterId, daysFromToday(-5), daysFromToday(-1), "active");
+    const nextWeek = { from: daysFromToday(7), to: daysFromToday(9) };
+    expect(await titles(nextWeek)).toEqual(["Camping Tent", "Canon Camera"]);
+
+    await query(`UPDATE bookings SET status = 'completed' WHERE id = $1`, [booking]);
+    expect(await titles(nextWeek)).toHaveLength(3);
+  });
+
+  it("does not call an item late on its last booked day", async () => {
+    const { drill, renterId } = await world();
+    await createBooking(drill, renterId, daysFromToday(-5), todayISO(), "active");
+    expect(await titles({ from: daysFromToday(7), to: daysFromToday(9) })).toHaveLength(3);
   });
 
   it("ignores pending, rejected and cancelled bookings", async () => {

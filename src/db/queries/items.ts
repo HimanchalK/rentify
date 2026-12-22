@@ -1,5 +1,6 @@
 import "server-only";
 import { db as defaultDb, query, type Db } from "@/db";
+import { todayISO } from "@/lib/dates";
 import type { Category, CategoryWithPrice, ItemDetail, ItemSummary, OwnerItem } from "@/types/models";
 import type { ItemInput, SearchInput } from "@/lib/validation/item";
 
@@ -160,15 +161,20 @@ export async function searchItems(
   if (filters.minPrice !== undefined) where.push(`i.price_per_day >= ${placeholder(filters.minPrice)}`);
   if (filters.maxPrice !== undefined) where.push(`i.price_per_day <= ${placeholder(filters.maxPrice)}`);
 
-  // Free between two dates: no approved or active booking overlaps that range.
+  // Free between two dates: no approved or active booking overlaps that range, and the item
+  // is not overdue (BR-16). A late item is still with the renter, so it is hidden for any
+  // dates until the owner settles the return.
   if (filters.from && filters.to) {
     where.push(
       `NOT EXISTS (
          SELECT 1 FROM bookings b
          WHERE b.item_id = i.id
            AND b.status IN ('approved', 'active')
-           AND daterange(b.start_date, b.end_date, '[]')
+           AND (
+             daterange(b.start_date, b.end_date, '[]')
                && daterange(${placeholder(filters.from)}::date, ${placeholder(filters.to)}::date, '[]')
+             OR (b.status = 'active' AND b.end_date < ${placeholder(todayISO())}::date)
+           )
        )`
     );
   }
