@@ -1,24 +1,19 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { isUniqueViolation } from "@/db/errors";
 import { createUser } from "@/db/queries/users";
 import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
 import { registerSchema } from "@/lib/validation/auth";
+import { parseForm } from "@/lib/validation/form";
 import type { FormState } from "@/types/forms";
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = Object.fromEntries(formData) as Record<string, string>;
-  const values = { fullName: raw.fullName ?? "", email: raw.email ?? "", phone: raw.phone ?? "" };
+  const form = parseForm(registerSchema, formData, ["fullName", "email", "phone"]);
+  if (form.failed) return form.failed;
 
-  const parsed = registerSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
-  }
-
-  const { fullName, email, phone, password } = parsed.data;
+  const { fullName, email, phone, password } = form.data;
   try {
     const user = await createUser({
       fullName,
@@ -29,7 +24,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     await startSession(user.id);
   } catch (err) {
     if (isUniqueViolation(err)) {
-      return { fieldErrors: { email: ["An account with this email already exists"] }, values };
+      return { fieldErrors: { email: ["An account with this email already exists"] }, values: form.values };
     }
     throw err;
   }

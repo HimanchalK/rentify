@@ -243,7 +243,7 @@ rentify/
 │   │                      #   item-service
 │   ├── lib/
 │   │   ├── auth/          # password.ts, tokens.ts, session.ts, guards.ts, constants.ts
-│   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification, id
+│   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification, id; form.ts
 │   │   ├── uploads.ts     # file type/size checks, random file names
 │   │   ├── dates.ts       # day counting, price, overdue, short date ranges
 │   │   ├── initials.ts    # "Sita Rai" -> "SR" for avatars

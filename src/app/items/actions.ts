@@ -2,16 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { isDeleteBlocked } from "@/db/errors";
-import {
-  deleteItem,
-  findItemById,
-  setItemActive,
-} from "@/db/queries/items";
+import { deleteItem, findItemById, setItemActive } from "@/db/queries/items";
 import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { checkImageUpload, deleteItemImage, MAX_ITEM_IMAGES, saveItemImage } from "@/lib/uploads";
-import { itemSchema } from "@/lib/validation/item";
+import { itemSchema, type ItemInput } from "@/lib/validation/item";
+import { parseForm } from "@/lib/validation/form";
 import { idSchema } from "@/lib/validation/id";
 import { createItemWithImages, updateItemWithImages } from "@/services/item-service";
 import type { FormState } from "@/types/forms";
@@ -29,7 +25,7 @@ async function saveUploadedImages(formData: FormData): Promise<
   for (const file of files) {
     const check = await checkImageUpload(file);
     if (!check.ok) {
-      await Promise.all(saved.map(deleteItemImage)); // no half-finished uploads
+      await deletePhotos(saved); // no half-finished uploads
       return { ok: false, error: check.error };
     }
     saved.push(await saveItemImage(check.bytes, check.ext));
@@ -37,38 +33,41 @@ async function saveUploadedImages(formData: FormData): Promise<
   return { ok: true, paths: saved };
 }
 
-function formValues(raw: Record<string, string>) {
-  return {
-    title: raw.title ?? "",
-    description: raw.description ?? "",
-    categoryId: raw.categoryId ?? "",
-    pricePerDay: raw.pricePerDay ?? "",
-    securityDeposit: raw.securityDeposit ?? "",
-    condition: raw.condition ?? "",
-    city: raw.city ?? "",
-  };
+const FIELDS = ["title", "description", "categoryId", "pricePerDay", "securityDeposit", "condition", "city"];
+
+// The part that creating and editing share: check the text fields, then save the photos.
+async function readItemForm(formData: FormData): Promise<
+  { failed: FormState } | { failed?: undefined; data: ItemInput; paths: string[] }
+> {
+  const form = parseForm(itemSchema, formData, FIELDS);
+  if (form.failed) return form;
+
+  const images = await saveUploadedImages(formData);
+  if (!images.ok) return { failed: { fieldErrors: { images: [images.error] }, values: form.values } };
+  return { data: form.data, paths: images.paths };
+}
+
+const deletePhotos = (paths: string[]) => Promise.all(paths.map(deleteItemImage));
+
+// For the buttons that only send an item id (deactivate, delete).
+function itemIdFrom(formData: FormData): string {
+  const id = idSchema.safeParse(formData.get("itemId"));
+  if (!id.success) redirect("/items/mine");
+  return id.data;
 }
 
 export async function createItemAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireVerified(); // only verified users may list (BR-1)
 
-  const raw = Object.fromEntries(
-    Array.from(formData.entries()).filter(([, v]) => typeof v === "string")
-  ) as Record<string, string>;
-  const values = formValues(raw);
-
-  const parsed = itemSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
-
-  const images = await saveUploadedImages(formData);
-  if (!images.ok) return { fieldErrors: { images: [images.error] }, values };
+  const form = await readItemForm(formData);
+  if (form.failed) return form.failed;
 
   let itemId: string;
   try {
-    const item = await createItemWithImages(user.id, parsed.data, images.paths);
+    const item = await createItemWithImages(user.id, form.data, form.paths);
     itemId = item.id;
   } catch (err) {
-    await Promise.all(images.paths.map(deleteItemImage));
+    await deletePhotos(form.paths);
     throw err;
   }
 
@@ -82,31 +81,23 @@ export async function updateItemAction(_prev: FormState, formData: FormData): Pr
   const id = idSchema.safeParse(formData.get("itemId"));
   if (!id.success) return { error: "That item could not be found." };
 
-  const raw = Object.fromEntries(
-    Array.from(formData.entries()).filter(([, v]) => typeof v === "string")
-  ) as Record<string, string>;
-  const values = formValues(raw);
-
-  const parsed = itemSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
-
-  const images = await saveUploadedImages(formData);
-  if (!images.ok) return { fieldErrors: { images: [images.error] }, values };
+  const form = await readItemForm(formData);
+  if (form.failed) return form.failed;
 
   // The owner id is part of the UPDATE, so someone else's item never matches.
   let replaced: string[] | null;
   try {
-    replaced = await updateItemWithImages(id.data, user.id, parsed.data, images.paths);
+    replaced = await updateItemWithImages(id.data, user.id, form.data, form.paths);
   } catch (err) {
-    await Promise.all(images.paths.map(deleteItemImage)); // nothing was saved, so drop the new files
+    await deletePhotos(form.paths); // nothing was saved, so drop the new files
     throw err;
   }
   if (!replaced) {
-    await Promise.all(images.paths.map(deleteItemImage));
+    await deletePhotos(form.paths);
     return { error: "That item could not be found." };
   }
   // Only now that the change is committed is it safe to delete the old files.
-  await Promise.all(replaced.map(deleteItemImage));
+  await deletePhotos(replaced);
 
   revalidatePath("/items");
   revalidatePath(`/items/${id.data}`);
@@ -115,32 +106,30 @@ export async function updateItemAction(_prev: FormState, formData: FormData): Pr
 
 export async function setActiveAction(formData: FormData): Promise<void> {
   const user = await requireUser();
-  const id = idSchema.safeParse(formData.get("itemId"));
-  if (!id.success) redirect("/items/mine");
+  const id = itemIdFrom(formData);
 
-  await setItemActive(id.data, user.id, formData.get("isActive") === "true");
+  await setItemActive(id, user.id, formData.get("isActive") === "true");
   revalidatePath("/items");
-  revalidatePath(`/items/${id.data}`);
+  revalidatePath(`/items/${id}`);
   redirect("/items/mine");
 }
 
 export async function deleteItemAction(formData: FormData): Promise<void> {
   const user = await requireUser();
-  const id = idSchema.safeParse(formData.get("itemId"));
-  if (!id.success) redirect("/items/mine");
+  const id = itemIdFrom(formData);
 
-  const item = await findItemById(id.data);
+  const item = await findItemById(id);
   if (!item || item.ownerId !== user.id) redirect("/items/mine");
 
   // BR-15: an item with booking history stays, so the history stays too. The database
   // refuses the delete, and we turn that error into a friendly message.
   try {
-    await deleteItem(id.data, user.id);
+    await deleteItem(id, user.id);
   } catch (err) {
-    if (isDeleteBlocked(err)) redirect(`/items/${id.data}?error=has-bookings`);
+    if (isDeleteBlocked(err)) redirect(`/items/${id}?error=has-bookings`);
     throw err;
   }
-  await Promise.all(item.images.map(deleteItemImage));
+  await deletePhotos(item.images);
   revalidatePath("/items");
   redirect("/items/mine");
 }

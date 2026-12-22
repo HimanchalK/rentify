@@ -2,7 +2,6 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { isUniqueViolation } from "@/db/errors";
 import { createBooking, hasClashingBooking } from "@/db/queries/bookings";
 import { findItemById } from "@/db/queries/items";
@@ -10,6 +9,7 @@ import { createReview } from "@/db/queries/reviews";
 import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { totalPrice } from "@/lib/dates";
 import { bookingRequestSchema } from "@/lib/validation/booking";
+import { parseForm } from "@/lib/validation/form";
 import { idSchema } from "@/lib/validation/id";
 import { reviewSchema } from "@/lib/validation/review";
 import { cancelBooking } from "@/services/booking-service";
@@ -18,13 +18,11 @@ import type { FormState } from "@/types/forms";
 export async function requestBookingAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireVerified(); // BR-1: only verified users may book
 
-  const raw = Object.fromEntries(formData) as Record<string, string>;
-  const values = { startDate: raw.startDate ?? "", endDate: raw.endDate ?? "" };
+  const form = parseForm(bookingRequestSchema, formData, ["startDate", "endDate"]);
+  if (form.failed) return form.failed;
 
-  const parsed = bookingRequestSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
-
-  const { itemId, startDate, endDate } = parsed.data;
+  const { values } = form;
+  const { itemId, startDate, endDate } = form.data;
   const item = await findItemById(itemId);
   if (!item || !item.isActive) return { error: "That item is not available.", values };
 
@@ -69,22 +67,20 @@ export async function cancelBookingAction(formData: FormData): Promise<void> {
 export async function reviewBookingAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
 
-  const raw = Object.fromEntries(formData) as Record<string, string>;
-  const values = { rating: raw.rating ?? "", comment: raw.comment ?? "" };
-
-  const parsed = reviewSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  const form = parseForm(reviewSchema, formData, ["rating", "comment"]);
+  if (form.failed) return form.failed;
+  const { data, values } = form;
 
   let created;
   try {
     // BR-13 (completed booking, reviewer took part) is checked inside the INSERT itself.
-    created = await createReview({ ...parsed.data, reviewerId: user.id });
+    created = await createReview({ ...data, reviewerId: user.id });
   } catch (err) {
     if (isUniqueViolation(err)) return { error: "You have already reviewed this booking.", values };
     throw err;
   }
   if (!created) return { error: "You can only review a completed booking you took part in.", values };
 
-  revalidatePath(`/bookings/${parsed.data.bookingId}`);
-  redirect(`/bookings/${parsed.data.bookingId}?ok=reviewed`);
+  revalidatePath(`/bookings/${data.bookingId}`);
+  redirect(`/bookings/${data.bookingId}?ok=reviewed`);
 }
