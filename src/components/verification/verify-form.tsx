@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { submitVerificationAction } from "@/app/profile/verify/actions";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
@@ -12,7 +12,7 @@ import type { FormState } from "@/types/forms";
 const initialState: FormState = {};
 
 export function VerifyForm() {
-  const [state, formAction, pending] = useActionState(submitVerificationAction, initialState);
+  const [state, formAction] = useActionState(submitVerificationAction, initialState);
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -45,9 +45,9 @@ export function VerifyForm() {
       </div>
 
       <div className="flex justify-end">
-        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
-          {pending ? "Submitting..." : "Submit for review"}
-        </Button>
+        <SubmitButton className="w-full sm:w-auto">
+          Submit for review
+        </SubmitButton>
       </div>
     </form>
   );

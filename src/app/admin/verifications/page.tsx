@@ -1,6 +1,6 @@
 import { RejectForm } from "@/components/verification/reject-form";
 import { formatDateTime } from "@/lib/dates";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Page, PageHeader } from "@/components/layout/page";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
@@ -69,7 +69,7 @@ export default async function AdminVerificationsPage({
               </div>
               <form action={approveAction} className="[&_button]:w-full sm:[&_button]:min-w-28">
                 <input type="hidden" name="requestId" value={request.id} />
-                <Button type="submit">Approve</Button>
+                <SubmitButton>Approve</SubmitButton>
               </form>
             </div>
           </Card>

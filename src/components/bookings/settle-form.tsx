@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { settleReturnAction } from "@/app/dashboard/actions";
 import { Alert } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, textareaClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatRs } from "@/lib/money";
@@ -15,7 +16,7 @@ const initialState: FormState = {};
 // any JavaScript, and the form stays in the page either way. The deposit amount is shown to help
 // the owner, but never trusted: the database checks the refund against the real amount.
 export function SettleForm({ bookingId, depositAmount }: { bookingId: string; depositAmount: string }) {
-  const [state, formAction, pending] = useActionState(settleReturnAction, initialState);
+  const [state, formAction] = useActionState(settleReturnAction, initialState);
   const errors = state.fieldErrors ?? {};
   const id = (name: string) => `${name}-${bookingId}`; // several forms share one page
 
@@ -26,7 +27,7 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
         <span className="group-open:hidden"><span className={buttonVariants({ size: "sm" })}>Item returned</span></span>
         <span className="hidden group-open:block"><span className={buttonVariants({ variant: "outline", size: "sm" })}>Close</span></span>
       </summary>
-      <form action={formAction} className="space-y-4 border-t bg-muted/40 p-4 sm:p-5">
+      <form action={formAction} className="space-y-4 border-t bg-muted/40 group-open:animate-rise p-4 sm:p-5">
         <input type="hidden" name="bookingId" value={bookingId} />
         {state.error && <Alert tone="error">{state.error}</Alert>}
 
@@ -57,9 +58,9 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
-            {pending ? "Saving..." : "Settle return"}
-          </Button>
+          <SubmitButton className="w-full sm:w-auto">
+            Settle return
+          </SubmitButton>
         </div>
         </form>
     </details>

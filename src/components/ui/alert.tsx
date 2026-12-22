@@ -15,7 +15,7 @@ export function Alert({ tone = "info", className, children }: {
 }) {
   return (
     <p role={tone === "error" ? "alert" : "status"}
-       className={cn("rounded-md border px-3.5 py-2.5 text-sm break-words", TONES[tone], className)}>
+       className={cn("animate-rise rounded-md border px-3.5 py-2.5 text-sm break-words", TONES[tone], className)}>
       {children}
     </p>
   );

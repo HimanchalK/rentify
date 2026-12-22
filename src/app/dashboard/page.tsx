@@ -1,6 +1,7 @@
 import { BookingRow } from "@/components/bookings/booking-row";
 import { SettleForm } from "@/components/bookings/settle-form";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Badge, CountBadge } from "@/components/ui/badge";
@@ -40,7 +41,7 @@ function Group({ title, count, urgent = false, empty, children }: {
 }) {
   return (
     <Section title={title} badge={count === 0 ? null : urgent ? <CountBadge count={count} label="waiting" /> : <Badge>{count}</Badge>}>
-      {count === 0 ? <EmptyState compact>{empty}</EmptyState> : <div className="space-y-3">{children}</div>}
+      {count === 0 ? <EmptyState compact>{empty}</EmptyState> : <div className="stagger space-y-3">{children}</div>}
     </Section>
   );
 }
@@ -68,7 +69,7 @@ export default async function DashboardPage({
     <form action={cancelBookingAction}>
       <input type="hidden" name="bookingId" value={id} />
       <input type="hidden" name="back" value="dashboard" />
-      <Button type="submit" variant="outline">Cancel</Button>
+      <SubmitButton variant="outline">Cancel</SubmitButton>
     </form>
   );
 
@@ -90,7 +91,7 @@ export default async function DashboardPage({
       {error && ERRORS[error] && <Alert tone="error">{ERRORS[error]}</Alert>}
 
       {/* DASH-2: totals from completed bookings only */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Card className="py-0"><CardContent className="space-y-1 p-5">
           <p className="text-sm text-muted-foreground">Completed rentals</p>
           <p className="text-xl font-semibold tabular-nums sm:text-2xl">{summary.completedCount}</p>
@@ -115,11 +116,11 @@ export default async function DashboardPage({
               <>
                 <form action={rejectBookingAction}>
                   <input type="hidden" name="bookingId" value={booking.id} />
-                  <Button type="submit" variant="outline">Reject</Button>
+                  <SubmitButton variant="outline">Reject</SubmitButton>
                 </form>
                 <form action={approveBookingAction}>
                   <input type="hidden" name="bookingId" value={booking.id} />
-                  <Button type="submit">Approve</Button>
+                  <SubmitButton>Approve</SubmitButton>
                 </form>
               </>
             }
@@ -138,7 +139,7 @@ export default async function DashboardPage({
                 {cancel(booking.id)}
                 <form action={handOverAction}>
                   <input type="hidden" name="bookingId" value={booking.id} />
-                  <Button type="submit">Mark handed over</Button>
+                  <SubmitButton>Mark handed over</SubmitButton>
                 </form>
               </>
             }
@@ -161,9 +162,9 @@ export default async function DashboardPage({
         {listings.length === 0 ? (
           <EmptyState compact>You have not listed anything yet.</EmptyState>
         ) : (
-          <ul className="divide-y rounded-lg border bg-card text-sm">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card text-sm">
             {listings.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 sm:px-5">
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 transition-colors hover:bg-muted/60 sm:px-5">
                 <Link href={`/items/${item.id}`} className="min-w-0 font-medium break-words hover:underline">{item.title}</Link>
                 <span className="flex items-center gap-3 text-muted-foreground tabular-nums">
                   {item.pendingCount} pending · {item.bookingCount} booking{item.bookingCount === 1 ? "" : "s"}

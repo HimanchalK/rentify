@@ -32,7 +32,7 @@ export default async function Home() {
         {newest.length === 0 ? (
           <EmptyState title="No items yet">Be the first to list one.</EmptyState>
         ) : (
-          <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="stagger grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {newest.map((item) => <ItemCard key={item.id} item={item} />)}
           </div>
         )}

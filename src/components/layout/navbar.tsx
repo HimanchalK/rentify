@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { logoutAction } from "@/app/(auth)/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { UserMenu } from "@/components/layout/user-menu";
+import { buttonVariants } from "@/components/ui/button";
 import { NavLinks, type NavLink } from "@/components/layout/nav-links";
 import { getAdminCounts } from "@/db/queries/admin";
 import { countPendingForOwner } from "@/db/queries/bookings";
@@ -20,7 +20,7 @@ export async function Navbar() {
   } else if (user) {
     links.push(
       { href: "/bookings", label: "My bookings" },
-      { href: "/dashboard", label: "Dashboard", count: await countPendingForOwner(user.id), countLabel: "requests waiting" },
+      { href: "/dashboard", label: "Dashboard", count: await countPendingForOwner(user.id), countLabel: "waiting for you" },
       { href: "/items/mine", label: "My listings" },
     );
     if (!user.isVerified) links.push({ href: "/profile/verify", label: "Verify account" });
@@ -38,12 +38,17 @@ export async function Navbar() {
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-3">
           {user ? (
-            <>
-              <span className="hidden max-w-40 truncate text-sm text-muted-foreground md:inline">{user.fullName}</span>
-              <form action={logoutAction}>
-                <Button type="submit" variant="outline" size="sm">Log out</Button>
-              </form>
-            </>
+            <UserMenu
+              name={user.fullName}
+              email={user.email}
+              isAdmin={user.role === "admin"}
+              isVerified={user.isVerified}
+              // The user's own pages (not Browse), plus a shortcut for listing an item.
+              links={[
+                ...links.slice(1),
+                ...(user.role === "user" && user.isVerified ? [{ href: "/items/new", label: "List an item" }] : []),
+              ]}
+            />
           ) : (
             <>
               <Link href="/login" className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">

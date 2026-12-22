@@ -1,6 +1,6 @@
 import { rejectAction } from "@/app/admin/verifications/actions";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 
 export function RejectForm({ requestId, error }: { requestId: string; error?: string }) {
@@ -18,7 +18,7 @@ export function RejectForm({ requestId, error }: { requestId: string; error?: st
         />
         {error && <Alert tone="error">{error}</Alert>}
       </div>
-      <Button type="submit" variant="outline" className="sm:min-w-28">Reject</Button>
+      <SubmitButton variant="outline" className="sm:min-w-28">Reject</SubmitButton>
     </form>
   );
 }

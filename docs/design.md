@@ -41,7 +41,18 @@ the pieces below instead of writing new styles.
 
 ## Motion
 
-- Only hover, press and focus feedback, 200ms or less. No entrance animations.
+- Everything is under 300ms and uses `ease-out`. Movement is only `transform` and `opacity`.
+- `animate-rise`: new messages and opened forms. `stagger`: lists and grids, one after another.
+  `animate-pop`: a badge whose count changed, or the star just picked.
+- `<SubmitButton>` for every form that calls a Server Action: it shows a spinner while sending
+  and cannot be pressed twice.
+- Tailwind's `scale-*` classes set the CSS `scale` property, so list `scale` in `transition-[...]`,
+  not `transform`; otherwise the change jumps instead of animating.
+- Nothing loops, except the spinner. With "reduce motion" on, movement becomes a plain fade.
+
+## Account menu (`components/layout/user-menu.tsx`)
+
+- The avatar shows initials. Its menu has the user's own pages and Log out.
 
 ## Before finishing a screen
 

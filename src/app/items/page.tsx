@@ -82,7 +82,7 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
       )}
 
       {items.length > 0 && (
-        <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => <ItemCard key={item.id} item={item} />)}
         </div>
       )}

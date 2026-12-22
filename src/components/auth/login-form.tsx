@@ -5,14 +5,14 @@ import { useActionState } from "react";
 import { loginAction } from "@/app/(auth)/login/actions";
 import { AuthField } from "@/components/auth/auth-field";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
 
 export function LoginForm() {
-  const [state, formAction, pending] = useActionState(loginAction, initialState);
+  const [state, formAction] = useActionState(loginAction, initialState);
 
   return (
     <Card className="w-full max-w-sm">
@@ -29,9 +29,9 @@ export function LoginForm() {
           <AuthField id="password" label="Password" type="password" autoComplete="current-password" required />
         </CardContent>
         <CardFooter className="mt-2 flex flex-col gap-4">
-          <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Logging in..." : "Log in"}
-          </Button>
+          <SubmitButton className="w-full">
+            Log in
+          </SubmitButton>
           <p className="text-sm text-muted-foreground">
             New to Rentify?{" "}
             <Link href="/register" className="font-medium text-foreground underline underline-offset-4">Create an account</Link>

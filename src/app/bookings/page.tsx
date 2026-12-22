@@ -1,6 +1,6 @@
 import { BookingRow } from "@/components/bookings/booking-row";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { listBookingsForRenter } from "@/db/queries/bookings";
 import { requireUser } from "@/lib/auth/guards";
 import { cancelBookingAction } from "./actions";
@@ -38,7 +38,7 @@ export default async function MyBookingsPage({
           You have not booked anything yet. Browse items to make your first request.
         </EmptyState>
       ) : (
-        <div className="space-y-3">
+        <div className="stagger space-y-3">
           {bookings.map((booking) => (
             <BookingRow
               key={booking.id}
@@ -49,7 +49,7 @@ export default async function MyBookingsPage({
                 ["pending", "approved"].includes(booking.status) ? (
                   <form action={cancelBookingAction}>
                     <input type="hidden" name="bookingId" value={booking.id} />
-                    <Button type="submit" variant="outline">Cancel</Button>
+                    <SubmitButton variant="outline">Cancel</SubmitButton>
                   </form>
                 ) : null
               }

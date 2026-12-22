@@ -9,12 +9,12 @@ export function ItemCard({ item }: { item: ItemSummary }) {
       href={`/items/${item.id}`}
       className="group block min-w-0 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      <div className="aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+      <div className="aspect-[4/3] overflow-hidden rounded-xl bg-muted transition-shadow duration-200 ease-out group-hover:shadow-lg group-hover:shadow-black/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.image ?? "/placeholder.svg"}
           alt={item.title}
-          className="size-full object-cover transition-transform duration-200 ease-out motion-safe:[@media(hover:hover)]:group-hover:scale-[1.03]"
+          className="size-full object-cover transition-transform duration-300 ease-out motion-safe:[@media(hover:hover)]:group-hover:scale-[1.03]"
         />
       </div>
       <div className="space-y-0.5 pt-3">

@@ -23,9 +23,9 @@ export default async function MyListingsPage() {
           You have not listed anything yet.
         </EmptyState>
       ) : (
-        <div className="space-y-3">
+        <div className="stagger space-y-3">
           {items.map((item) => (
-            <Card key={item.id} className="py-0">
+            <Card key={item.id} className="py-0 transition-shadow duration-200 ease-out hover:shadow-md hover:shadow-black/5">
               <CardContent className="flex items-center gap-4 p-4 sm:p-5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.image ?? "/placeholder.svg"} alt="" className="size-16 shrink-0 sm:size-20 rounded-md bg-muted object-cover" />

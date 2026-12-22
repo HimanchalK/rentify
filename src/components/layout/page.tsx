@@ -11,7 +11,7 @@ export function Page({ width = "wide", className, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <main className={cn("mx-auto flex w-full flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10", WIDTHS[width], className)}>
+    <main className={cn("mx-auto flex w-full flex-1 animate-fade-in flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10", WIDTHS[width], className)}>
       {children}
     </main>
   );
@@ -27,8 +27,8 @@ export function PageHeader({ title, description, action, back }: {
   return (
     <div className="space-y-3">
       {back && (
-        <Link href={back.href} className="inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <span aria-hidden>← </span>{back.label}
+        <Link href={back.href} className="group inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <span aria-hidden className="inline-block transition-transform duration-150 ease-out motion-safe:group-hover:-translate-x-0.5">←</span> {back.label}
         </Link>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

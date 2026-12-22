@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input, inputClassName, textareaClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CONDITIONS, CONDITION_LABELS } from "@/lib/validation/item";
@@ -19,7 +19,7 @@ type Props = {
 };
 
 export function ItemForm({ action, categories, item, submitLabel }: Props) {
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
   // After a failed submit, show what was typed; otherwise the item's saved values.
   const value = (name: keyof NonNullable<FormState["values"]>, fallback?: string | number) =>
@@ -105,7 +105,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
       </div>
 
       <div className="flex justify-end border-t pt-5">
-        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving..." : submitLabel}</Button>
+        <SubmitButton className="w-full sm:w-auto">{submitLabel}</SubmitButton>
       </div>
     </form>
   );

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { requestBookingAction } from "@/app/bookings/actions";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { countDays, todayISO } from "@/lib/dates";
@@ -13,7 +13,7 @@ import type { FormState } from "@/types/forms";
 const initialState: FormState = {};
 
 export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerDay: string }) {
-  const [state, formAction, pending] = useActionState(requestBookingAction, initialState);
+  const [state, formAction] = useActionState(requestBookingAction, initialState);
   const [start, setStart] = useState(state.values?.startDate ?? "");
   const [end, setEnd] = useState(state.values?.endDate ?? "");
   const errors = state.fieldErrors ?? {};
@@ -44,15 +44,15 @@ export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerD
       </div>
 
       {days > 0 && (
-        <p className="flex justify-between text-sm">
+        <p className="flex animate-rise justify-between text-sm">
           <span className="text-muted-foreground">{formatRs(pricePerDay)} × {days} day{days === 1 ? "" : "s"}</span>
           <span className="font-semibold tabular-nums">{formatRs(total)}</span>
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Sending request..." : "Request booking"}
-      </Button>
+      <SubmitButton className="w-full">
+        Request booking
+      </SubmitButton>
       <p className="text-xs text-muted-foreground">
         The owner approves or rejects your request. The deposit is held once approved.
       </p>

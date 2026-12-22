@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { registerAction } from "@/app/(auth)/register/actions";
 import { AuthField } from "@/components/auth/auth-field";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
 
 export function RegisterForm() {
-  const [state, formAction, pending] = useActionState(registerAction, initialState);
+  const [state, formAction] = useActionState(registerAction, initialState);
   const errors = state.fieldErrors ?? {};
 
   return (
@@ -29,9 +29,9 @@ export function RegisterForm() {
           <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword?.[0]} required />
         </CardContent>
         <CardFooter className="mt-2 flex flex-col gap-4">
-          <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Creating account..." : "Create account"}
-          </Button>
+          <SubmitButton className="w-full">
+            Create account
+          </SubmitButton>
           <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link href="/login" className="font-medium text-foreground underline underline-offset-4">Log in</Link>

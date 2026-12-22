@@ -5,7 +5,8 @@ import { StarRating } from "@/components/reviews/star-rating";
 import { Page, PageHeader, Section } from "@/components/layout/page";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { findItemById } from "@/db/queries/items";
 import { listReviewsForItem, userRating } from "@/db/queries/reviews";
@@ -103,13 +104,13 @@ export default async function ItemDetailPage({
                   <form action={setActiveAction}>
                     <input type="hidden" name="itemId" value={item.id} />
                     <input type="hidden" name="isActive" value={item.isActive ? "false" : "true"} />
-                    <Button type="submit" variant="outline">
+                    <SubmitButton variant="outline">
                       {item.isActive ? "Deactivate" : "Reactivate"}
-                    </Button>
+                    </SubmitButton>
                   </form>
                   <form action={deleteItemAction}>
                     <input type="hidden" name="itemId" value={item.id} />
-                    <Button type="submit" variant="destructive">Delete</Button>
+                    <SubmitButton variant="destructive">Delete</SubmitButton>
                   </form>
                 </div>
               ) : !item.isActive ? null : !user ? (

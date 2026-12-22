@@ -22,7 +22,7 @@ export function BookingRow({
   const overdue = isOverdue(booking.status, booking.endDate);
 
   return (
-    <Card className="gap-0 py-0">
+    <Card className="gap-0 py-0 transition-shadow duration-200 ease-out hover:shadow-md hover:shadow-black/5">
       <CardContent className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
         <div className="flex min-w-0 flex-1 items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
