@@ -231,8 +231,8 @@ rentify/
 │   │   ├── profile/verify/# submit ID document
 │   │   ├── admin/         # overview, verifications, [id]/document/route.ts
 │   │   └── media/items/[filename]/route.ts  # serves item photos
-│   ├── components/        # UI pieces only, no database code (photos/ = upload and crop;
-│   │                      #   rules in docs/design.md)
+│   ├── components/        # UI pieces only, no database code (ui/ = shared buttons, fields and
+│   │                      #   badges; photos/ = upload and crop; rules in docs/design.md)
 │   ├── db/
 │   │   ├── index.ts       # connection pool, query(), withTransaction()
 │   │   ├── errors.ts      # recognise PostgreSQL error codes 23505, 23514, 23P01, 23503/23001
@@ -243,7 +243,8 @@ rentify/
 │   │                      #   item-service
 │   ├── lib/
 │   │   ├── auth/          # password.ts, tokens.ts, session.ts, guards.ts, constants.ts
-│   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification, id; form.ts
+│   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification, id;
+│   │   │                  #   form.ts = parseForm()
 │   │   ├── uploads.ts     # file type/size checks, random file names
 │   │   ├── dates.ts       # day counting, price, overdue, short date ranges
 │   │   ├── initials.ts    # "Sita Rai" -> "SR" for avatars
@@ -800,7 +801,12 @@ for the cancelled booking); 8 reviews. All passwords are the bcrypt hash of `dem
 
 All in `src/db/queries/`. Every value is a `$n` **placeholder** (the value is sent to the
 database separately from the SQL text). Query helper: `query(text, params)` in
-`src/db/index.ts`.
+`src/db/index.ts`. It uses the pool; inside a transaction the same function runs on that
+transaction's connection (`runOn`, section 8.1).
+
+Some column lists are long and used twice, so they are constants pasted into the SQL text:
+`USER_COLUMNS`, `COLUMNS` (verifications), `JOINED_COLUMNS` (bookings) and `FIRST_IMAGE` (an
+item's first photo). They are fixed strings in our code, never input, so this is still safe.
 
 ### 7.1 Auth (users.ts, sessions.ts)
 
@@ -847,13 +853,14 @@ the partial unique index throws 23505 → "You already have a request waiting fo
 
 **`listPendingRequests`**: admin's queue, oldest first, with applicant name and email:
 ```sql
-SELECT v.id, v.user_id AS "userId", v.document_type AS "documentType", ...,
+SELECT verification_requests.id, user_id AS "userId", document_type AS "documentType", ...,
        u.full_name AS "userFullName", u.email AS "userEmail"
-FROM verification_requests v
-JOIN users u ON u.id = v.user_id
-WHERE v.status = 'pending'
-ORDER BY v.submitted_at, v.id
+FROM verification_requests
+JOIN users u ON u.id = user_id
+WHERE status = 'pending'
+ORDER BY submitted_at, verification_requests.id
 ```
+Only `id` needs its table name in front, because `users` has an `id` too.
 
 **`reviewRequest`**: approve or reject:
 ```sql
@@ -918,7 +925,8 @@ WHERE i.id = $1
 - `::int` is a type cast (count returns bigint, which `pg` would give as a string).
 
 **`listItemsByOwner`**: "My listings": includes inactive items, plus three **correlated
-subqueries** (subqueries that run per row): first photo, total booking count, pending count.
+subqueries** (subqueries that run per row): first photo (`FIRST_IMAGE`), total booking count,
+pending count.
 
 **`listCities`**: `SELECT DISTINCT city FROM items WHERE is_active ORDER BY city` (city dropdown).
 
@@ -966,7 +974,7 @@ SELECT i.id, i.title, i.price_per_day AS "pricePerDay", ..., c.name AS "category
        u.full_name AS "ownerName", r.average_rating AS "averageRating",
        COALESCE(r.review_count, 0)::int AS "reviewCount",
        (SELECT im.image_path FROM item_images im
-         WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1) AS "image",
+         WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1) AS "image",   -- FIRST_IMAGE
        count(*) OVER () AS total
 FROM items i
 JOIN categories c ON c.id = i.category_id
@@ -1238,6 +1246,9 @@ A transaction lives on *one* connection, so every statement in it must use that 
 connection (`tx`), not the pool. Query functions accept an optional `db` argument for
 this, e.g. `changeStatusAsOwner(..., tx)`.
 
+`runOn(connection)` makes the small object with the `query` function. `runOn(pool)` is the
+normal one; `runOn(client)` is `tx`. So both work the same way, only the connection differs.
+
 ### 8.2 Every place we use a transaction
 
 | Where | Statements inside | What goes wrong without it |
@@ -1495,14 +1506,20 @@ Separate trap: LIKE wildcards (`%`, `_`) are escaped by `escapeLike` (section 7.
 
 ### 11.2 Input validation with Zod (`src/lib/validation/`)
 
-Every Server Action calls `schema.safeParse(...)` before doing anything:
+Every Server Action checks its input right after the guard. Actions with a real form use
+`parseForm(schema, formData, keep)` (`form.ts`). It runs `schema.safeParse(...)` and gives back
+either the clean data, or `failed`: the error for each field plus what was typed, so the form
+can be filled in again. `keep` lists the fields to give back; passwords are never in it. Login
+calls `safeParse` itself, because it shows one general message. The schemas:
 - `auth.ts`: register/login (email format, password 8 chars to 72 bytes, phone pattern).
 - `item.ts`: title 3–120, description ≤ 2000, category id digits, price > 0, deposit
   ≥ 0, condition enum, city 2–80; `searchSchema` for URL filters (forgiving).
 - `booking.ts`: dates `YYYY-MM-DD`, end ≥ start, start not in the past (BR-3); refund as
   a string matching `^\d{1,8}(\.\d{1,2})?$`; note 3–500 chars.
 - `review.ts`: rating integer 1–5, comment ≤ 1000.
-- `verification.ts`: document type enum, rejection note 3–500, ids `^\d{1,18}$`.
+- `verification.ts`: document type enum, rejection note 3–500.
+- `id.ts`: ids are `^\d{1,18}$`. `idSchema` is used by the buttons that only send an id and by
+  pages with an id in the URL; `idWithMessage("...")` is the same rule with its own message.
 
 Defence in depth: most rules are *also* in the database (CHECKs), so bypassing the form
 still fails.
@@ -1524,8 +1541,10 @@ still fails.
 - **Item photos** are public but served by `src/app/media/items/[filename]/route.ts`
   from `storage/items/` (because files added to `public/` after a production build are not
   served). Missing file → redirect to `/placeholder.svg`.
-- **Path traversal** (`../../etc/passwd` tricks) is blocked with `path.basename()` and an
-  extension allow-list (`.jpg`, `.png`).
+- **Path traversal** (`../../etc/passwd` tricks) is blocked with `path.basename()` (in
+  `inStorage`, which builds every path) and an extension allow-list (`.jpg`, `.png`).
+- **One set of functions, two folders:** `save`, `read` and `remove` take the folder name. ID
+  documents and item photos each have their own small functions on top, so the two never mix.
 - Failed requests clean up after themselves: orphan files are deleted if the database
   insert fails.
 
@@ -1574,7 +1593,8 @@ sends it through the same `images` or `document` field as before.
   but there's no lockout.
 - **Expired sessions are never cleaned up** (ignored, not deleted). No "log out everywhere".
 - No email verification or password reset.
-- Uploaded images are not re-encoded, so photo metadata (e.g. GPS location in EXIF) is kept.
+- The browser makes a new copy of each photo, which drops hidden data such as GPS. The server
+  does not, so someone who skips the browser code can still upload a photo with that data.
 - Status *transitions* are enforced by our queries, not a database trigger.
 - See section 16 for the bugs.
 
@@ -1584,8 +1604,8 @@ sends it through the same `images` or `document` field as before.
 
 | Feature | UI (page / component) | Server Action / route | Service | Query functions | Tables |
 |---|---|---|---|---|---|
-| Register | `app/(auth)/register/page.tsx`, `components/auth/register-form.tsx` | `registerAction` | — | `createUser`, `createSession` | users, sessions |
-| Login | `app/(auth)/login/page.tsx`, `login-form.tsx` | `loginAction` | — | `findUserByEmail`, `createSession` | users, sessions |
+| Register | `app/(auth)/register/page.tsx`, `components/auth/register-form.tsx`, `auth-card.tsx` | `registerAction` | — | `createUser`, `createSession` | users, sessions |
+| Login | `app/(auth)/login/page.tsx`, `login-form.tsx`, `auth-card.tsx` | `loginAction` | — | `findUserByEmail`, `createSession` | users, sessions |
 | Logout | avatar menu (`layout/user-menu.tsx`) | `logoutAction` | — | `deleteSession` | sessions |
 | Submit ID | `app/profile/verify/page.tsx`, `verification/verify-form.tsx` | `submitVerificationAction` (`requireUser`) | — | `createVerificationRequest` (+ `saveVerificationDocument`) | verification_requests |
 | Admin review | `app/admin/verifications/page.tsx`, `reject-form.tsx` | `approveAction`, `rejectAction` (`requireRole("admin")`) | `approveVerification` (transaction), `rejectVerification` | `reviewRequest`, `setUserVerified`, `listPendingRequests` | verification_requests, users |
@@ -1608,9 +1628,25 @@ sends it through the same `images` or `document` field as before.
 
 How a form talks to a Server Action: `<form action={approveBookingAction}>` with
 `<input type="hidden" name="bookingId" value=...>`. Next.js turns the function into a
-POST endpoint automatically. Forms that show errors use React's `useActionState` (inside our `useFormAction`) and
-return a `FormState` (`{ error, fieldErrors, values }`, `src/types/forms.ts`). Button-only
-actions redirect with `?ok=...` or `?error=...` in the URL.
+POST endpoint automatically. Forms that show errors get a `FormState` back
+(`{ error, fieldErrors, values }`, `src/types/forms.ts`). Button-only actions redirect with
+`?ok=...` or `?error=...` in the URL.
+
+**The shared pieces.** Code that several features need is written once:
+
+| Piece | Where | What it does |
+|---|---|---|
+| `<Field>` | `components/ui/field.tsx` | A label, the input (its children) and the first error under it |
+| `useFormAction(action)` | `components/ui/use-form-action.ts` | Wraps React's `useActionState`: gives the form its `formAction`, `errors` and `values`, and shows a general error as a toast |
+| `<ActionButton>` | `components/ui/action-button.tsx` | A whole form with one button. `fields={{ bookingId }}` become the hidden inputs |
+| `<SubmitButton>` | `components/ui/submit-button.tsx` | The button inside every such form: spinner, no double click |
+| `<AuthCard>` | `components/auth/auth-card.tsx` | The card around the login and register forms |
+| `parseForm()` | `lib/validation/form.ts` | Checks a form with Zod (section 11.2) |
+| `readItemForm()` | `app/items/actions.ts` | What creating and editing an item share: check the text, save the photos |
+| `finish()` | `app/dashboard/actions.ts` | How dashboard actions end: refresh the pages, redirect with the result |
+
+Each action still starts with its own guard (`requireUser()` and so on), so you can see at the
+top of every action who may use it.
 
 ---
 
@@ -1626,7 +1662,8 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 - `fileParallelism: false`: files run one at a time because they share one database.
 - `resetDb()` (`tests/helpers/db.ts`) truncates every table before each test file/test.
 - `tests/helpers/factories.ts`: small parameterized INSERT helpers (`createUser`,
-  `createItem`, `createBooking`, `createScenario`).
+  `createItem`, `createBooking`, `createScenario`), plus `findBookingById` and
+  `findDepositByBooking` to read back what a service stored. Only tests need those two.
 - `server-only` is replaced by an empty stub in tests (it throws outside Next.js).
 
 | File | Tests | What it proves |
@@ -1636,11 +1673,13 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 | `tests/services/booking-service.test.ts` | 22 | BR-2 own item refused; inactive item refused; approve creates held deposit with the item's amount; overlapping pending auto-rejected, others untouched; clash → nothing changed; non-owner can't approve; can't approve twice; reject; cancel rules + full refund; cancelling frees dates; hand over; visibility of bookings. |
 | `tests/services/return-service.test.ts` | 8 | Full, partial, zero refund; zero deposit; **rollback** when refund too large or reason missing; only owner; only active, only once. |
 | `tests/db/items.test.ts` | 12 | create/update/deactivate/delete with ownership; cascade images; booking counts. |
-| `tests/db/search.test.ts` | 14 | every filter; `'; DROP TABLE items; --` treated as text; `%`/`_` match themselves; date availability; pagination; cities. |
+| `tests/db/search.test.ts` | 18 | every filter; `'; DROP TABLE items; --` treated as text; `%`/`_` match themselves; date availability; overdue items hidden; pagination; cities; categories with their lowest price. |
 | `tests/db/reviews.test.ts` | 10 | BR-13 rules, BR-14 averages, owner summary, admin counts, overdue report. |
 | `tests/db/verifications.test.ts` | 8 | submit, approve (user verified in same transaction), reject with note, no double review. |
 | `tests/db/users.test.ts`, `sessions.test.ts` | 4 + 5 | create user (lower-cased email, no hash returned); session lookup, expiry, deletion. |
-| `tests/lib/*.test.ts` | 78 total | photo crop maths, password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
+| `tests/services/item-service.test.ts` | 6 | an item and its photos are saved together or not at all; new photos replace the old ones; only the owner can edit. |
+| `tests/db/pending-count.test.ts` | 1 | the number on the dashboard badge. |
+| `tests/lib/*.test.ts` | 81 total | photo crop maths, password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
 | `tests/db/connection.test.ts` | 1 | connected to the test DB. |
 
 **Rule we followed** (`AGENTS.md`): write the failing test first for database and service
@@ -1727,6 +1766,7 @@ of the app.)
 | 2 Nov | pg, zod, bcryptjs, shadcn added; folder structure; docs committed |
 | 12 Nov | Database setup + first tests; auth AI draft reviewed and tested |
 | 19 Nov | Signup/login working; Phases 4–6 (verification, items, search, bookings); Phase 7 (deposits/returns); Phase 8 (reviews, dashboards); Phase 9 (hardening, README); then fresh-clone fixes for Windows, seed photos, and the whole UI restyle (tokens, navbar, cards, forms, pages), money formatting, search filter fixes |
+| 22 Dec | Item and photo writes in one transaction; new look, photo editor, avatar menu, toasts, search by dates; then a refactor: 5 packages removed and repeated code merged, checked by comparing the old and new pages |
 
 ---
 
@@ -1763,7 +1803,7 @@ of the app.)
    as a dev dependency, since `vitest.config.mts` imports `loadEnv` from it); and a `.ts`
    Vitest config that had to become `.mts` (ES module).
 9. **Type surprises from `pg`:** `bigint` ids and `numeric` money arrive as JavaScript
-   **strings**, not numbers. **Fix:** ids validated as digit strings (`/^\d{1,18}$/`), money
+   **strings**, not numbers. **Fix:** ids validated as digit strings (`idSchema`, `/^\d{1,18}$/`), money
    kept as strings to SQL, `::int` casts on counts, `formatRs()` for display.
 10. **Date off-by-one in Nepal.** `toISOString()` gives the UTC date. **Fix:** `toLocalISO()`
     / `todayISO()` in `src/lib/dates.ts`, found in review.
@@ -1789,8 +1829,8 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 ### Simplifications / gaps
 - `available_items` view is defined but unused.
 - There is no way to remove a single photo: uploading while editing replaces all of them.
-- `.env.example` (mentioned in the spec, NFR-9) and `docs/ai-usage.md` (in the tracker)
-  don't exist.
+- `.env.example` (spec, NFR-9) is ignored by git (`.env*` in `.gitignore`), so a fresh clone
+  does not have it. `docs/ai-usage.md` (in the tracker) doesn't exist.
 - Payments are simulated (deposits are only numbers in the database).
 - No login rate-limiting, no session cleanup, no password reset or email verification.
 - Item prices are validated as JavaScript numbers (`z.coerce.number`), while refunds are
@@ -1802,7 +1842,7 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 ### What we'd add with more time
 Real payments (escrow), chat between owner and renter, email/SMS notifications, maps,
 calendar view of availability, a trigger or state table for status transitions, scheduled
-cleanup of expired sessions, rate limiting, password reset, image re-encoding, more admin
+cleanup of expired sessions, rate limiting, password reset, image re-encoding on the server, more admin
 tools (suspend users, manage categories), and mobile polish.
 
 ---
@@ -1934,4 +1974,9 @@ auth and UI direction came from short team discussions.
   a link. Form errors come back from the action and are shown by `useFormAction`.
 - **How is the avatar menu made?** Base UI's `Menu` (keyboard and focus handling). Log out is
   still a normal form that calls `logoutAction`.
+- **How does a form get its errors back?** `parseForm` checks it with Zod and returns the errors
+  and what was typed. `useFormAction` hands them to the form, and each `<Field>` shows its own.
+- **How do you recognise a database error?** By its PostgreSQL code, in `src/db/errors.ts`:
+  `isUniqueViolation`, `isDeleteBlocked`, `isCheckViolation`, `isDateClash`. The action or
+  service turns it into a normal message.
 - **Weaknesses?** Section 16. Say them first.

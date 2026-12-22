@@ -170,7 +170,7 @@ the booking's *Details* page.
 | `db/migrations/` | Schema: tables, constraints, the exclusion constraint, views |
 | `db/seed.sql`, `db/seed-files/` | Demo data, and the demo photos it uses (credits in `db/seed-files/items/CREDITS.md`) |
 | `src/db/queries/` | Every SQL statement (and the only place SQL is written) |
-| `src/services/` | Multi-table flows in one transaction: approving a booking, settling a return |
+| `src/services/` | Multi-table flows in one transaction: approving, cancelling and settling a booking, approving an ID, saving an item with its photos |
 | `src/app/` | Pages, and Server Actions in `actions.ts` next to them |
 | `storage/` | Uploaded files (git-ignored, created on first upload or seed) |
 | `tests/` | Vitest tests for constraints, queries, transactions and validation |

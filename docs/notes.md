@@ -40,7 +40,7 @@ Everyone must be able to explain the whole project in the viva. The developer wa
 | Area | Choice |
 |---|---|
 | Framework | Next.js 16 (App Router), TypeScript |
-| Styling / UI | Tailwind CSS, shadcn/ui |
+| Styling / UI | Tailwind CSS, shadcn/ui on Base UI, Sonner for pop-up messages |
 | Database | PostgreSQL (local) |
 | DB access | `pg` (node-postgres), raw SQL with parameters. **No ORM.** |
 | Validation | Zod |
@@ -61,7 +61,7 @@ Page / Component  ->  Server Action  ->  Service (only if multi-step)  ->  Query
 
 - **Reads:** server components call query functions directly. There is no separate REST API.
 - **Writes:** forms call Server Actions, which validate input with Zod, check the user, then call a query or a service.
-- **Services** exist only for flows that touch several tables in one transaction: approving a booking and settling a return.
+- **Services** exist only for flows that touch several tables in one transaction: approving, cancelling and settling a booking, approving an ID, and saving an item with its photos.
 - **All SQL lives in `src/db/queries/`.** Every statement uses `$1, $2` placeholders. This is our SQL injection protection and the answer to "where is your SQL?".
 - **Authorization** is checked inside every Server Action and in data-fetching code via `requireUser()` and `requireRole()`. `proxy.ts` only does a quick redirect when there is no session cookie. It is never the real check.
 
@@ -74,16 +74,17 @@ rentify/
 ├── AGENTS.md                      # short rules for AI tools
 ├── README.md                      # setup steps: install, create DB, migrate, seed, run
 ├── package.json  pnpm-lock.yaml
-├── tsconfig.json  next.config.ts  eslint.config.mjs  postcss.config.mjs
+├── tsconfig.json  next.config.ts  eslint.config.mjs
 ├── components.json                # shadcn configuration
-├── vitest.config.ts
+├── vitest.config.mts
 ├── .env.local                     # real secrets, never committed
-├── .env.example                   # same keys, fake values, committed
+├── .env.example                   # same keys, fake values (git-ignored for now)
 │
 ├── docs/
 │   ├── requirements.md            # spec (source of truth)
 │   ├── tracker.md                 # phased task checklist
-│   ├── ai-usage.md                # viva cheat sheet
+│   ├── read.md                    # viva guide: how everything works
+│   ├── design.md                  # UI rules
 │   └── ...                        # proposal, report, ER diagram (teammates)
 │
 ├── db/
@@ -128,25 +129,32 @@ rentify/
 │   │       └── verifications/     # review requests (page.tsx, actions.ts)
 │   │
 │   ├── components/                # reusable UI pieces, no database code here
-│   │   ├── ui/                    # shadcn components (generated, avoid hand-editing)
-│   │   ├── layout/                # navbar, footer
-│   │   ├── items/                 # item-card, item-form, item-filters
-│   │   ├── bookings/              # booking-form, status-badge
-│   │   └── reviews/               # review-form, star-rating
+│   │   ├── ui/                    # shared pieces: button, card, field, action-button, badge...
+│   │   │                          #   (started from shadcn, then changed by us)
+│   │   ├── layout/                # navbar, user menu, page, empty state
+│   │   ├── auth/                  # login-form, register-form, auth-card
+│   │   ├── items/                 # item-card, item-form, item-filters, search-bar
+│   │   ├── photos/                # photo-input, photo-editor
+│   │   ├── bookings/              # booking-form, booking-row, settle-form, status-badge
+│   │   ├── reviews/               # review-form, star-rating
+│   │   └── verification/          # verify-form, reject-form
 │   │
 │   ├── db/                        # the ONLY place SQL lives
 │   │   ├── index.ts               # pg Pool, query(), withTransaction()
-│   │   └── queries/               # one file per table, one function per SQL statement
-│   │       ├── users.ts  sessions.ts  verifications.ts
-│   │       ├── items.ts  bookings.ts  deposits.ts  reviews.ts
+│   │   ├── errors.ts              # recognise PostgreSQL error codes
+│   │   └── queries/               # one file per topic, one function per SQL statement
+│   │       ├── users.ts  sessions.ts  verifications.ts  admin.ts
+│   │       └── items.ts  bookings.ts  deposits.ts  reviews.ts
 │   │
 │   ├── services/                  # multi-step business flows that need one transaction
 │   │   ├── booking-service.ts     # approve (status + deposit + auto-reject overlaps), cancel
-│   │   └── return-service.ts      # settle return (booking + deposit)
+│   │   ├── return-service.ts      # settle return (booking + deposit)
+│   │   ├── verification-service.ts # approve an ID (request + user)
+│   │   └── item-service.ts        # create or edit an item together with its photos
 │   │
 │   ├── lib/                       # helpers with no UI and no SQL
 │   │   ├── auth/                  # password.ts (bcrypt), session.ts, guards.ts
-│   │   ├── validation/            # Zod schemas: auth.ts, item.ts, booking.ts, review.ts
+│   │   ├── validation/            # Zod schemas, plus form.ts (parseForm) and id.ts (the id rule)
 │   │   ├── uploads.ts             # file type and size checks, safe file names
 │   │   ├── dates.ts               # day counting, price calculation
 │   │   └── utils.ts               # cn() helper used by shadcn

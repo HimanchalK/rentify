@@ -17,7 +17,7 @@ the pieces below instead of writing new styles.
 ## Layout (`components/layout/page.tsx`)
 
 - Every page is a `<Page>`: `wide` (lines up with the navbar) or `form` (narrow).
-  Login and register are the exception: one centred card.
+  Login and register are the exception: one centred card (`<AuthCard>`).
 - Start with `<PageHeader>`: title, one line of text, main action on the right.
 - Split longer pages with `<Section>`.
 
@@ -34,6 +34,7 @@ the pieces below instead of writing new styles.
 - Long text uses `textareaClassName` and gets the full width.
 - An error about one field stays under that field. A general form error is a toast
   (`useFormAction` shows it).
+- A new form uses `useFormAction(action)` for its action, errors and typed values.
 
 ## Messages
 

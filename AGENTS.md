@@ -41,7 +41,7 @@ Zod · bcryptjs · Vitest. Package manager: **pnpm**.
 4. **Multi-table writes run in one transaction** via `withTransaction(tx => ...)`, and every
    statement inside uses `tx`, not the pool.
 5. **Every Server Action starts with a guard and validation**: `requireUser()`,
-   `requireVerified()` or `requireRole("admin")`, then a Zod `safeParse`. `proxy.ts` is an
+   `requireVerified()` or `requireRole("admin")`, then a Zod `safeParse` (forms: `parseForm`). `proxy.ts` is an
    optimistic redirect, never the real check.
 6. **Ownership goes in the WHERE clause** (`WHERE id = $1 AND owner_id = $2`), so another
    user's row simply does not match.
