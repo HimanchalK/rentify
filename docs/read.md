@@ -64,7 +64,7 @@ pnpm install                       # 1. install packages
 #    CREATE DATABASE rentify OWNER rentify;
 #    CREATE DATABASE rentify_test OWNER rentify;
 
-# 3. create .env.local in the project root with two lines:
+# 3. copy .env.example to .env.local and set your password:
 #    DATABASE_URL=postgres://rentify:choose-a-password@localhost:5432/rentify
 #    TEST_DATABASE_URL=postgres://rentify:choose-a-password@localhost:5432/rentify_test
 
@@ -1829,8 +1829,7 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 ### Simplifications / gaps
 - `available_items` view is defined but unused.
 - There is no way to remove a single photo: uploading while editing replaces all of them.
-- `.env.example` (spec, NFR-9) is ignored by git (`.env*` in `.gitignore`), so a fresh clone
-  does not have it. `docs/ai-usage.md` (in the tracker) doesn't exist.
+- `docs/ai-usage.md` (in the tracker) doesn't exist.
 - Payments are simulated (deposits are only numbers in the database).
 - No login rate-limiting, no session cleanup, no password reset or email verification.
 - Item prices are validated as JavaScript numbers (`z.coerce.number`), while refunds are

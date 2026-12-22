@@ -90,7 +90,8 @@ CREATE DATABASE rentify_test OWNER rentify;
 
 ### 3. Create `.env.local`
 
-Create a file named exactly `.env.local` in the project root (next to `package.json`):
+Copy `.env.example` to a file named exactly `.env.local` in the project root (next to
+`package.json`), and change the password in both lines:
 
 ```
 DATABASE_URL=postgres://rentify:choose-a-password@localhost:5432/rentify

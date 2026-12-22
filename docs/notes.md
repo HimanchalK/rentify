@@ -78,7 +78,7 @@ rentify/
 ├── components.json                # shadcn configuration
 ├── vitest.config.mts
 ├── .env.local                     # real secrets, never committed
-├── .env.example                   # same keys, fake values (git-ignored for now)
+├── .env.example                   # same keys, fake values, committed
 │
 ├── docs/
 │   ├── requirements.md            # spec (source of truth)
