@@ -33,10 +33,6 @@ export async function findUserByEmail(email: string): Promise<UserWithPassword |
   return rows[0] ?? null;
 }
 
-export async function findUserById(id: string): Promise<User | null> {
-  const rows = await query<User>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id]);
-  return rows[0] ?? null;
-}
 // Used inside the approval transaction (pass the transaction as `db`).
 export async function setUserVerified(
   userId: string,

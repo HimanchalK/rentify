@@ -26,7 +26,6 @@ export type VerificationRequest = {
   status: VerificationStatus;
   adminNote: string | null;
   submittedAt: Date;
-  reviewedAt: Date | null;
 };
 
 export type PendingVerification = VerificationRequest & {
@@ -116,7 +115,6 @@ export type Booking = {
 export type BookingDetail = Booking & {
   itemTitle: string;
   itemImage: string | null;
-  itemCity: string;
   ownerId: string;
   ownerName: string;
   renterName: string;

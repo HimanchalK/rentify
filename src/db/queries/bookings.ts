@@ -10,7 +10,7 @@ const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
   b.returned_at AS "returnedAt", b.return_note AS "returnNote"`;
 
 const JOINED_COLUMNS = `${BOOKING_COLUMNS},
-  i.title AS "itemTitle", i.city AS "itemCity", i.owner_id AS "ownerId",
+  i.title AS "itemTitle", i.owner_id AS "ownerId",
   (SELECT im.image_path FROM item_images im
     WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1) AS "itemImage",
   owner.full_name  AS "ownerName",
@@ -44,14 +44,6 @@ export async function createBooking(input: {
      WHERE i.id = $1 AND i.is_active AND i.owner_id <> $2
      RETURNING id`,
     [input.itemId, input.renterId, input.startDate, input.endDate, input.totalPrice]
-  );
-  return rows[0] ?? null;
-}
-
-export async function findBookingById(id: string, db: Db = defaultDb): Promise<BookingDetail | null> {
-  const rows = await db.query<BookingDetail>(
-    `SELECT ${JOINED_COLUMNS} ${JOINS} WHERE b.id = $1`,
-    [id]
   );
   return rows[0] ?? null;
 }

@@ -4,7 +4,7 @@ import type { DocumentType, PendingVerification, VerificationRequest } from "@/t
 
 const COLUMNS = `id, user_id AS "userId", document_type AS "documentType",
   document_path AS "documentPath", status, admin_note AS "adminNote",
-  submitted_at AS "submittedAt", reviewed_at AS "reviewedAt"`;
+  submitted_at AS "submittedAt"`;
 
 // Throws a unique-violation error if the user already has a pending request.
 export async function createVerificationRequest(input: {
@@ -47,7 +47,7 @@ export async function listPendingRequests(): Promise<PendingVerification[]> {
   return query<PendingVerification>(
     `SELECT v.id, v.user_id AS "userId", v.document_type AS "documentType",
             v.document_path AS "documentPath", v.status, v.admin_note AS "adminNote",
-            v.submitted_at AS "submittedAt", v.reviewed_at AS "reviewedAt",
+            v.submitted_at AS "submittedAt",
             u.full_name AS "userFullName", u.email AS "userEmail"
      FROM verification_requests v
      JOIN users u ON u.id = v.user_id

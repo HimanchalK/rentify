@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { isUniqueViolation } from "@/db/errors";
-import { createUser, findUserByEmail, findUserById } from "@/db/queries/users";
+import { createUser, findUserByEmail } from "@/db/queries/users";
 import { resetDb } from "../helpers/db";
 
 beforeEach(resetDb);
@@ -29,15 +29,7 @@ describe("user queries", () => {
     expect(found?.passwordHash).toBe("hash-1");
   });
 
-  it("returns null for an unknown email or id", async () => {
+  it("returns null for an unknown email", async () => {
     expect(await findUserByEmail("nobody@test.local")).toBeNull();
-    expect(await findUserById("999999")).toBeNull();
-  });
-
-  it("finds a user by id without the password hash", async () => {
-    const created = await createUser(input);
-    const found = await findUserById(created.id);
-    expect(found?.email).toBe("sita@test.local");
-    expect(found).not.toHaveProperty("passwordHash");
   });
 });

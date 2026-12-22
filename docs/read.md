@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 199 tests against rentify_test
+pnpm test                          # 7. 198 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -1618,7 +1618,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **199 tests in 26 files, all passing** (run on 22 Dec 2026).
+- **Numbers today:** **198 tests in 26 files, all passing** (run on 22 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as
@@ -1640,7 +1640,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 | `tests/db/search.test.ts` | 14 | every filter; `'; DROP TABLE items; --` treated as text; `%`/`_` match themselves; date availability; pagination; cities. |
 | `tests/db/reviews.test.ts` | 10 | BR-13 rules, BR-14 averages, owner summary, admin counts, overdue report. |
 | `tests/db/verifications.test.ts` | 8 | submit, approve (user verified in same transaction), reject with note, no double review. |
-| `tests/db/users.test.ts`, `sessions.test.ts` | 5 + 5 | create user (lower-cased email, no hash returned); session lookup, expiry, deletion. |
+| `tests/db/users.test.ts`, `sessions.test.ts` | 4 + 5 | create user (lower-cased email, no hash returned); session lookup, expiry, deletion. |
 | `tests/lib/*.test.ts` | 78 total | photo crop maths, password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
 | `tests/db/connection.test.ts` | 1 | connected to the test DB. |
 

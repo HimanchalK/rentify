@@ -66,3 +66,25 @@ export async function createScenario() {
   const itemId = await createItem(ownerId, categoryId);
   return { ownerId, renterId, categoryId, itemId };
 }
+
+// Reading rows back, to check what a service really stored.
+export async function findBookingById(id: string) {
+  const rows = await query<{
+    status: string; decidedAt: Date | null; handedOverAt: Date | null; returnedAt: Date | null; returnNote: string | null;
+  }>(
+    `SELECT status, decided_at AS "decidedAt", handed_over_at AS "handedOverAt",
+            returned_at AS "returnedAt", return_note AS "returnNote"
+     FROM bookings WHERE id = $1`,
+    [id]
+  );
+  return rows[0] ?? null;
+}
+
+export async function findDepositByBooking(bookingId: string) {
+  const rows = await query<{ amount: string; status: string; refundedAmount: string; reason: string | null }>(
+    `SELECT amount, status, refunded_amount AS "refundedAmount", reason
+     FROM deposits WHERE booking_id = $1`,
+    [bookingId]
+  );
+  return rows[0] ?? null;
+}

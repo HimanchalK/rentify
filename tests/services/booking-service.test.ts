@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
-import { createBooking, findBookingById, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
-import { findDepositByBooking } from "@/db/queries/deposits";
+import { createBooking, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
 import { createItem, setItemActive } from "@/db/queries/items";
 import { approveBooking, cancelBooking, handOverBooking, rejectBooking } from "@/services/booking-service";
 import { resetDb } from "../helpers/db";
-import { createCategory, createUser } from "../helpers/factories";
+import { createCategory, createUser, findBookingById, findDepositByBooking } from "../helpers/factories";
 
 beforeEach(resetDb);
 
