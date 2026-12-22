@@ -31,72 +31,46 @@ export async function checkImageUpload(file: File | null | undefined): Promise<I
   return { ok: true, ext: kind.ext, bytes };
 }
 
-// ---------------------------------------------------------------------------
-// ID documents: PRIVATE. They live outside public/, so they cannot be opened by
-// URL. Only the admin-only route handler reads them back.
-// ---------------------------------------------------------------------------
-const VERIFICATION_DIR = path.join(process.cwd(), "storage", "verification");
+// Uploads live in storage/, outside public/, so none of them can be opened by a URL of their own.
+const inStorage = (folder: string, filename: string) =>
+  path.join(process.cwd(), "storage", folder, path.basename(filename)); // basename stops "../" tricks
 
 // Saves under a random name (never the user's file name) and returns that name.
-export async function saveVerificationDocument(bytes: Buffer, ext: string): Promise<string> {
-  await mkdir(VERIFICATION_DIR, { recursive: true });
+async function save(folder: string, bytes: Buffer, ext: string): Promise<string> {
   const filename = `${randomUUID()}.${ext}`;
-  await writeFile(path.join(VERIFICATION_DIR, filename), bytes, { flag: "wx" });
+  await mkdir(path.join(process.cwd(), "storage", folder), { recursive: true });
+  await writeFile(inStorage(folder, filename), bytes, { flag: "wx" });
   return filename;
 }
 
-export async function readVerificationDocument(
-  filename: string
-): Promise<{ bytes: Buffer; contentType: string } | null> {
-  const safeName = path.basename(filename); // never allow "../" tricks
-  const ext = path.extname(safeName).toLowerCase();
+async function read(folder: string, filename: string): Promise<{ bytes: Buffer; contentType: string } | null> {
+  const ext = path.extname(filename).toLowerCase();
   const contentType = ext === ".png" ? "image/png" : ext === ".jpg" ? "image/jpeg" : null;
   if (!contentType) return null;
   try {
-    return { bytes: await readFile(path.join(VERIFICATION_DIR, safeName)), contentType };
+    return { bytes: await readFile(inStorage(folder, filename)), contentType };
   } catch {
     return null;
   }
 }
 
-export async function deleteVerificationDocument(filename: string): Promise<void> {
-  await unlink(path.join(VERIFICATION_DIR, path.basename(filename))).catch(() => {});
-}
+const remove = (folder: string, filename: string): Promise<void> =>
+  unlink(inStorage(folder, filename)).catch(() => {});
 
-// ---------------------------------------------------------------------------
-// Item photos: shown to everyone, but still served by the app rather than from
-// public/. Files written after a production build are not picked up from public/,
-// so a route handler reads them from disk instead. Same behaviour in dev and in
-// production, and the upload path is identical to the one used for ID documents.
-// ---------------------------------------------------------------------------
-const ITEM_DIR = path.join(process.cwd(), "storage", "items");
+// ID documents are PRIVATE: only the admin-only route handler reads them back.
+export const saveVerificationDocument = (bytes: Buffer, ext: string) => save("verification", bytes, ext);
+export const readVerificationDocument = (filename: string) => read("verification", filename);
+export const deleteVerificationDocument = (filename: string) => remove("verification", filename);
 
+// Item photos are shown to everyone, but a route handler reads them from disk too: files
+// written after a production build are not picked up from public/.
 export const ITEM_IMAGE_URL = "/media/items/";
 
 // Returns the URL path to store, for example "/media/items/<uuid>.jpg".
-export async function saveItemImage(bytes: Buffer, ext: string): Promise<string> {
-  await mkdir(ITEM_DIR, { recursive: true });
-  const filename = `${randomUUID()}.${ext}`;
-  await writeFile(path.join(ITEM_DIR, filename), bytes, { flag: "wx" });
-  return `${ITEM_IMAGE_URL}${filename}`;
-}
-
-export async function readItemImage(
-  filename: string
-): Promise<{ bytes: Buffer; contentType: string } | null> {
-  const safeName = path.basename(filename); // never allow "../" tricks
-  const ext = path.extname(safeName).toLowerCase();
-  const contentType = ext === ".png" ? "image/png" : ext === ".jpg" ? "image/jpeg" : null;
-  if (!contentType) return null;
-  try {
-    return { bytes: await readFile(path.join(ITEM_DIR, safeName)), contentType };
-  } catch {
-    return null;
-  }
-}
+export const saveItemImage = async (bytes: Buffer, ext: string) => ITEM_IMAGE_URL + (await save("items", bytes, ext));
+export const readItemImage = (filename: string) => read("items", filename);
 
 // Only ever called with paths this app wrote; anything else is ignored.
 export async function deleteItemImage(urlPath: string): Promise<void> {
-  if (!urlPath.startsWith(ITEM_IMAGE_URL)) return;
-  await unlink(path.join(ITEM_DIR, path.basename(urlPath))).catch(() => {});
+  if (urlPath.startsWith(ITEM_IMAGE_URL)) await remove("items", urlPath);
 }
