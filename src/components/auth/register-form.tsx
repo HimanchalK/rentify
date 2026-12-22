@@ -22,11 +22,11 @@ export function RegisterForm() {
       </CardHeader>
       <form action={formAction}>
         <CardContent className="space-y-4">
-          <AuthField id="fullName" label="Full name" autoComplete="name" defaultValue={state.values?.fullName} error={errors.fullName?.[0]} required />
-          <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={state.values?.email} error={errors.email?.[0]} required />
-          <AuthField id="phone" label="Phone (optional)" type="tel" autoComplete="tel" defaultValue={state.values?.phone} error={errors.phone?.[0]} />
-          <AuthField id="password" label="Password" type="password" autoComplete="new-password" error={errors.password?.[0]} required />
-          <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword?.[0]} required />
+          <AuthField id="fullName" label="Full name" autoComplete="name" defaultValue={state.values?.fullName} error={errors.fullName} required />
+          <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={state.values?.email} error={errors.email} required />
+          <AuthField id="phone" label="Phone (optional)" type="tel" autoComplete="tel" defaultValue={state.values?.phone} error={errors.phone} />
+          <AuthField id="password" label="Password" type="password" autoComplete="new-password" error={errors.password} required />
+          <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword} required />
         </CardContent>
         <CardFooter className="mt-2 flex flex-col gap-4">
           <SubmitButton className="w-full">

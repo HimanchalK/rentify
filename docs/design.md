@@ -30,7 +30,7 @@ the pieces below instead of writing new styles.
 
 ## Forms
 
-- Label, field, hint, then error, with `space-y-2` between them.
+- Label, field, hint, then error: use `<Field>`, which spaces them and shows the error.
 - Long text uses `textareaClassName` and gets the full width.
 - An error about one field stays under that field. A general form error is a toast
   (`useErrorToast(state)`).

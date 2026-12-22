@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useErrorToast } from "@/components/ui/use-error-toast";
 import { Input, textareaClassName } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { formatRs } from "@/lib/money";
 import type { FormState } from "@/types/forms";
 
@@ -31,30 +31,22 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
       <form action={formAction} className="space-y-4 border-t bg-muted/40 group-open:animate-rise p-4 sm:p-5">
         <input type="hidden" name="bookingId" value={bookingId} />
 
-        <div className="space-y-2">
-          <Label htmlFor={id("returnNote")}>Condition on return</Label>
+        <Field id={id("returnNote")} label="Condition on return" error={errors.returnNote}>
           <textarea id={id("returnNote")} name="returnNote" rows={3} required maxLength={500}
                     defaultValue={state.values?.returnNote ?? ""}
                     className={textareaClassName} />
-          {errors.returnNote && <p className="text-sm text-destructive">{errors.returnNote[0]}</p>}
-        </div>
+        </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor={id("refundAmount")}>
-              Refund (deposit {formatRs(depositAmount)})
-            </Label>
+          <Field id={id("refundAmount")} label={<>Refund (deposit {formatRs(depositAmount)})</>} error={errors.refundAmount}>
             <Input id={id("refundAmount")} name="refundAmount" type="number" required
                    min={0} max={depositAmount} step="0.01"
                    defaultValue={state.values?.refundAmount ?? depositAmount} />
-            {errors.refundAmount && <p className="text-sm text-destructive">{errors.refundAmount[0]}</p>}
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor={id("reason")}>Reason (needed if you keep any of it)</Label>
+          <Field id={id("reason")} label="Reason (needed if you keep any of it)" error={errors.reason}>
             <Input id={id("reason")} name="reason" maxLength={500} defaultValue={state.values?.reason ?? ""} />
-            {errors.reason && <p className="text-sm text-destructive">{errors.reason[0]}</p>}
-          </div>
+          </Field>
         </div>
 
         <div className="flex justify-end">

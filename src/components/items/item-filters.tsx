@@ -1,7 +1,7 @@
 import { DateRangeField } from "@/components/items/date-range-field";
 import { Button } from "@/components/ui/button";
 import { Input, inputClassName } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import type { Category } from "@/types/models";
 import type { SearchInput } from "@/lib/validation/item";
 
@@ -21,26 +21,23 @@ export function ItemFilters({ categories, cities, values }: Props) {
   return (
     <form method="GET" action="/items" className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
-        <div className="col-span-2 space-y-2 lg:col-span-1">
-          <Label htmlFor="q">Search</Label>
+        <Field id="q" label="Search" className="col-span-2 lg:col-span-1">
           <Input id="q" name="q" type="search" placeholder="Drill, tent, camera..." defaultValue={values.q ?? ""} />
-        </div>
+        </Field>
 
-        <div className="space-y-2">
-          <Label htmlFor="category">Category</Label>
+        <Field id="category" label="Category">
           <select id="category" name="category" className={inputClassName} defaultValue={values.category ?? ""}>
             <option value="">Any category</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-        </div>
+        </Field>
 
-        <div className="space-y-2">
-          <Label htmlFor="city">City</Label>
+        <Field id="city" label="City">
           <select id="city" name="city" className={inputClassName} defaultValue={selectedCity}>
             <option value="">Any city</option>
             {cityOptions.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-        </div>
+        </Field>
 
         <div className="col-span-2 space-y-2 lg:col-span-1">
           <p className="text-sm leading-none font-medium">Dates</p>
@@ -55,14 +52,12 @@ export function ItemFilters({ categories, cities, values }: Props) {
           Price per day
         </summary>
         <div className="mt-3 grid max-w-md grid-cols-2 gap-3">
-          <div className="space-y-2">
-            <Label htmlFor="minPrice">Lowest (Rs)</Label>
+          <Field id="minPrice" label="Lowest (Rs)">
             <Input id="minPrice" name="minPrice" type="number" min="0" placeholder="No minimum" defaultValue={values.minPrice ?? ""} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="maxPrice">Highest (Rs)</Label>
+          </Field>
+          <Field id="maxPrice" label="Highest (Rs)">
             <Input id="maxPrice" name="maxPrice" type="number" min="0" placeholder="No maximum" defaultValue={values.maxPrice ?? ""} />
-          </div>
+          </Field>
         </div>
       </details>
     </form>

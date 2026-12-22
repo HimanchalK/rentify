@@ -6,7 +6,7 @@ import { PhotoInput } from "@/components/photos/photo-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useErrorToast } from "@/components/ui/use-error-toast";
 import { inputClassName } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
 import type { FormState } from "@/types/forms";
 
@@ -20,8 +20,7 @@ export function VerifyForm() {
   return (
     <form action={formAction} className="space-y-5">
 
-      <div className="space-y-2">
-        <Label htmlFor="documentType">Document type</Label>
+      <Field id="documentType" label="Document type" error={errors.documentType}>
         <select
           id="documentType"
           name="documentType"
@@ -34,15 +33,12 @@ export function VerifyForm() {
             <option key={type} value={type}>{DOCUMENT_TYPE_LABELS[type]}</option>
           ))}
         </select>
-        {errors.documentType && <p className="text-sm text-destructive">{errors.documentType[0]}</p>}
-      </div>
+      </Field>
 
-      <div className="space-y-2">
-        <Label htmlFor="document">Photo of the document</Label>
+      <Field id="document" label="Photo of the document" error={errors.document}>
         <PhotoInput id="document" maxSide={2000} required hintId="document-hint" />
         <p id="document-hint" className="text-sm text-muted-foreground">JPG or PNG. Make sure all the text can be read.</p>
-        {errors.document && <p className="text-sm text-destructive">{errors.document[0]}</p>}
-      </div>
+      </Field>
 
       <div className="flex justify-end">
         <SubmitButton className="w-full sm:w-auto">

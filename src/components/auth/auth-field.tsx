@@ -2,9 +2,9 @@
 
 import { useState, type ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 
-type Props = ComponentProps<typeof Input> & { id: string; label: string; error?: string };
+type Props = ComponentProps<typeof Input> & { id: string; label: string; error?: string[] };
 
 // A label, an input and an error message. The input's name matches its id.
 // Password fields get a Show/Hide button that only switches the input's type;
@@ -25,8 +25,7 @@ export function AuthField({ id, label, error, ...inputProps }: Props) {
   );
 
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+    <Field id={id} label={label} error={error}>
       {isPassword ? (
         <div className="relative">
           {input}
@@ -44,7 +43,6 @@ export function AuthField({ id, label, error, ...inputProps }: Props) {
       ) : (
         input
       )}
-      {error && <p className="text-sm text-destructive">{error}</p>}
-    </div>
+    </Field>
   );
 }

@@ -5,7 +5,7 @@ import { reviewBookingAction } from "@/app/bookings/actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useErrorToast } from "@/components/ui/use-error-toast";
 import { textareaClassName } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
@@ -38,14 +38,12 @@ export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; rev
         {errors.rating && <p className="text-sm text-destructive">{errors.rating[0]}</p>}
       </fieldset>
 
-      <div className="space-y-2">
-        <Label htmlFor="comment">Comment (optional)</Label>
+      <Field id="comment" label="Comment (optional)" error={errors.comment}>
         <textarea id="comment" name="comment" rows={4} maxLength={1000}
                   defaultValue={state.values?.comment ?? ""}
                   placeholder="What went well? What should others know?"
                   className={textareaClassName} />
-        {errors.comment && <p className="text-sm text-destructive">{errors.comment[0]}</p>}
-      </div>
+      </Field>
 
       <div className="flex justify-end">
         <SubmitButton className="w-full sm:w-auto">Post review</SubmitButton>

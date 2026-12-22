@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { daysFromToday, formatDateRange, todayISO } from "@/lib/dates";
 
 const QUICK = [
@@ -44,16 +44,14 @@ export function DateRangeField({ from = "", to = "", className }: { from?: strin
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor="pick-from">First day</Label>
+              <Field id="pick-from" label="First day" className="min-w-0">
                 <Input id="pick-from" type="date" min={todayISO()} value={range.from}
                        onChange={(e) => (e.target.value ? pickFrom(e.target.value) : clear())} />
-              </div>
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor="pick-to">Last day</Label>
+              </Field>
+              <Field id="pick-to" label="Last day" className="min-w-0">
                 <Input id="pick-to" type="date" min={range.from || todayISO()} value={range.to}
                        onChange={(e) => (e.target.value ? pickTo(e.target.value) : clear())} />
-              </div>
+              </Field>
             </div>
             <Popover.Description className="text-sm text-muted-foreground">
               You will only see items that are free on all of these days.
