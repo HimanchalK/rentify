@@ -16,7 +16,7 @@ import { listReviewsForItem, userRating } from "@/db/queries/reviews";
 import { getCurrentUser } from "@/lib/auth/session";
 import { initials } from "@/lib/initials";
 import { CONDITION_LABELS, searchSchema } from "@/lib/validation/item";
-import { idSchema } from "@/lib/validation/verification";
+import { idSchema } from "@/lib/validation/id";
 import { deleteItemAction, setActiveAction } from "../actions";
 import { EmptyState } from "@/components/layout/empty-state";
 import { formatRs } from "@/lib/money";

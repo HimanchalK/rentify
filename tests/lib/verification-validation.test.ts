@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { idSchema, rejectionSchema, submitVerificationSchema } from "@/lib/validation/verification";
+import { idSchema } from "@/lib/validation/id";
+import { rejectionSchema, submitVerificationSchema } from "@/lib/validation/verification";
 
 describe("verification validation", () => {
   it("accepts a known document type and rejects an unknown one", () => {

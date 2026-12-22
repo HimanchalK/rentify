@@ -2,7 +2,8 @@ import "server-only";
 import { db as defaultDb, query, type Db } from "@/db";
 import type { DocumentType, PendingVerification, VerificationRequest } from "@/types/models";
 
-const COLUMNS = `id, user_id AS "userId", document_type AS "documentType",
+// The id is written in full because users, joined below, has an id too.
+const COLUMNS = `verification_requests.id, user_id AS "userId", document_type AS "documentType",
   document_path AS "documentPath", status, admin_note AS "adminNote",
   submitted_at AS "submittedAt"`;
 
@@ -45,14 +46,11 @@ export async function findLatestRequestForUser(userId: string): Promise<Verifica
 // Requests waiting for an admin, oldest first, with the applicant's name and email.
 export async function listPendingRequests(): Promise<PendingVerification[]> {
   return query<PendingVerification>(
-    `SELECT v.id, v.user_id AS "userId", v.document_type AS "documentType",
-            v.document_path AS "documentPath", v.status, v.admin_note AS "adminNote",
-            v.submitted_at AS "submittedAt",
-            u.full_name AS "userFullName", u.email AS "userEmail"
-     FROM verification_requests v
-     JOIN users u ON u.id = v.user_id
-     WHERE v.status = 'pending'
-     ORDER BY v.submitted_at, v.id`
+    `SELECT ${COLUMNS}, u.full_name AS "userFullName", u.email AS "userEmail"
+     FROM verification_requests
+     JOIN users u ON u.id = user_id
+     WHERE status = 'pending'
+     ORDER BY submitted_at, verification_requests.id`
   );
 }
 

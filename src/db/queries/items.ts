@@ -80,6 +80,10 @@ export async function deleteItem(itemId: string, ownerId: string): Promise<boole
   return rows.length > 0;
 }
 
+// The first photo of item i, or null. Used wherever a list shows one picture per item.
+export const FIRST_IMAGE = `(SELECT im.image_path FROM item_images im
+  WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1)`;
+
 const DETAIL_COLUMNS = `i.id, i.owner_id AS "ownerId", i.category_id AS "categoryId",
   i.title, i.description, i.price_per_day AS "pricePerDay",
   i.security_deposit AS "securityDeposit", i.condition, i.city,
@@ -112,8 +116,7 @@ export function listItemsByOwner(ownerId: string): Promise<OwnerItem[]> {
     `SELECT i.id, i.title, i.price_per_day AS "pricePerDay", i.city,
             i.is_active AS "isActive", i.created_at AS "createdAt",
             c.name AS "categoryName",
-            (SELECT im.image_path FROM item_images im
-              WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1) AS "image",
+            ${FIRST_IMAGE} AS "image",
             (SELECT count(*) FROM bookings b WHERE b.item_id = i.id)::int AS "bookingCount",
             (SELECT count(*) FROM bookings b
               WHERE b.item_id = i.id AND b.status = 'pending')::int AS "pendingCount"
@@ -190,8 +193,7 @@ export async function searchItems(
             u.full_name AS "ownerName",
             r.average_rating AS "averageRating",
             COALESCE(r.review_count, 0)::int AS "reviewCount",
-            (SELECT im.image_path FROM item_images im
-              WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1) AS "image",
+            ${FIRST_IMAGE} AS "image",
             count(*) OVER () AS total
      FROM items i
      JOIN categories c ON c.id = i.category_id

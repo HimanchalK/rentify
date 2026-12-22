@@ -4,7 +4,7 @@ import { Page, PageHeader } from "@/components/layout/page";
 import { Card, CardContent } from "@/components/ui/card";
 import { findItemById, listCategories } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
-import { idSchema } from "@/lib/validation/verification";
+import { idSchema } from "@/lib/validation/id";
 import { updateItemAction } from "../../actions";
 
 export const metadata = { title: "Edit listing | Rentify" };

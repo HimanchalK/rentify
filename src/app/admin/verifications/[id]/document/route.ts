@@ -1,7 +1,7 @@
 import { findRequestById } from "@/db/queries/verifications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { readVerificationDocument } from "@/lib/uploads";
-import { idSchema } from "@/lib/validation/verification";
+import { idSchema } from "@/lib/validation/id";
 
 // Serves a stored ID document, to admins only. Everyone else gets the same 404 as a missing file.
 const notFound = () => new Response("Not found", { status: 404 });

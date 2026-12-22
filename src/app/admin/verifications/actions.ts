@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth/guards";
-import { idSchema, rejectionSchema } from "@/lib/validation/verification";
+import { idSchema } from "@/lib/validation/id";
+import { rejectionSchema } from "@/lib/validation/verification";
 import { approveVerification, rejectVerification } from "@/services/verification-service";
 
 const PAGE = "/admin/verifications";

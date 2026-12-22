@@ -15,34 +15,25 @@ export type Db = {
   query<T extends QueryResultRow = QueryResultRow>(text: string, params?: unknown[]): Promise<T[]>;
 };
 
-export const db: Db = {
+// A Db that sends its queries through the given connection and returns the rows.
+const runOn = (connection: Pick<Pool, "query">): Db => ({
   async query(text, params = []) {
-    const result = await pool.query(text, params);
-    return result.rows;
+    return (await connection.query(text, params)).rows;
   },
-};
+});
+
+export const db = runOn(pool);
 
 // Run one parameterized statement and return the rows
-export function query<T extends QueryResultRow = QueryResultRow>(
-  text: string,
-  params: unknown[] = []
-): Promise<T[]> {
-  return db.query<T>(text, params);
-}
+export const query = db.query;
 
 // Run several statements as one all-or-nothing unit.
 // Inside fn, use `tx` (not the pool) so every statement joins the same transaction.
 export async function withTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
   const client = await pool.connect();
-  const tx: Db = {
-    async query(text, params = []) {
-      const result = await client.query(text, params);
-      return result.rows;
-    },
-  };
   try {
     await client.query("BEGIN");
-    const result = await fn(tx);
+    const result = await fn(runOn(client));
     await client.query("COMMIT");
     return result;
   } catch (err) {

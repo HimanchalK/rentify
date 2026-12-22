@@ -12,7 +12,7 @@ import {
 import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { checkImageUpload, deleteItemImage, MAX_ITEM_IMAGES, saveItemImage } from "@/lib/uploads";
 import { itemSchema } from "@/lib/validation/item";
-import { idSchema } from "@/lib/validation/verification";
+import { idSchema } from "@/lib/validation/id";
 import { createItemWithImages, updateItemWithImages } from "@/services/item-service";
 import type { FormState } from "@/types/forms";
 

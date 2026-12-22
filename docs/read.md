@@ -235,7 +235,7 @@ rentify/
 │   │                      #   rules in docs/design.md)
 │   ├── db/
 │   │   ├── index.ts       # connection pool, query(), withTransaction()
-│   │   ├── errors.ts      # recognise PostgreSQL error codes 23505, 23514, 23503/23001
+│   │   ├── errors.ts      # recognise PostgreSQL error codes 23505, 23514, 23P01, 23503/23001
 │   │   └── queries/       # THE ONLY PLACE SQL LIVES: users, sessions, verifications,
 │   │                      #   items, bookings, deposits, reviews, admin
 │   ├── services/          # multi-table flows in one transaction:
@@ -243,7 +243,7 @@ rentify/
 │   │                      #   item-service
 │   ├── lib/
 │   │   ├── auth/          # password.ts, tokens.ts, session.ts, guards.ts, constants.ts
-│   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification
+│   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification, id
 │   │   ├── uploads.ts     # file type/size checks, random file names
 │   │   ├── dates.ts       # day counting, price, overdue, short date ranges
 │   │   ├── initials.ts    # "Sita Rai" -> "SR" for avatars
@@ -1220,10 +1220,9 @@ transfer: taking money from A and adding it to B must both happen, or neither.
 ```ts
 export async function withTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
   const client = await pool.connect();          // borrow ONE connection
-  const tx: Db = { async query(text, params = []) { ... client.query(text, params) ... } };
   try {
     await client.query("BEGIN");
-    const result = await fn(tx);                // every statement uses tx
+    const result = await fn(runOn(client));     // the function gets this as tx
     await client.query("COMMIT");
     return result;
   } catch (err) {
@@ -1268,7 +1267,7 @@ export async function approveBooking(bookingId: string, ownerId: string): Promis
       return "approved";
     });
   } catch (err) {
-    if ((err as { code?: string }).code === "23P01") return "clash";  // BR-6 exclusion violation
+    if (isDateClash(err)) return "clash";  // BR-6: 23P01, exclusion violation
     throw err;
   }
 }

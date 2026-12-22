@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idSchema, idWithMessage } from "@/lib/validation/id";
 
 export const CONDITIONS = ["new", "like_new", "good", "fair"] as const;
 
@@ -19,7 +20,7 @@ const money = (label: string) =>
 export const itemSchema = z.object({
   title: z.string().trim().min(3, "Give the item a title").max(120, "Title is too long"),
   description: z.string().trim().max(2000, "Description is too long").default(""),
-  categoryId: z.string().regex(/^\d{1,18}$/, "Choose a category"),
+  categoryId: idWithMessage("Choose a category"),
   pricePerDay: money("price").refine((n) => n > 0, "Price per day must be more than 0"),
   securityDeposit: money("deposit").refine((n) => n >= 0, "Deposit cannot be negative"),
   condition: z.enum(CONDITIONS, { error: "Choose the item's condition" }),
@@ -53,7 +54,7 @@ const optionalDate = z
 
 export const searchSchema = z.object({
   q: optionalText,
-  category: z.string().regex(/^\d{1,18}$/).optional().catch(undefined),
+  category: idSchema.optional().catch(undefined),
   city: optionalText,
   minPrice: optionalNumber,
   maxPrice: optionalNumber,

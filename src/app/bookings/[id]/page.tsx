@@ -11,6 +11,7 @@ import { findReviewByReviewer } from "@/db/queries/reviews";
 import { requireUser } from "@/lib/auth/guards";
 import { formatDate, formatDateTime, isOverdue } from "@/lib/dates";
 import { formatRs } from "@/lib/money";
+import { idSchema } from "@/lib/validation/id";
 
 export const metadata = { title: "Booking | Rentify" };
 
@@ -27,7 +28,7 @@ export default async function BookingDetailPage({
 }) {
   const user = await requireUser();
   const [{ id }, { ok }] = await Promise.all([params, searchParams]);
-  if (!/^\d{1,18}$/.test(id)) notFound();
+  if (!idSchema.safeParse(id).success) notFound();
 
   const booking = await findBookingForParticipant(id, user.id);
   if (!booking) notFound();

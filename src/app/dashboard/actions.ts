@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/guards";
 import { z } from "zod";
-import { bookingIdSchema, returnSettlementSchema } from "@/lib/validation/booking";
+import { returnSettlementSchema } from "@/lib/validation/booking";
+import { idSchema } from "@/lib/validation/id";
 import { approveBooking, handOverBooking, rejectBooking } from "@/services/booking-service";
 import { settleReturn } from "@/services/return-service";
 import type { FormState } from "@/types/forms";
@@ -14,9 +15,9 @@ const PAGE = "/dashboard";
 // Each action re-checks the user and re-checks that they own the item, inside the
 // service. The page being owner-only is not treated as proof of anything.
 async function bookingIdFrom(formData: FormData): Promise<string> {
-  const parsed = bookingIdSchema.safeParse({ bookingId: formData.get("bookingId") });
+  const parsed = idSchema.safeParse(formData.get("bookingId"));
   if (!parsed.success) redirect(`${PAGE}?error=unknown`);
-  return parsed.data.bookingId;
+  return parsed.data;
 }
 
 export async function approveBookingAction(formData: FormData): Promise<void> {

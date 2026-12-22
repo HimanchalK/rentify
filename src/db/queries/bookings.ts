@@ -1,5 +1,6 @@
 import "server-only";
 import { db as defaultDb, query, type Db } from "@/db";
+import { FIRST_IMAGE } from "@/db/queries/items";
 import type { BookingDetail, BookingStatus } from "@/types/models";
 
 const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
@@ -11,8 +12,7 @@ const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
 
 const JOINED_COLUMNS = `${BOOKING_COLUMNS},
   i.title AS "itemTitle", i.owner_id AS "ownerId",
-  (SELECT im.image_path FROM item_images im
-    WHERE im.item_id = i.id ORDER BY im.position, im.id LIMIT 1) AS "itemImage",
+  ${FIRST_IMAGE} AS "itemImage",
   owner.full_name  AS "ownerName",
   renter.full_name AS "renterName",
   d.amount AS "depositAmount", d.status AS "depositStatus",

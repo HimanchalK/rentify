@@ -9,7 +9,8 @@ import { findItemById } from "@/db/queries/items";
 import { createReview } from "@/db/queries/reviews";
 import { requireUser, requireVerified } from "@/lib/auth/guards";
 import { totalPrice } from "@/lib/dates";
-import { bookingRequestSchema, bookingIdSchema } from "@/lib/validation/booking";
+import { bookingRequestSchema } from "@/lib/validation/booking";
+import { idSchema } from "@/lib/validation/id";
 import { reviewSchema } from "@/lib/validation/review";
 import { cancelBooking } from "@/services/booking-service";
 import type { FormState } from "@/types/forms";
@@ -53,10 +54,10 @@ export async function requestBookingAction(_prev: FormState, formData: FormData)
 export async function cancelBookingAction(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  const parsed = bookingIdSchema.safeParse({ bookingId: formData.get("bookingId") });
+  const parsed = idSchema.safeParse(formData.get("bookingId"));
   if (!parsed.success) redirect("/bookings?error=unknown");
 
-  const result = await cancelBooking(parsed.data.bookingId, user.id);
+  const result = await cancelBooking(parsed.data, user.id);
   revalidatePath("/bookings");
   revalidatePath("/dashboard");
 

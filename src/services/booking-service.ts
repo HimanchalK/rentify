@@ -1,5 +1,6 @@
 import "server-only";
 import { withTransaction } from "@/db";
+import { isDateClash } from "@/db/errors";
 import {
   cancelBookingAsParticipant,
   changeStatusAsOwner,
@@ -11,8 +12,6 @@ import { createDepositForBooking, refundDepositInFull } from "@/db/queries/depos
 // needs to explain to the user, not a crash.
 export type ApproveResult = "approved" | "not-pending" | "clash";
 export type SimpleResult = "done" | "not-allowed";
-
-const EXCLUSION_VIOLATION = "23P01";
 
 /**
  * Approving is the heart of the booking flow, and it touches three things at once:
@@ -35,9 +34,7 @@ export async function approveBooking(bookingId: string, ownerId: string): Promis
       return "approved";
     });
   } catch (err) {
-    if (typeof err === "object" && err !== null && (err as { code?: string }).code === EXCLUSION_VIOLATION) {
-      return "clash"; // the dates were taken by another approved booking
-    }
+    if (isDateClash(err)) return "clash"; // the dates were taken by another approved booking
     throw err;
   }
 }

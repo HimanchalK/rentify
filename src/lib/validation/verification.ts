@@ -16,7 +16,3 @@ export const submitVerificationSchema = z.object({
 export const rejectionSchema = z.object({
   note: z.string().trim().min(3, "Give a short reason").max(500, "Keep the reason under 500 characters"),
 });
-
-// Ids are bigint values arriving as digit strings. Checking them first means a
-// tampered value gives a clean error instead of a database error.
-export const idSchema = z.string().regex(/^\d{1,18}$/, "Invalid id");
