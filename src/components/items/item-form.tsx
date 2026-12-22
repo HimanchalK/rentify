@@ -3,8 +3,7 @@
 import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { Input, inputClassName } from "@/components/ui/input";
+import { Input, inputClassName, textareaClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CONDITIONS, CONDITION_LABELS } from "@/lib/validation/item";
 import type { Category, ItemDetail } from "@/types/models";
@@ -47,7 +46,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
           rows={4}
           maxLength={2000}
           defaultValue={value("description", item?.description)}
-          className={cn(inputClassName, "h-auto py-2")}
+          className={textareaClassName}
         />
         {errors.description && <p className="text-sm text-destructive">{errors.description[0]}</p>}
       </div>
@@ -96,13 +95,16 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
 
       <div className="space-y-2">
         <Label htmlFor="images">
-          {item ? "Replace photos (optional, up to 4; leave empty to keep the current ones)" : "Photos (JPG or PNG, up to 4)"}
+          {item ? "Replace photos (optional)" : "Photos"}
         </Label>
-        <Input id="images" name="images" type="file" accept="image/png,image/jpeg" multiple />
+        <Input id="images" name="images" type="file" accept="image/png,image/jpeg" multiple aria-describedby="images-hint" />
+        <p id="images-hint" className="text-sm text-muted-foreground">
+          JPG or PNG, up to 4.{item && " Leave this empty to keep the current photos."}
+        </p>
         {errors.images && <p className="text-sm text-destructive">{errors.images[0]}</p>}
       </div>
 
-      <div className="border-t pt-5">
+      <div className="flex justify-end border-t pt-5">
         <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving..." : submitLabel}</Button>
       </div>
     </form>

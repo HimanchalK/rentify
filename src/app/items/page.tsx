@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ItemCard } from "@/components/items/item-card";
 import { ItemFilters } from "@/components/items/item-filters";
+import { Page, PageHeader } from "@/components/layout/page";
 import { buttonVariants } from "@/components/ui/button";
 import { listCategories, listCities, searchItems } from "@/db/queries/items";
 import { formatDate } from "@/lib/dates";
@@ -47,11 +48,11 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
   if (from && to) chips.push({ label: from === to ? `Free on ${formatDate(from)}` : `Free ${formatDate(from)} to ${formatDate(to)}`, drop: ["from", "to"] });
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-heading text-title font-semibold tracking-tight">Browse items</h1>
-        <Link href="/items/new" className={buttonVariants({ variant: "outline", size: "sm" })}>List an item</Link>
-      </div>
+    <Page className="gap-6">
+      <PageHeader
+        title="Browse items"
+        action={<Link href="/items/new" className={buttonVariants({ variant: "outline" })}>List an item</Link>}
+      />
 
       <ItemFilters categories={categories} cities={cities} values={filters} />
 
@@ -81,18 +82,18 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
       )}
 
       {items.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => <ItemCard key={item.id} item={item} />)}
         </div>
       )}
 
       {pageCount > 1 && (
-        <nav className="flex items-center justify-center gap-3 text-sm">
-          {page > 1 && <Link href={pageLink(page - 1)} className="underline underline-offset-4">Previous</Link>}
+        <nav aria-label="Pages" className="flex items-center justify-center gap-4 pt-4 text-sm">
+          {page > 1 && <Link href={pageLink(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Previous</Link>}
           <span className="text-muted-foreground">Page {page} of {pageCount}</span>
-          {page < pageCount && <Link href={pageLink(page + 1)} className="underline underline-offset-4">Next</Link>}
+          {page < pageCount && <Link href={pageLink(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Next</Link>}
         </nav>
       )}
-    </main>
+    </Page>
   );
 }

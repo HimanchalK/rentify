@@ -16,7 +16,7 @@ export function VerifyForm() {
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-5">
       {state.error && (
         <Alert tone="error">{state.error}</Alert>
       )}
@@ -44,9 +44,11 @@ export function VerifyForm() {
         {errors.document && <p className="text-sm text-destructive">{errors.document[0]}</p>}
       </div>
 
-      <Button type="submit" disabled={pending}>
-        {pending ? "Submitting..." : "Submit for review"}
-      </Button>
+      <div className="flex justify-end">
+        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
+          {pending ? "Submitting..." : "Submit for review"}
+        </Button>
+      </div>
     </form>
   );
 }

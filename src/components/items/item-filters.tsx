@@ -18,14 +18,14 @@ export function ItemFilters({ categories, cities, values }: Props) {
   const selectedCity = known ?? values.city ?? "";
 
   return (
-    <form method="GET" action="/items" className="space-y-3 rounded-lg border p-4">
+    <form method="GET" action="/items" className="space-y-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
-        <div className="space-y-1 sm:col-span-2 lg:col-span-1">
+        <div className="space-y-2 sm:col-span-2 lg:col-span-1">
           <Label htmlFor="q">Search</Label>
           <Input id="q" name="q" type="search" placeholder="Drill, tent, camera..." defaultValue={values.q ?? ""} />
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-2">
           <Label htmlFor="category">Category</Label>
           <select id="category" name="category" className={inputClassName} defaultValue={values.category ?? ""}>
             <option value="">Any category</option>
@@ -33,7 +33,7 @@ export function ItemFilters({ categories, cities, values }: Props) {
           </select>
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-2">
           <Label htmlFor="city">City</Label>
           <select id="city" name="city" className={inputClassName} defaultValue={selectedCity}>
             <option value="">Any city</option>
@@ -49,19 +49,19 @@ export function ItemFilters({ categories, cities, values }: Props) {
           More filters: price and dates
         </summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="minPrice">Min price per day (Rs)</Label>
             <Input id="minPrice" name="minPrice" type="number" min="0" placeholder="No minimum" defaultValue={values.minPrice ?? ""} />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="maxPrice">Max price per day (Rs)</Label>
             <Input id="maxPrice" name="maxPrice" type="number" min="0" placeholder="No maximum" defaultValue={values.maxPrice ?? ""} />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="from">Available from</Label>
             <Input id="from" name="from" type="date" defaultValue={values.from ?? ""} />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="to">Available until</Label>
             <Input id="to" name="to" type="date" defaultValue={values.to ?? ""} />
           </div>

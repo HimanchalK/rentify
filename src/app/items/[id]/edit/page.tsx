@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ItemForm } from "@/components/items/item-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/layout/page";
+import { Card, CardContent } from "@/components/ui/card";
 import { findItemById, listCategories } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
 import { idSchema } from "@/lib/validation/verification";
@@ -20,16 +21,17 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
   const categories = await listCategories();
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
+    <Page width="form">
+      <PageHeader
+        back={{ href: `/items/${item.id}`, label: "Back to listing" }}
+        title="Edit listing"
+        description={item.title}
+      />
       <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-title font-semibold tracking-tight">Edit listing</CardTitle>
-          <CardDescription className="break-words">{item.title}</CardDescription>
-        </CardHeader>
         <CardContent>
           <ItemForm action={updateItemAction} categories={categories} item={item} submitLabel="Save changes" />
         </CardContent>
       </Card>
-    </main>
+    </Page>
   );
 }

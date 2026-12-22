@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Page, Section } from "@/components/layout/page";
+import { buttonVariants } from "@/components/ui/button";
 import { ItemCard } from "@/components/items/item-card";
 import { searchItems } from "@/db/queries/items";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -9,34 +11,32 @@ export default async function Home() {
   const newest = items.slice(0, 4);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-12">
-      <section className="space-y-4">
-        <h1 className="font-heading text-hero font-semibold tracking-tight">Rent what you need. Lend what you don&apos;t.</h1>
-        <p className="max-w-2xl text-muted-foreground">
+    <Page className="gap-12 sm:gap-16">
+      <section className="space-y-5 pt-6 sm:pt-12">
+        <h1 className="max-w-3xl font-heading text-hero font-semibold tracking-tight text-balance">Rent what you need. Lend what you don&apos;t.</h1>
+        <p className="max-w-2xl text-pretty text-muted-foreground sm:text-lg">
           Rentify connects people with idle items to people who need them for a few days. Owners
           approve each request, a security deposit is held, and both sides review each other afterwards.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/items"
-                className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground hover:bg-primary/90">
+          <Link href="/items" className={buttonVariants({ size: "lg" })}>
             Browse items
           </Link>
-          <Link href="/items/new" className="inline-flex h-9 items-center rounded-md border px-4 text-sm hover:bg-accent">
+          <Link href="/items/new" className={buttonVariants({ variant: "outline", size: "lg" })}>
             List an item
           </Link>
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="font-heading text-section font-semibold tracking-tight">Newly listed</h2>
+      <Section title="Newly listed">
         {newest.length === 0 ? (
           <EmptyState title="No items yet">Be the first to list one.</EmptyState>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {newest.map((item) => <ItemCard key={item.id} item={item} />)}
           </div>
         )}
-      </section>
-    </main>
+      </Section>
+    </Page>
   );
 }

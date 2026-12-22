@@ -1,6 +1,8 @@
 import { VerifyForm } from "@/components/verification/verify-form";
 import { formatDateTime } from "@/lib/dates";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/layout/page";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
 import { findLatestRequestForUser } from "@/db/queries/verifications";
 import { requireUser } from "@/lib/auth/guards";
 import { DOCUMENT_TYPE_LABELS } from "@/lib/validation/verification";
@@ -17,23 +19,20 @@ export default async function VerifyPage({
   const latest = await findLatestRequestForUser(user.id);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-8">
+    <Page width="form">
+      <PageHeader
+        title="Account verification"
+        description="We check an ID document so owners and renters can trust each other."
+      />
+
       {required && !user.isVerified && (
-        <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-          You need a verified account to list or book items. Submit your ID below to get verified.
-        </p>
+        <Alert tone="error">You need a verified account to list or book items. Submit your ID below to get verified.</Alert>
       )}
 
       <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-title font-semibold tracking-tight">Account verification</CardTitle>
-          <CardDescription>
-            We check an ID document so owners and renters can trust each other.
-          </CardDescription>
-        </CardHeader>
         <CardContent className="space-y-4">
           {user.isVerified ? (
-            <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">Your account is verified. You can list items and book items.</p>
+            <Alert tone="success">Your account is verified. You can list items and book items.</Alert>
           ) : latest?.status === "pending" ? (
             <p>
               Your {DOCUMENT_TYPE_LABELS[latest.documentType].toLowerCase()} was submitted on{" "}
@@ -42,15 +41,15 @@ export default async function VerifyPage({
           ) : (
             <>
               {latest?.status === "rejected" && (
-                <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive break-words">
+                <Alert tone="error">
                   Your last request was rejected: {latest.adminNote}. You can submit a new document.
-                </p>
+                </Alert>
               )}
               <VerifyForm />
             </>
           )}
         </CardContent>
       </Card>
-    </main>
+    </Page>
   );
 }

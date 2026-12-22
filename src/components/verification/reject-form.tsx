@@ -1,4 +1,5 @@
 import { rejectAction } from "@/app/admin/verifications/actions";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -6,7 +7,7 @@ export function RejectForm({ requestId, error }: { requestId: string; error?: st
   return (
     <form action={rejectAction} className="flex flex-col gap-2 sm:flex-row sm:items-start">
       <input type="hidden" name="requestId" value={requestId} />
-      <div className="flex-1 space-y-1">
+      <div className="flex-1 space-y-2">
         <Input
           name="note"
           placeholder="Reason for rejecting"
@@ -15,9 +16,9 @@ export function RejectForm({ requestId, error }: { requestId: string; error?: st
           minLength={3}
           maxLength={500}
         />
-        {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+        {error && <Alert tone="error">{error}</Alert>}
       </div>
-      <Button type="submit" variant="outline">Reject</Button>
+      <Button type="submit" variant="outline" className="sm:min-w-28">Reject</Button>
     </form>
   );
 }
