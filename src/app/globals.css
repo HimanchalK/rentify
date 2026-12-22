@@ -55,16 +55,6 @@
   --animate-fade-in: fade-in 200ms ease-out backwards;
   --animate-rise: rise 280ms var(--ease-out) backwards;
   --animate-pop: pop 280ms var(--ease-out) backwards;
-  @keyframes fade-in {
-    from { opacity: 0; }
-  }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(8px); }
-  }
-  @keyframes pop {
-    from { opacity: 0; transform: scale(0.7); }
-    60% { opacity: 1; transform: scale(1.12); }
-  }
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -173,7 +163,19 @@
   & > :nth-child(8) { animation-delay: 280ms; }
 }
 
-/* People who ask their system for less motion still get the fades, without movement. */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.7); }
+  60% { opacity: 1; transform: scale(1.12); }
+}
+
+/* Must come after the keyframes above, because the last definition wins.
+   People who ask their system for less motion still get the fades, without movement. */
 @media (prefers-reduced-motion: reduce) {
   @keyframes rise {
     from { opacity: 0; }
