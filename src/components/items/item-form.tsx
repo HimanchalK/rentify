@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input, inputClassName } from "@/components/ui/input";
@@ -30,7 +31,7 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
   return (
     <form action={formAction} className="space-y-5">
       {item && <input type="hidden" name="itemId" value={item.id} />}
-      {state.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
+      {state.error && <Alert tone="error">{state.error}</Alert>}
 
       <div className="space-y-2">
         <Label htmlFor="title">Title</Label>

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { settleReturnAction } from "@/app/dashboard/actions";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input, inputClassName } from "@/components/ui/input";
@@ -22,7 +23,7 @@ export function SettleForm({ bookingId, depositAmount }: { bookingId: string; de
     <form action={formAction} className="w-full space-y-3 rounded-lg border bg-muted/40 p-4 sm:w-72">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="text-sm font-medium">Item returned? Settle the deposit</p>
-      {state.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
+      {state.error && <Alert tone="error">{state.error}</Alert>}
 
       <div className="space-y-1">
         <Label htmlFor={id("returnNote")}>Condition on return</Label>

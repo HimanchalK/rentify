@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction } from "@/app/(auth)/login/actions";
 import { AuthField } from "@/components/auth/auth-field";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FormState } from "@/types/forms";
@@ -22,7 +23,7 @@ export function LoginForm() {
       <form action={formAction}>
         <CardContent className="space-y-4">
           {state.error && (
-            <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>
+            <Alert tone="error">{state.error}</Alert>
           )}
           <AuthField id="email" label="Email" type="email" autoComplete="email" defaultValue={state.values?.email} required />
           <AuthField id="password" label="Password" type="password" autoComplete="current-password" required />

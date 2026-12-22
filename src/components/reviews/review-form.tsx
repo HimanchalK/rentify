@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { reviewBookingAction } from "@/app/bookings/actions";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +20,7 @@ export function ReviewForm({ bookingId, revieweeName }: { bookingId: string; rev
     <form action={formAction} className="space-y-4 rounded-lg border p-5">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="font-medium">How was it renting with {revieweeName}?</p>
-      {state.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
+      {state.error && <Alert tone="error">{state.error}</Alert>}
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Rating</legend>

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { submitVerificationAction } from "@/app/profile/verify/actions";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,7 @@ export function VerifyForm() {
   return (
     <form action={formAction} className="space-y-4">
       {state.error && (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>
+        <Alert tone="error">{state.error}</Alert>
       )}
 
       <div className="space-y-2">
