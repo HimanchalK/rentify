@@ -1,3 +1,4 @@
+import { DateRangeField } from "@/components/items/date-range-field";
 import { Button } from "@/components/ui/button";
 import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,20 +8,20 @@ import type { SearchInput } from "@/lib/validation/item";
 type Props = { categories: Category[]; cities: string[]; values: SearchInput };
 
 // A plain GET form: the filters end up in the URL, so a search can be shared,
-// bookmarked and reloaded. No JavaScript needed.
-// The common filters sit in one row; price and dates are tucked under "More filters",
-// which opens by itself when one of them is in use.
+// bookmarked and reloaded. Only the date picker needs JavaScript.
+// The common filters sit in one row; the price is tucked under "Price per day", which opens
+// by itself when it is in use.
 export function ItemFilters({ categories, cities, values }: Props) {
-  const moreInUse = values.minPrice !== undefined || values.maxPrice !== undefined || values.from !== undefined;
+  const priceInUse = values.minPrice !== undefined || values.maxPrice !== undefined;
   // An old link may name a city that no longer has items; keep it selectable.
   const known = cities.find((c) => c.toLowerCase() === values.city?.toLowerCase());
   const cityOptions = values.city && !known ? [values.city, ...cities] : cities;
   const selectedCity = known ?? values.city ?? "";
 
   return (
-    <form method="GET" action="/items" className="space-y-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
-        <div className="space-y-2 sm:col-span-2 lg:col-span-1">
+    <form method="GET" action="/items" className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
+        <div className="col-span-2 space-y-2 lg:col-span-1">
           <Label htmlFor="q">Search</Label>
           <Input id="q" name="q" type="search" placeholder="Drill, tent, camera..." defaultValue={values.q ?? ""} />
         </div>
@@ -41,33 +42,27 @@ export function ItemFilters({ categories, cities, values }: Props) {
           </select>
         </div>
 
-        <Button type="submit" className="sm:col-span-2 lg:col-span-1">Search</Button>
+        <div className="col-span-2 space-y-2 lg:col-span-1">
+          <p className="text-sm leading-none font-medium">Dates</p>
+          <DateRangeField from={values.from} to={values.to} className={`${inputClassName} cursor-pointer truncate text-left`} />
+        </div>
+
+        <Button type="submit" className="col-span-2 lg:col-span-1">Search</Button>
       </div>
 
-      <details open={moreInUse}>
+      <details open={priceInUse}>
         <summary className="w-fit cursor-pointer text-sm font-medium text-muted-foreground transition-colors select-none hover:text-foreground">
-          More filters: price and dates
+          Price per day
         </summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-3 grid max-w-md grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label htmlFor="minPrice">Min price per day (Rs)</Label>
+            <Label htmlFor="minPrice">Lowest (Rs)</Label>
             <Input id="minPrice" name="minPrice" type="number" min="0" placeholder="No minimum" defaultValue={values.minPrice ?? ""} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="maxPrice">Max price per day (Rs)</Label>
+            <Label htmlFor="maxPrice">Highest (Rs)</Label>
             <Input id="maxPrice" name="maxPrice" type="number" min="0" placeholder="No maximum" defaultValue={values.maxPrice ?? ""} />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="from">Available from</Label>
-            <Input id="from" name="from" type="date" defaultValue={values.from ?? ""} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="to">Available until</Label>
-            <Input id="to" name="to" type="date" defaultValue={values.to ?? ""} />
-          </div>
-          <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-4">
-            Pick one date to see what is free that day, or both for a range. Then press Search.
-          </p>
         </div>
       </details>
     </form>

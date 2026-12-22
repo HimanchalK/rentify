@@ -1,6 +1,6 @@
 import "server-only";
 import { db as defaultDb, query, type Db } from "@/db";
-import type { Category, ItemDetail, ItemSummary, OwnerItem } from "@/types/models";
+import type { Category, CategoryWithPrice, ItemDetail, ItemSummary, OwnerItem } from "@/types/models";
 import type { ItemInput, SearchInput } from "@/lib/validation/item";
 
 export const PAGE_SIZE = 9;
@@ -10,6 +10,18 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${ch
 
 export function listCategories(): Promise<Category[]> {
   return query<Category>(`SELECT id, name FROM categories ORDER BY name`);
+}
+
+// The categories that have something to rent right now, each with its lowest price per day.
+// The inner JOIN is what leaves out categories without an active item.
+export function listCategoriesWithItems(): Promise<CategoryWithPrice[]> {
+  return query<CategoryWithPrice>(
+    `SELECT c.id, c.name, min(i.price_per_day) AS "minPrice"
+     FROM categories c
+     JOIN items i ON i.category_id = c.id AND i.is_active
+     GROUP BY c.id, c.name
+     ORDER BY c.name`
+  );
 }
 
 export async function createItem(

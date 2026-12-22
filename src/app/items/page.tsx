@@ -56,7 +56,8 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
         action={user?.role !== "admin" && <Link href="/items/new" className={buttonVariants({ variant: "outline" })}>List an item</Link>}
       />
 
-      <ItemFilters categories={categories} cities={cities} values={filters} />
+      {/* A new key after every search, so the fields always show the filters in the address. */}
+      <ItemFilters key={linkWithout([])} categories={categories} cities={cities} values={filters} />
 
       {chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -84,8 +85,8 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
       )}
 
       {items.length > 0 && (
-        <div className="stagger grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => <ItemCard key={item.id} item={item} />)}
+        <div className="stagger grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3">
+          {items.map((item) => <ItemCard key={item.id} item={item} dates={from && to ? { from, to } : undefined} />)}
         </div>
       )}
 

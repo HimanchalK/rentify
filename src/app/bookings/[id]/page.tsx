@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { StatusBadge } from "@/components/bookings/status-badge";
+import { DEPOSIT_LABELS, StatusBadge } from "@/components/bookings/status-badge";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { StarRating } from "@/components/reviews/star-rating";
 import { Page, PageHeader, Section } from "@/components/layout/page";
@@ -13,13 +13,6 @@ import { formatDate, formatDateTime, isOverdue } from "@/lib/dates";
 import { formatRs } from "@/lib/money";
 
 export const metadata = { title: "Booking | Rentify" };
-
-const DEPOSIT_LABELS: Record<string, string> = {
-  held: "Held",
-  refunded: "Refunded in full",
-  partially_refunded: "Partly refunded",
-  forfeited: "Kept by the owner",
-};
 
 const when = (value: Date | null) => (value ? formatDateTime(value) : "-");
 

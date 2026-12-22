@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { countDays, daysFromToday, formatDate, isOverdue, todayISO, totalPrice } from "@/lib/dates";
+import { countDays, daysFromToday, formatDate, formatDateRange, isOverdue, todayISO, totalPrice } from "@/lib/dates";
 
 describe("today's date", () => {
   const originalTz = process.env.TZ;
@@ -60,5 +60,19 @@ describe("overdue (BR-16)", () => {
 describe("formatDate", () => {
   it("formats a plain date string without shifting the day", () => {
     expect(formatDate("2026-12-01")).toBe("1 Dec 2026");
+  });
+});
+
+describe("formatDateRange", () => {
+  it("writes the month once when both days are in it", () => {
+    expect(formatDateRange("2026-12-27", "2026-12-29")).toBe("27 to 29 Dec");
+  });
+
+  it("writes both months when the range crosses into the next one", () => {
+    expect(formatDateRange("2026-12-30", "2027-01-02")).toBe("30 Dec to 2 Jan");
+  });
+
+  it("writes a single day once", () => {
+    expect(formatDateRange("2026-12-27", "2026-12-27")).toBe("27 Dec");
   });
 });

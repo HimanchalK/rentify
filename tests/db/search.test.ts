@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createItem, listCities, PAGE_SIZE, searchItems, setItemActive } from "@/db/queries/items";
+import { createItem, listCategoriesWithItems, listCities, PAGE_SIZE, searchItems, setItemActive } from "@/db/queries/items";
 import type { ItemInput } from "@/lib/validation/item";
 import { resetDb } from "../helpers/db";
 import { createBooking, createCategory, createUser } from "../helpers/factories";
@@ -138,5 +138,23 @@ describe("listCities", () => {
     const hidden = await createItem(ownerId, base(tools, { city: "Biratnagar" }));
     await setItemActive(hidden.id, ownerId, false);
     expect(await listCities()).toEqual(["Kathmandu", "Pokhara"]);
+  });
+});
+
+describe("categories for the home page tiles", () => {
+  it("gives each category its lowest price per day", async () => {
+    const { cameras, tools } = await world(); // tools: 300 and 500, cameras: 1500
+    expect(await listCategoriesWithItems()).toEqual([
+      { id: cameras, name: "Cameras", minPrice: "1500.00" },
+      { id: tools, name: "Tools", minPrice: "300.00" },
+    ]);
+  });
+
+  it("leaves out deactivated items, and categories with nothing to rent", async () => {
+    const { ownerId, drill, camera, tools } = await world();
+    await createCategory("Empty");
+    await setItemActive(drill, ownerId, false);
+    await setItemActive(camera, ownerId, false);
+    expect(await listCategoriesWithItems()).toEqual([{ id: tools, name: "Tools", minPrice: "500.00" }]);
   });
 });

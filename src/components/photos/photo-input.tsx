@@ -132,8 +132,10 @@ export function PhotoInput({ id, max = 1, allowCrop = false, maxSide, required, 
           {photos.map((photo, i) => (
             <li key={photo.id} className="animate-rise space-y-2 rounded-lg border bg-card p-2">
               <div className="relative">
+                {/* The main item photo is shown cut to 4:3, exactly as its card in search will be. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.url} alt={`Photo ${i + 1}: ${photo.original.name}`} className="aspect-[4/3] w-full rounded-md bg-muted object-contain" />
+                <img src={photo.url} alt={`Photo ${i + 1}: ${photo.original.name}`}
+                     className={`aspect-[4/3] w-full rounded-md bg-muted ${allowCrop && i === 0 ? "object-cover" : "object-contain"}`} />
                 {max > 1 && i === 0 && <span className="absolute top-1.5 left-1.5 rounded-full bg-background"><Badge>Main photo</Badge></span>}
               </div>
               <div className="grid grid-cols-2 gap-2">

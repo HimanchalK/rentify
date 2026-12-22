@@ -33,7 +33,7 @@ export function PageHeader({ title, description, action, back }: {
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 space-y-1">
-          <h1 className="font-heading text-title font-semibold tracking-tight break-words">{title}</h1>
+          <h1 className="font-heading text-title font-bold tracking-[-0.035em] text-balance break-words">{title}</h1>
           {description && <div className="text-sm break-words text-muted-foreground">{description}</div>}
         </div>
         {action}
@@ -51,7 +51,7 @@ export function Section({ title, badge, className, children }: {
 }) {
   return (
     <section className={cn("space-y-4", className)}>
-      <h2 className="flex items-center gap-2.5 font-heading text-section font-semibold tracking-tight">
+      <h2 className="flex items-center gap-2.5 font-heading text-section font-bold tracking-[-0.025em]">
         {title}
         {badge}
       </h2>

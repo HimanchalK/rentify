@@ -38,6 +38,8 @@ export type Condition = "new" | "like_new" | "good" | "fair";
 
 export type Category = { id: string; name: string };
 
+export type CategoryWithPrice = Category & { minPrice: string }; // lowest price per day
+
 export type ItemSummary = {
   id: string;
   title: string;

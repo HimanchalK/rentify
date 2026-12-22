@@ -5,14 +5,7 @@ import { Menu } from "@base-ui/react/menu";
 import { logoutAction } from "@/app/(auth)/actions";
 import type { NavLink } from "@/components/layout/nav-links";
 import { Badge, CountBadge } from "@/components/ui/badge";
-
-// "Aarav Sharma" -> "AS", "Admin" -> "A". Spreading a word splits it into whole
-// characters, so a name that starts with an emoji or a non-Latin letter is not cut in half.
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : [words[0]];
-  return picked.map((word) => [...word][0] ?? "").join("").toUpperCase();
-}
+import { initials } from "@/lib/initials";
 
 const itemClassName =
   "flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm outline-none select-none data-highlighted:bg-accent";
@@ -26,7 +19,7 @@ export function UserMenu({ name, email, isAdmin, isVerified, links }: Props) {
     <Menu.Root modal={false}>
       <Menu.Trigger
         aria-label={`Account menu for ${name}`}
-        className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-brand/15 text-sm font-semibold text-brand ring-1 ring-brand/25 transition-[box-shadow,scale] duration-150 ease-out outline-none ring-inset hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring motion-safe:active:scale-[0.94] data-popup-open:ring-2 data-popup-open:ring-brand"
+        className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-foreground text-sm font-semibold text-background ring-1 ring-foreground transition-[box-shadow,scale] duration-150 ease-out outline-none ring-inset hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring motion-safe:active:scale-[0.94] data-popup-open:ring-2 data-popup-open:ring-brand"
       >
         {initials(name)}
       </Menu.Trigger>

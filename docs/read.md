@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 192 tests against rentify_test
+pnpm test                          # 7. 197 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -246,7 +246,8 @@ rentify/
 │   │   ├── auth/          # password.ts, tokens.ts, session.ts, guards.ts, constants.ts
 │   │   ├── validation/    # Zod schemas: auth, item, booking, review, verification
 │   │   ├── uploads.ts     # file type/size checks, random file names
-│   │   ├── dates.ts       # day counting, price, overdue
+│   │   ├── dates.ts       # day counting, price, overdue, short date ranges
+│   │   ├── initials.ts    # "Sita Rai" -> "SR" for avatars
 │   │   ├── photo.ts       # crop arithmetic for the photo editor
 │   │   └── money.ts       # formatRs()
 │   └── types/             # TypeScript types for rows and forms
@@ -922,6 +923,17 @@ subqueries** (subqueries that run per row): first photo, total booking count, pe
 
 **`listCities`**: `SELECT DISTINCT city FROM items WHERE is_active ORDER BY city` (city dropdown).
 
+**`listCategoriesWithItems`**: the category tiles on the home page, each with its lowest price:
+```sql
+SELECT c.id, c.name, min(i.price_per_day) AS "minPrice"
+FROM categories c
+JOIN items i ON i.category_id = c.id AND i.is_active
+GROUP BY c.id, c.name
+ORDER BY c.name
+```
+`GROUP BY` makes one row per category and `min()` picks the lowest price in it. The inner
+JOIN leaves out categories with nothing to rent.
+
 **`searchItems`**: the browse page; the one query whose *shape* changes:
 ```ts
 const where: string[] = ["i.is_active"];
@@ -971,6 +983,12 @@ LIMIT $n OFFSET $m
   searching for `%` would match every item. That was a real bug (section 15).
 - `NOT EXISTS (...)`: "keep the item only if there is no approved/active booking
   overlapping the chosen dates". Same overlap logic as the exclusion constraint.
+- **How the dates get there:** `DateRangeField` keeps the two days in hidden inputs named
+  `from` and `to`, so the browser puts them in the URL (`/items?from=2026-12-27&to=2026-12-29`).
+  `searchSchema` checks them. Each result links to `/items/9?from=...&to=...`, and the item
+  page fills in the booking form from that. Nothing is reserved until the owner approves.
+- Pending requests do not hide an item. An overdue item still shows as free for later dates,
+  because its booked end date has passed even though it is not back yet.
 - **Pagination:** `PAGE_SIZE = 9`; `LIMIT 9 OFFSET (page-1)*9`. `count(*) OVER ()` is a
   **window function**: it adds the total number of matching rows to every row, so one query
   gives both the page and the total (for "page 2 of 5").
@@ -1576,7 +1594,7 @@ sends it through the same `images` or `document` field as before.
 | Deactivate / reactivate | item page buttons | `setActiveAction` (hidden `itemId`, `isActive`) | — | `setItemActive` | items |
 | Delete | item page button | `deleteItemAction` | — | `findItemById`, `deleteItem` | items (+ images cascade) |
 | My listings | `app/items/mine/page.tsx` | — (read) | — | `listItemsByOwner` | items, item_images, bookings |
-| Browse / search | `app/items/page.tsx`, `items/item-filters.tsx`, `item-card.tsx`; home `app/page.tsx` | — (read, URL params) | — | `searchItems`, `listCategories`, `listCities` | items, categories, users, item_ratings, item_images, bookings |
+| Browse / search | `app/items/page.tsx`, `items/item-filters.tsx`, `item-card.tsx`, `date-range-field.tsx`; home `app/page.tsx`, `search-bar.tsx`, `category-tiles.tsx` | — (read, URL params) | — | `searchItems`, `listCategories`, `listCities`, `listCategoriesWithItems` | items, categories, users, item_ratings, item_images, bookings |
 | Item detail | `app/items/[id]/page.tsx` | — (read) | — | `findItemById`, `listReviewsForItem`, `userRating` | items, item_ratings, reviews… |
 | Request booking | `bookings/booking-form.tsx` on the item page | `requestBookingAction` (`requireVerified`) | — | `findItemById`, `hasClashingBooking`, `createBooking` | bookings |
 | My bookings | `app/bookings/page.tsx`, `booking-row.tsx`, `status-badge.tsx` | `cancelBookingAction` | `cancelBooking` (transaction) | `listBookingsForRenter`, `cancelBookingAsParticipant`, `refundDepositInFull` | bookings, deposits |
@@ -1598,7 +1616,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **192 tests in 26 files, all passing** (run on 22 Dec 2026).
+- **Numbers today:** **197 tests in 26 files, all passing** (run on 22 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as

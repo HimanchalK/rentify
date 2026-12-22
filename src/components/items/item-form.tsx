@@ -103,7 +103,8 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
         </Label>
         <PhotoInput id="images" max={4} allowCrop maxSide={1600} hintId="images-hint" />
         <p id="images-hint" className="text-sm text-muted-foreground">
-          JPG or PNG, up to 4. The first one is the main photo.{item && " Leave this empty to keep the current photos."}
+          JPG or PNG, up to 4. The first one is the main photo, shown here as it will look in search:
+          press Adjust to move or zoom it. A plain background and good light work best.{item && " Leave this empty to keep the current photos."}
         </p>
         {errors.images && <p className="text-sm text-destructive">{errors.images[0]}</p>}
       </div>

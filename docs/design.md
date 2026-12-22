@@ -1,14 +1,16 @@
 # Rentify: design rules
 
-Airbnb for browsing (big photos, a booking box that stays in view), Vercel for the
-dashboard and admin (neutral colours, thin borders, compact rows). Build new screens from
+Product tiles and big photos for browsing, with one blue for everything you can press. The
+dashboard and admin stay quieter: thin borders and compact rows. Build new screens from
 the pieces below instead of writing new styles.
 
 ## Colour (`src/app/globals.css`)
 
 - Light and dark follow the system setting. Every colour is a token with a value for each.
-- `primary`: main buttons. Near-black on light, near-white on dark.
-- `brand` (teal): the logo and small highlights only, never a main button.
+- `primary` (blue): main buttons. A lighter blue with dark text in the dark theme.
+- `brand`: the logo and small highlights. The same blue as `primary`.
+- `tile-coral`, `tile-sky`, `tile-mint`, `tile-lilac`: behind category pictures only. Text on
+  them is `tile-ink`, in both themes.
 - `destructive`: errors, deleting, and count badges. `star`: ratings.
 - No hex values in components.
 
@@ -42,10 +44,26 @@ the pieces below instead of writing new styles.
 
 ## Photos (`components/photos/`)
 
+- Showing an item: `<ItemPhoto>`. Cards are always 4:3, whatever shape was uploaded. Without a
+  photo it shows the faded category picture and "No photo yet", so nobody takes it for the item.
+- Category pictures are ours (`public/categories/`), never a user's photo, so the home page
+  looks the same whatever people upload. A category without a picture gets a plain tile.
+- The upload form shows the main photo cut exactly as its card will be; Adjust changes the cut.
 - Uploading: `<PhotoInput>`, never a bare file field. It previews, edits and shrinks photos in
   the browser. Item photos can be cropped; ID documents can only be rotated.
 - An item's own page shows the whole photo (`<WholePhoto>`). Cards and thumbnails crop to fit,
   so grids stay even.
+
+## Search and dates
+
+- Home page: `<SearchBar>` (what, where, when), then `<CategoryTiles>`, then the newest items.
+- Dates in a search use `<DateRangeField>`. The chosen days go along to the item page and fill
+  in the booking form.
+
+## Dashboard
+
+- "Needs you now" comes first, as big `<BookingCard>`s: late returns, then new requests.
+- Everything else is a compact `<BookingRow>`. Groups with nothing in them are left out.
 
 ## Badges (`components/ui/badge.tsx`)
 

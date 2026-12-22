@@ -12,11 +12,17 @@ import type { FormState } from "@/types/forms";
 
 const initialState: FormState = {};
 
-export function BookingForm({ itemId, pricePerDay }: { itemId: string; pricePerDay: string }) {
+// `from` and `to` are the days searched for, if any, so nobody has to type them twice.
+export function BookingForm({ itemId, pricePerDay, from = "", to = "" }: {
+  itemId: string;
+  pricePerDay: string;
+  from?: string;
+  to?: string;
+}) {
   const [state, formAction] = useActionState(requestBookingAction, initialState);
   useErrorToast(state);
-  const [start, setStart] = useState(state.values?.startDate ?? "");
-  const [end, setEnd] = useState(state.values?.endDate ?? "");
+  const [start, setStart] = useState(state.values?.startDate ?? from);
+  const [end, setEnd] = useState(state.values?.endDate ?? to);
   const errors = state.fieldErrors ?? {};
 
   // Shown while typing; the server works the real total out again before saving.

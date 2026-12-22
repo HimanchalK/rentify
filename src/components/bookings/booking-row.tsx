@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { StatusBadge } from "@/components/bookings/status-badge";
+import { DEPOSIT_LABELS, StatusBadge } from "@/components/bookings/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate, isOverdue } from "@/lib/dates";
 import { formatRs } from "@/lib/money";
@@ -27,7 +27,7 @@ export function BookingRow({
         <div className="flex min-w-0 flex-1 items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={booking.itemImage ?? "/placeholder.svg"} alt=""
-               className="size-20 shrink-0 rounded-md sm:size-24 bg-muted object-cover" />
+               className="size-20 shrink-0 rounded-xl sm:size-24 bg-muted object-cover" />
 
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -52,7 +52,7 @@ export function BookingRow({
             {booking.depositStatus && Number(booking.depositAmount) > 0 && (
               <p className="line-clamp-2 text-xs text-muted-foreground" title={booking.depositReason ?? undefined}>
                 Deposit {formatRs(booking.depositAmount ?? 0)}:{" "}
-                {booking.depositStatus === "held" ? "held" : `${booking.depositStatus.replace("_", " ")}`}
+                {DEPOSIT_LABELS[booking.depositStatus]}
                 {booking.depositStatus !== "held" && Number(booking.depositRefunded) > 0 &&
                   ` (${formatRs(booking.depositRefunded ?? 0)} returned)`}
                 {booking.depositReason && ` · ${booking.depositReason}`}

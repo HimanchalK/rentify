@@ -29,7 +29,7 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
       <nav className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 px-4 sm:px-6 md:h-16 md:flex-nowrap">
-        <Link href="/" className="flex h-14 shrink-0 items-center font-heading text-xl font-semibold tracking-tight text-brand">
+        <Link href="/" className="flex h-14 shrink-0 items-center font-heading text-2xl font-extrabold tracking-[-0.04em] text-brand">
           Rentify
         </Link>
         {/* On a phone the links get their own row, which scrolls sideways if it has to. */}
@@ -37,6 +37,9 @@ export async function Navbar() {
           <NavLinks links={links} />
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-3">
+          {user?.role !== "admin" && (
+            <Link href="/items/new" className="hidden rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent lg:block">List an item</Link>
+          )}
           {user ? (
             <UserMenu
               name={user.fullName}

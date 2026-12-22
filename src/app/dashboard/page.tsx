@@ -1,15 +1,15 @@
+import { BookingCard } from "@/components/bookings/booking-card";
 import { BookingRow } from "@/components/bookings/booking-row";
 import { SettleForm } from "@/components/bookings/settle-form";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import Link from "next/link";
 import { FlashToast } from "@/components/ui/flash-toast";
-import { Badge, CountBadge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { listBookingsForOwner, ownerSummary } from "@/db/queries/bookings";
 import { listItemsByOwner } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
-import { isOverdue } from "@/lib/dates";
+import { countDays, isOverdue, todayISO } from "@/lib/dates";
 import { cancelBookingAction } from "../bookings/actions";
 import { approveBookingAction, handOverAction, rejectBookingAction } from "./actions";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -32,16 +32,16 @@ const ERRORS: Record<string, string> = {
 };
 
 // One group of bookings. The count next to the title says how many are in it.
-function Group({ title, count, urgent = false, empty, children }: {
+// An empty group is left out, so the page only shows what is there.
+function Group({ title, count, children }: {
   title: string;
   count: number;
-  urgent?: boolean; // something the owner has to act on: a red count instead of a grey one
-  empty: string;
   children: React.ReactNode;
 }) {
+  if (count === 0) return null;
   return (
-    <Section title={title} badge={count === 0 ? null : urgent ? <CountBadge count={count} label="waiting" /> : <Badge>{count}</Badge>}>
-      {count === 0 ? <EmptyState compact>{empty}</EmptyState> : <div className="stagger space-y-3">{children}</div>}
+    <Section title={title} badge={<Badge>{count}</Badge>}>
+      <div className="stagger space-y-3">{children}</div>
     </Section>
   );
 }
@@ -61,9 +61,15 @@ export default async function DashboardPage({
 
   const pending = bookings.filter((b) => b.status === "pending");
   const approved = bookings.filter((b) => b.status === "approved");
-  const active = bookings.filter((b) => b.status === "active");
+  const overdue = bookings.filter((b) => isOverdue(b.status, b.endDate));
+  const onTime = bookings.filter((b) => b.status === "active" && !overdue.includes(b));
   const past = bookings.filter((b) => ["completed", "rejected", "cancelled"].includes(b.status));
-  const overdueCount = active.filter((b) => isOverdue(b.status, b.endDate)).length;
+
+  // Both ends count in countDays, so due yesterday gives 2: take one off for "1 day late".
+  const lateLabel = (endDate: string) => {
+    const days = countDays(endDate, todayISO()) - 1;
+    return `${days} day${days === 1 ? "" : "s"} late`;
+  };
 
   const cancel = (id: string) => (
     <form action={cancelBookingAction}>
@@ -77,58 +83,64 @@ export default async function DashboardPage({
     <Page>
       <PageHeader
         title="Owner dashboard"
-        description={
-          <>
-            {pending.length} request{pending.length === 1 ? "" : "s"} waiting ·{" "}
-            {active.length} out on rent
-            {overdueCount > 0 && ` · ${overdueCount} overdue`}
-          </>
-        }
-        action={<Link href="/items/new" className={buttonVariants()}>List an item</Link>}
+        action={<Link href="/items/new" className={buttonVariants({ variant: "outline" })}>List an item</Link>}
       />
 
       <FlashToast param="ok" tone="success" message={ok && MESSAGES[ok]} />
       <FlashToast param="error" tone="error" message={error && ERRORS[error]} />
 
       {/* DASH-2: totals from completed bookings only */}
-      <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Card className="py-0"><CardContent className="space-y-1 p-5">
-          <p className="text-sm text-muted-foreground">Completed rentals</p>
-          <p className="text-xl font-semibold tabular-nums sm:text-2xl">{summary.completedCount}</p>
-        </CardContent></Card>
-        <Card className="py-0"><CardContent className="space-y-1 p-5">
-          <p className="text-sm text-muted-foreground">Rental income</p>
-          <p className="text-xl font-semibold tabular-nums break-words sm:text-2xl">{formatRs(summary.totalIncome)}</p>
-        </CardContent></Card>
-        <Card className="col-span-2 py-0 sm:col-span-1"><CardContent className="space-y-1 p-5">
-          <p className="text-sm text-muted-foreground">Listings active</p>
-          <p className="text-xl font-semibold tabular-nums sm:text-2xl">{listings.filter((l) => l.isActive).length} / {listings.length}</p>
-        </CardContent></Card>
-      </div>
-
-      <Group title="Requests waiting for you" count={pending.length} urgent empty="No requests are waiting.">
-        {pending.map((booking) => (
-          <BookingRow
-            key={booking.id}
-            booking={booking}
-            counterpartyLabel={`Renter: ${booking.renterName}`}
-            actions={
-              <>
-                <form action={rejectBookingAction}>
-                  <input type="hidden" name="bookingId" value={booking.id} />
-                  <SubmitButton variant="outline">Reject</SubmitButton>
-                </form>
-                <form action={approveBookingAction}>
-                  <input type="hidden" name="bookingId" value={booking.id} />
-                  <SubmitButton>Approve</SubmitButton>
-                </form>
-              </>
-            }
-          />
+      <dl className="grid grid-cols-3 divide-x divide-foreground/10 rounded-2xl bg-brand/8 py-5 text-sm">
+        {[
+          ["Rental income", formatRs(summary.totalIncome)],
+          ["Completed rentals", summary.completedCount],
+          ["Active listings", `${listings.filter((l) => l.isActive).length} of ${listings.length}`],
+        ].map(([label, value]) => (
+          <div key={label} className="flex min-w-0 flex-col justify-between gap-1 px-3 sm:px-6">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="text-lg font-bold tracking-tight break-words tabular-nums sm:text-2xl">{value}</dd>
+          </div>
         ))}
-      </Group>
+      </dl>
 
-      <Group title="Approved, waiting for handover" count={approved.length} empty="Nothing is waiting to be handed over.">
+      {/* Late returns first, then new requests: the only two things that wait for the owner. */}
+      <Section title="Needs you now">
+        {overdue.length + pending.length === 0 ? (
+          <EmptyState compact>Nothing needs you right now.</EmptyState>
+        ) : (
+          <div className="stagger grid items-start gap-5 md:grid-cols-2">
+            {overdue.map((booking) => (
+              <BookingCard
+                key={booking.id}
+                booking={booking}
+                tag={lateLabel(booking.endDate)}
+                footer={<SettleForm bookingId={booking.id} depositAmount={booking.depositAmount ?? "0"} />}
+              />
+            ))}
+            {pending.map((booking) => (
+              <BookingCard
+                key={booking.id}
+                booking={booking}
+                tag="New request"
+                actions={
+                  <>
+                    <form action={rejectBookingAction}>
+                      <input type="hidden" name="bookingId" value={booking.id} />
+                      <SubmitButton variant="outline">Reject</SubmitButton>
+                    </form>
+                    <form action={approveBookingAction}>
+                      <input type="hidden" name="bookingId" value={booking.id} />
+                      <SubmitButton>Approve</SubmitButton>
+                    </form>
+                  </>
+                }
+              />
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Group title="Approved, waiting for handover" count={approved.length}>
         {approved.map((booking) => (
           <BookingRow
             key={booking.id}
@@ -147,8 +159,8 @@ export default async function DashboardPage({
         ))}
       </Group>
 
-      <Group title="Out on rent" count={active.length} empty="Nothing is out on rent.">
-        {active.map((booking) => (
+      <Group title="Out on rent" count={onTime.length}>
+        {onTime.map((booking) => (
           <BookingRow
             key={booking.id}
             booking={booking}
@@ -168,7 +180,7 @@ export default async function DashboardPage({
                 <Link href={`/items/${item.id}`} className="min-w-0 font-medium break-words hover:underline">{item.title}</Link>
                 <span className="flex items-center gap-3 text-muted-foreground tabular-nums">
                   {item.pendingCount} pending · {item.bookingCount} booking{item.bookingCount === 1 ? "" : "s"}
-                  <Badge tone={item.isActive ? "emerald" : "neutral"}>{item.isActive ? "Active" : "Inactive"}</Badge>
+                  <Badge tone={item.isActive ? "emerald" : "neutral"}>{item.isActive ? "Active" : "Deactivated"}</Badge>
                 </span>
               </li>
             ))}
@@ -176,7 +188,7 @@ export default async function DashboardPage({
         )}
       </Section>
 
-      <Group title="Past bookings" count={past.length} empty="Nothing here yet.">
+      <Group title="Past bookings" count={past.length}>
         {past.map((booking) => (
           <BookingRow key={booking.id} booking={booking} counterpartyLabel={`Renter: ${booking.renterName}`} />
         ))}

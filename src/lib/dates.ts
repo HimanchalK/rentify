@@ -36,6 +36,19 @@ export function formatDate(value: string | Date): string {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+// A short range for buttons and labels: "27 Dec", "27 to 29 Dec" or "30 Dec to 2 Jan".
+export function formatDateRange(from: string, to: string): string {
+  const parts = (iso: string) => {
+    const date = new Date(`${iso}T00:00:00Z`);
+    return { day: date.getUTCDate(), month: date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }) };
+  };
+  const [a, b] = [parts(from), parts(to)];
+  if (from === to) return `${a.day} ${a.month}`;
+  return from.slice(0, 7) === to.slice(0, 7)
+    ? `${a.day} to ${b.day} ${b.month}`
+    : `${a.day} ${a.month} to ${b.day} ${b.month}`;
+}
+
 // Timestamps (submitted, handed over, settled) in this machine's local time, in the same
 // "19 Nov 2026, 18:48" style everywhere instead of the browser's default locale.
 export function formatDateTime(value: Date): string {

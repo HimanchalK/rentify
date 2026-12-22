@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ItemPhoto } from "@/components/items/item-photo";
 import { Page, PageHeader } from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -27,8 +28,9 @@ export default async function MyListingsPage() {
           {items.map((item) => (
             <Card key={item.id} className="py-0 transition-shadow duration-200 ease-out hover:shadow-md hover:shadow-black/5">
               <CardContent className="flex items-center gap-4 p-4 sm:p-5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image ?? "/placeholder.svg"} alt="" className="size-16 shrink-0 sm:size-20 rounded-md bg-muted object-cover" />
+                <div className="size-16 shrink-0 overflow-hidden rounded-xl sm:size-20">
+                  <ItemPhoto src={item.image} categoryName={item.categoryName} alt="" small />
+                </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={`/items/${item.id}`} className="min-w-0 font-medium break-words hover:underline">{item.title}</Link>
