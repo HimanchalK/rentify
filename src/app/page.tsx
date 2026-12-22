@@ -3,11 +3,12 @@ import { Page, Section } from "@/components/layout/page";
 import { buttonVariants } from "@/components/ui/button";
 import { ItemCard } from "@/components/items/item-card";
 import { searchItems } from "@/db/queries/items";
+import { getCurrentUser } from "@/lib/auth/session";
 import { EmptyState } from "@/components/layout/empty-state";
 
 // The landing page: what Rentify is, and the newest active listings.
 export default async function Home() {
-  const { items } = await searchItems({});
+  const [{ items }, user] = await Promise.all([searchItems({}), getCurrentUser()]);
   const newest = items.slice(0, 4);
 
   return (
@@ -22,9 +23,11 @@ export default async function Home() {
           <Link href="/items" className={buttonVariants({ size: "lg" })}>
             Browse items
           </Link>
-          <Link href="/items/new" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            List an item
-          </Link>
+          {user?.role !== "admin" && (
+            <Link href="/items/new" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              List an item
+            </Link>
+          )}
         </div>
       </section>
 

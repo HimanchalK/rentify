@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 191 tests against rentify_test
+pnpm test                          # 7. 192 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -1429,9 +1429,9 @@ working until it expires. That's why we chose a sessions table.)
 | Browse, search, view item | ✔ | ✔ | ✔ | ✔ (also own inactive items) | ✔ | ✔ | public pages; inactive item 404 for non-owners |
 | Register / log in | ✔ | n/a | n/a | n/a | n/a | n/a | login/register pages redirect home if already logged in |
 | Submit ID for verification | ✗ | ✔ (one pending) | already verified | | | | `requireUser`, partial unique index |
-| List a new item | ✗ | ✗ → sent to verify | ✔ | | | ✔ (seed admin is verified) | `requireVerified` |
+| List a new item | ✗ | ✗ → sent to verify | ✔ | | | ✗ → sent to `/admin` | `requireVerified` |
 | Edit / deactivate / delete item | ✗ | | ✗ (not theirs) | ✔ (delete only with 0 bookings) | | ✗ | `requireUser` + `owner_id` in WHERE; RESTRICT FK |
-| Request a booking | ✗ | ✗ → sent to verify | ✔ (not own item) | ✗ own item | | ✔ technically | `requireVerified` + `owner_id <> $2` in INSERT |
+| Request a booking | ✗ | ✗ → sent to verify | ✔ (not own item) | ✗ own item | | ✗ → sent to `/admin` | `requireVerified` + `owner_id <> $2` in INSERT |
 | Approve / reject / hand over / settle | ✗ | | | ✔ | ✗ | ✗ | `requireUser` + `i.owner_id = $2` + status in WHERE |
 | Cancel booking | ✗ | | | ✔ if approved | ✔ if pending/approved | ✗ | `cancelBookingAsParticipant` WHERE |
 | View booking detail | ✗ | | | ✔ | ✔ | ✗ (404) | `findBookingForParticipant` |
@@ -1439,9 +1439,8 @@ working until it expires. That's why we chose a sessions table.)
 | Admin overview, verifications | ✗ | ✗ (404) | ✗ (404) | | | ✔ | `requireRole("admin")` |
 | View an ID document | ✗ (404) | ✗ (404) | ✗ (404) | | | ✔ | route checks `role === "admin"` |
 
-(Note: the seeded admin has `is_verified = true`, so the server would let the admin list or
-book. The navbar and avatar menu don't show those links to admins, but Home and Browse still
-have a "List an item" button. A small gap; see section 16.)
+(Admins manage the site, they don't trade on it. `requireVerified()` checks the role first and
+sends an admin to `/admin`, so listing and booking are refused on the server, not just hidden.)
 
 ---
 
@@ -1598,7 +1597,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **191 tests in 26 files, all passing** (run on 22 Dec 2026).
+- **Numbers today:** **192 tests in 26 files, all passing** (run on 22 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as
@@ -1621,7 +1620,7 @@ actions redirect with `?ok=...` or `?error=...` in the URL.
 | `tests/db/reviews.test.ts` | 10 | BR-13 rules, BR-14 averages, owner summary, admin counts, overdue report. |
 | `tests/db/verifications.test.ts` | 8 | submit, approve (user verified in same transaction), reject with note, no double review. |
 | `tests/db/users.test.ts`, `sessions.test.ts` | 5 + 5 | create user (lower-cased email, no hash returned); session lookup, expiry, deletion. |
-| `tests/lib/*.test.ts` | 77 total | photo crop maths, password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
+| `tests/lib/*.test.ts` | 78 total | photo crop maths, password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
 | `tests/db/connection.test.ts` | 1 | connected to the test DB. |
 
 **Rule we followed** (`AGENTS.md`): write the failing test first for database and service
@@ -1772,9 +1771,6 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 - There is no way to remove a single photo: uploading while editing replaces all of them.
 - `.env.example` (mentioned in the spec, NFR-9) and `docs/ai-usage.md` (in the tracker)
   don't exist.
-- Admin is verified in the seed, so the server lets the admin list and book. The navbar hides
-  the owner pages from admins, so an admin with a listing has to open `/dashboard` by hand to
-  approve a request.
 - Payments are simulated (deposits are only numbers in the database).
 - No login rate-limiting, no session cleanup, no password reset or email verification.
 - Item prices are validated as JavaScript numbers (`z.coerce.number`), while refunds are
@@ -1905,6 +1901,8 @@ auth and UI direction came from short team discussions.
   it as a JPG, put it back in the form with `DataTransfer`. The server is unchanged.
 - **Why check files on the server if the browser already prepared them?** Browser code can be
   skipped, so it is only a convenience. The server check is the real one.
+- **Can an admin list or book?** No. `requireVerified()` sends admins to `/admin`; the person
+  who checks the IDs should not also trade on the site.
 - **What stops a double click on Approve?** The button is disabled while its form is sending
   (`useFormStatus`). Even without that, `WHERE status = 'pending'` lets only the first one work.
 - **How does the navbar badge get its number?** `countPendingForOwner()` for owners,

@@ -112,6 +112,8 @@ export default async function ItemDetailPage({
                 <div className="border-t pt-4">
                   <Link href="/login" className={buttonVariants({ className: "w-full" })}>Log in to request this item</Link>
                 </div>
+              ) : user.role === "admin" ? (
+                <p className="border-t pt-4 text-sm text-muted-foreground">Admins manage the site and cannot request items.</p>
               ) : !user.isVerified ? (
                 <div className="space-y-2 border-t pt-4">
                   <Link href="/profile/verify" className={buttonVariants({ className: "w-full" })}>Verify your account</Link>

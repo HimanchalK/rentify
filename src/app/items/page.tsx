@@ -4,6 +4,7 @@ import { ItemFilters } from "@/components/items/item-filters";
 import { Page, PageHeader } from "@/components/layout/page";
 import { buttonVariants } from "@/components/ui/button";
 import { listCategories, listCities, searchItems } from "@/db/queries/items";
+import { getCurrentUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/dates";
 import { formatRs } from "@/lib/money";
 import { searchSchema } from "@/lib/validation/item";
@@ -17,10 +18,11 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
   const raw = await searchParams;
   // Bad values in the URL are dropped rather than rejected, so a broken link still works.
   const filters = searchSchema.parse(raw);
-  const [categories, cities, { items, total, page, pageCount }] = await Promise.all([
+  const [categories, cities, { items, total, page, pageCount }, user] = await Promise.all([
     listCategories(),
     listCities(),
     searchItems(filters),
+    getCurrentUser(),
   ]);
 
   // A link to this search with some filters left out (and page 1 unless one is given).
@@ -51,7 +53,7 @@ export default async function BrowseItemsPage({ searchParams }: { searchParams: 
     <Page className="gap-6">
       <PageHeader
         title="Browse items"
-        action={<Link href="/items/new" className={buttonVariants({ variant: "outline" })}>List an item</Link>}
+        action={user?.role !== "admin" && <Link href="/items/new" className={buttonVariants({ variant: "outline" })}>List an item</Link>}
       />
 
       <ItemFilters categories={categories} cities={cities} values={filters} />

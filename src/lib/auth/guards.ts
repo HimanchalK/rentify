@@ -20,6 +20,7 @@ export async function requireRole(role: UserRole): Promise<User> {
 // For actions that need a verified account (listing and booking items).
 export async function requireVerified(): Promise<User> {
   const user = await requireUser();
+  if (user.role === "admin") redirect("/admin"); // admins manage the site, they do not trade on it
   if (!user.isVerified) redirect("/profile/verify?required=1");
   return user;
 }

@@ -12,6 +12,8 @@ vi.mock("@/lib/auth/session", () => ({
   startSession: vi.fn(),
 }));
 
+import { requestBookingAction } from "@/app/bookings/actions";
+import { createItemAction } from "@/app/items/actions";
 import { loginAction } from "@/app/(auth)/login/actions";
 import { createUser } from "@/db/queries/users";
 import { hashPassword } from "@/lib/auth/password";
@@ -66,6 +68,12 @@ describe("guards (BR-1, AUTH-3)", () => {
   it("lets a verified user through", async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(user({ isVerified: true }));
     await expect(requireVerified()).resolves.toMatchObject({ id: "1" });
+  });
+
+  it("keeps admins out of listing and booking, even if the UI was bypassed", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(user({ role: "admin", isVerified: true }));
+    await expect(createItemAction({}, form({}))).rejects.toThrow("REDIRECT /admin");
+    await expect(requestBookingAction({}, form({}))).rejects.toThrow("REDIRECT /admin");
   });
 
   it("sends a visitor to the login page", async () => {

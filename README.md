@@ -132,7 +132,7 @@ Open http://localhost:3000.
 ### 7. (Optional) Check everything works
 
 ```bash
-pnpm test        # 191 tests against rentify_test
+pnpm test        # 192 tests against rentify_test
 pnpm typecheck
 ```
 
@@ -147,7 +147,7 @@ Every account's password is `demo1234`.
 | `nisha@rentify.test` | Unverified user (has a pending verification) |
 
 A short demo: register a new account, submit an ID at *Verify account*, approve it as the
-admin, list an item with a photo, request it from another account, then approve, hand
+admin, log back in as that user and list an item with a photo, request it from another account, then approve, hand
 over and settle the return from the owner's *Dashboard*, and finally review each other on
 the booking's *Details* page.
 

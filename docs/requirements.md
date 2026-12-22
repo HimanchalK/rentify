@@ -20,7 +20,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 | Visitor | Not logged in. Can browse and view items. |
 | User | Registered account. Can be both owner (lists items) and renter (books items). |
 | Verified user | A user whose ID verification was approved. Required to list items or request bookings. |
-| Admin | Reviews verification requests. Created through seed data, not through registration. |
+| Admin | Reviews verification requests and sees site-wide overviews. Cannot list items or request bookings. Created through seed data, not through registration. |
 
 **Owner** and **renter** are roles a user plays within a booking, not account types. A user cannot book their own item.
 
@@ -248,3 +248,4 @@ Must be covered by tests (P0):
 | 2026-11-02 | Password hashing decided: bcrypt (`bcryptjs`). Removed the resolved open question. |
 | 2026-11-03 | Testing scope reduced to a small Vitest suite. Scripts are plain `.mjs` files run with `node`. |
 | 2026-11-09 | `001_init.sql` written. BR-15 tightened to match the schema: items with any bookings cannot be deleted. |
+| 2026-12-22 | Role clarified: admins only manage the site, they cannot list items or request bookings. |
