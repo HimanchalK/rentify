@@ -33,7 +33,7 @@ export type PendingVerification = VerificationRequest & {
   userFullName: string;
   userEmail: string;
 };
-// Append these to src/types/models.ts
+
 export type Condition = "new" | "like_new" | "good" | "fair";
 
 export type Category = { id: string; name: string };
@@ -86,7 +86,7 @@ export type OwnerItem = {
   bookingCount: number;
   pendingCount: number;
 };
-// Append these to src/types/models.ts
+
 export type BookingStatus =
   | "pending"
   | "approved"

@@ -43,14 +43,13 @@ export function PageHeader({ title, description, action, back }: {
 }
 
 // A titled part of a page. `badge` sits next to the title, e.g. a CountBadge.
-export function Section({ title, badge, className, children }: {
+export function Section({ title, badge, children }: {
   title: string;
   badge?: React.ReactNode;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("space-y-4", className)}>
+    <section className="space-y-4">
       <h2 className="flex items-center gap-2.5 font-heading text-section font-bold tracking-[-0.025em]">
         {title}
         {badge}

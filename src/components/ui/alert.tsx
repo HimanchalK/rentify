@@ -9,14 +9,13 @@ const TONES = {
 // A notice that stays on the page, for something that is still true, e.g. "this listing is
 // deactivated". For something that just happened, show a toast instead.
 // Errors get role="alert", so a screen reader reads them out as soon as they appear.
-export function Alert({ tone = "info", className, children }: {
+export function Alert({ tone = "info", children }: {
   tone?: keyof typeof TONES;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
     <p role={tone === "error" ? "alert" : "status"}
-       className={cn("animate-rise rounded-md border px-3.5 py-2.5 text-sm break-words", TONES[tone], className)}>
+       className={cn("animate-rise rounded-md border px-3.5 py-2.5 text-sm break-words", TONES[tone])}>
       {children}
     </p>
   );
