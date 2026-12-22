@@ -31,7 +31,7 @@ export function Badge({ tone = "neutral", dot = false, children }: {
 export function CountBadge({ count, label }: { count: number; label: string }) {
   if (count <= 0) return null;
   return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-semibold tabular-nums text-white dark:text-black">
+    <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-semibold tabular-nums text-white dark:text-black">
       {count > 99 ? "99+" : count}
       <span className="sr-only"> {label}</span>
     </span>

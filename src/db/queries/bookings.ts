@@ -226,3 +226,15 @@ export async function ownerSummary(ownerId: string): Promise<{ completedCount: n
   );
   return rows[0];
 }
+
+// How many requests are waiting for this owner's answer. Shown as a badge in the navbar.
+export async function countPendingForOwner(ownerId: string): Promise<number> {
+  const rows = await query<{ count: number }>(
+    `SELECT count(*)::int AS count
+     FROM bookings b
+     JOIN items i ON i.id = b.item_id
+     WHERE i.owner_id = $1 AND b.status = 'pending'`,
+    [ownerId]
+  );
+  return rows[0].count;
+}

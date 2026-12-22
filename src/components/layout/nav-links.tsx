@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { CountBadge } from "@/components/ui/badge";
 import { usePathname } from "next/navigation";
 
-export type NavLink = { href: string; label: string };
+// `count` is how many things are waiting there; `countLabel` says what they are.
+export type NavLink = { href: string; label: string; count?: number; countLabel?: string };
 
 // The only client part of the navbar: it needs the current URL to mark the active link.
 // The server navbar decides which links this user gets and passes them in.
@@ -22,9 +24,10 @@ export function NavLinks({ links }: { links: NavLink[] }) {
           <Link
             href={link.href}
             aria-current={link.href === active ? "page" : undefined}
-            className="rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:bg-accent"
+            className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:bg-accent"
           >
             {link.label}
+            <CountBadge count={link.count ?? 0} label={link.countLabel ?? "waiting"} />
           </Link>
         </li>
       ))}
