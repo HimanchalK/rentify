@@ -2,7 +2,7 @@ import "server-only";
 import { db as defaultDb, query, type Db } from "@/db";
 import { FIRST_IMAGE } from "@/db/queries/items";
 import { todayISO } from "@/lib/dates";
-import type { BookingDetail } from "@/types/models";
+import type { BookingDetail, BookingWithContacts } from "@/types/models";
 
 const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
   to_char(b.start_date, 'YYYY-MM-DD') AS "startDate",
@@ -19,6 +19,14 @@ const JOINED_COLUMNS = `${BOOKING_COLUMNS},
   d.amount AS "depositAmount", d.status AS "depositStatus",
   d.refunded_amount AS "depositRefunded", d.reason AS "depositReason",
   d.settled_at AS "depositSettledAt"`;
+
+// BR-19: contact details leave the database only while the two sides need to meet. Any other
+// status gives NULL, so a page cannot show them by mistake. Only the detail page asks for them.
+const CONTACT_COLUMNS = `
+  CASE WHEN b.status IN ('approved', 'active') THEN owner.email  END AS "ownerEmail",
+  CASE WHEN b.status IN ('approved', 'active') THEN owner.phone  END AS "ownerPhone",
+  CASE WHEN b.status IN ('approved', 'active') THEN renter.email END AS "renterEmail",
+  CASE WHEN b.status IN ('approved', 'active') THEN renter.phone END AS "renterPhone"`;
 
 const JOINS = `FROM bookings b
   JOIN items i      ON i.id = b.item_id
@@ -215,9 +223,9 @@ export async function rejectOverlappingPending(
 export async function findBookingForParticipant(
   bookingId: string,
   userId: string
-): Promise<BookingDetail | null> {
-  const rows = await query<BookingDetail>(
-    `SELECT ${JOINED_COLUMNS} ${JOINS}
+): Promise<BookingWithContacts | null> {
+  const rows = await query<BookingWithContacts>(
+    `SELECT ${JOINED_COLUMNS}, ${CONTACT_COLUMNS} ${JOINS}
      WHERE b.id = $1 AND (b.renter_id = $2 OR i.owner_id = $2)`,
     [bookingId, userId]
   );

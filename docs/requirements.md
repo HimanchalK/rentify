@@ -46,6 +46,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 | BR-16 | "Overdue" is derived: a booking is overdue when its status is `active` and its end date is before today. It is not a stored status. |
 | BR-17 | "Expired" is derived too: a request is expired when it is still `pending` and its start date is before today. It cannot be approved, and is shown under past bookings. |
 | BR-18 | A renter cannot have two `pending` requests for the same item with overlapping dates. This is enforced by the database. |
+| BR-19 | While a booking is `approved` or `active`, its renter and the item's owner see each other's phone (if given) and email on the booking page. Nobody else does, and not at any other status. |
 
 ## 4. Functional requirements
 
@@ -241,7 +242,6 @@ Must be covered by tests (P0):
 ## 9. Open questions
 
 - Exact list of categories to seed.
-- Whether to show the owner's phone number to the renter after approval (P2).
 
 ## 10. Change log
 

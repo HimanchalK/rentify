@@ -67,6 +67,10 @@ export default async function BookingDetailPage({
   ];
   if (booking.returnNote) rows.push(["Condition on return", booking.returnNote]);
 
+  // BR-19: the query gives an email only while the booking is approved or active.
+  const otherEmail = isOwner ? booking.renterEmail : booking.ownerEmail;
+  const otherPhone = isOwner ? booking.renterPhone : booking.ownerPhone;
+
   const deposit: Row[] = [];
   if (booking.depositStatus) {
     deposit.push(["Amount", formatRs(booking.depositAmount ?? 0)], ["Status", DEPOSIT_LABELS[booking.depositStatus]]);
@@ -87,6 +91,13 @@ export default async function BookingDetailPage({
       <FlashToast param="ok" tone="success" message={ok === "reviewed" ? "Thanks, your review is posted." : undefined} />
 
       <Details rows={rows} />
+
+      {otherEmail && (
+        <Section title={`Contact ${otherName}`}>
+          <p className="text-sm text-muted-foreground">Agree on when and where to meet for the hand-over and the return.</p>
+          <Details rows={[["Phone", otherPhone ?? "Not given"], ["Email", otherEmail]]} />
+        </Section>
+      )}
 
       <Section title="Security deposit">
         {deposit.length > 0 ? (

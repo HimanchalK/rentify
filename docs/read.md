@@ -1127,6 +1127,11 @@ deposit yet). Filtered by `b.renter_id = $1` or `i.owner_id = $1`. Dates are for
 with `to_char(b.start_date, 'YYYY-MM-DD')` so they arrive as plain strings, not
 JavaScript Date objects with time-zone shifts.
 
+**Contact details** (BR-19): `findBookingForParticipant` also selects phone and email, wrapped in
+`CASE WHEN b.status IN ('approved', 'active') THEN owner.email END`. For any other status the
+database returns NULL, so the page has nothing to leak. The lists never ask for them, and an
+outsider gets no row at all.
+
 **`ownerSummary`**: dashboard totals (DASH-2):
 ```sql
 SELECT count(*)::int AS "completedCount",

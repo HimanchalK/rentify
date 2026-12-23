@@ -314,6 +314,29 @@ describe("booking lists and clash check", () => {
     expect(await findBookingForParticipant(id, otherId)).toBeNull();
   });
 
+  it("shows contact details only while the booking is approved or active, and never to others (BR-19)", async () => {
+    const { ownerId, renterId, otherId, itemId } = await world();
+    await query("UPDATE users SET phone = '9800000001' WHERE id = $1", [ownerId]);
+    const { id } = await book(itemId, renterId, todayISO(), todayISO());
+    const none = { ownerEmail: null, ownerPhone: null, renterEmail: null, renterPhone: null };
+
+    expect(await findBookingForParticipant(id, renterId)).toMatchObject(none); // still pending
+
+    await approveBooking(id, ownerId);
+    const booking = await findBookingForParticipant(id, renterId);
+    expect(booking?.ownerPhone).toBe("9800000001");
+    expect(booking?.ownerEmail).toContain("@test.local");
+    expect(booking?.renterEmail).toContain("@test.local");
+    expect(booking?.renterPhone).toBeNull(); // optional when registering
+    expect(await findBookingForParticipant(id, otherId)).toBeNull();
+
+    await handOverBooking(id, ownerId);
+    expect((await findBookingForParticipant(id, renterId))?.ownerPhone).toBe("9800000001");
+
+    await query("UPDATE bookings SET status = 'completed' WHERE id = $1", [id]);
+    expect(await findBookingForParticipant(id, renterId)).toMatchObject(none);
+  });
+
   it("includes the item, the other party and the deposit in the list", async () => {
     const { ownerId, renterId, itemId } = await world();
     const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");

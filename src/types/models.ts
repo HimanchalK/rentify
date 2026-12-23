@@ -124,3 +124,11 @@ export type BookingDetail = Booking & {
   depositReason: string | null;
   depositSettledAt: Date | null;
 };
+
+// The booking page also shows how to reach the other person. Null unless approved or active.
+export type BookingWithContacts = BookingDetail & {
+  ownerEmail: string | null;
+  ownerPhone: string | null;
+  renterEmail: string | null;
+  renterPhone: string | null;
+};
