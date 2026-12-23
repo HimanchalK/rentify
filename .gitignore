@@ -46,6 +46,3 @@ next-env.d.ts
 
 # graphify knowledge graph (generated; rebuild with `graphify update .`)
 /graphify-out/
-
-# personal study notes (Mermaid flow diagrams)
-/docs/flows.md
