@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
+import { isDateClash } from "@/db/errors";
 import { countPendingForOwner, createBooking, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
 import { createItem, listItemsByOwner, setItemActive } from "@/db/queries/items";
 import { daysFromToday, todayISO } from "@/lib/dates";
@@ -40,6 +41,19 @@ describe("requesting a booking (BR-2)", () => {
     const { ownerId, itemId } = await world();
     expect(await createBooking({ itemId, renterId: ownerId, startDate: "2030-01-01", endDate: "2030-01-03", totalPrice: 900 })).toBeNull();
     expect(await listBookingsForOwner(ownerId)).toHaveLength(0);
+  });
+
+  it("refuses a second request for the same or overlapping dates, until the first is cancelled (BR-18)", async () => {
+    const { renterId, otherId, itemId } = await world();
+    const { id: first } = await book(itemId, renterId, "2030-01-01", "2030-01-05");
+
+    await expect(book(itemId, renterId, "2030-01-01", "2030-01-05")).rejects.toSatisfy(isDateClash);
+    await expect(book(itemId, renterId, "2030-01-05", "2030-01-08")).rejects.toSatisfy(isDateClash);
+    expect(await book(itemId, renterId, "2030-01-06", "2030-01-08")).not.toBeNull(); // other dates
+    expect(await book(itemId, otherId, "2030-01-01", "2030-01-05")).not.toBeNull(); // another renter
+
+    await cancelBooking(first, renterId);
+    expect(await book(itemId, renterId, "2030-01-01", "2030-01-05")).not.toBeNull();
   });
 
   it("refuses a request for a deactivated item", async () => {

@@ -45,6 +45,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 | BR-15 | An item that has any bookings cannot be deleted (the foreign key uses `ON DELETE RESTRICT` to keep booking history). The owner can deactivate it instead (hidden from browsing). |
 | BR-16 | "Overdue" is derived: a booking is overdue when its status is `active` and its end date is before today. It is not a stored status. |
 | BR-17 | "Expired" is derived too: a request is expired when it is still `pending` and its start date is before today. It cannot be approved, and is shown under past bookings. |
+| BR-18 | A renter cannot have two `pending` requests for the same item with overlapping dates. This is enforced by the database. |
 
 ## 4. Functional requirements
 
@@ -188,7 +189,7 @@ Table names and key columns. Types, exact names and full constraints are defined
 | `categories` | id, name (unique) | Seeded |
 | `items` | id, owner_id (FK), category_id (FK), title, description, price_per_day, security_deposit, condition, city, is_active, created_at | price_per_day > 0, security_deposit >= 0 |
 | `item_images` | id, item_id (FK), image_path, position | Deleted with the item |
-| `bookings` | id, item_id (FK), renter_id (FK), start_date, end_date, total_price, security_deposit, status, created_at, decided_at, handed_over_at, returned_at, return_note | CHECK end_date >= start_date; **exclusion constraint** on (item_id, daterange(start_date, end_date, '[]')) where status in (`approved`, `active`) |
+| `bookings` | id, item_id (FK), renter_id (FK), start_date, end_date, total_price, security_deposit, status, created_at, decided_at, handed_over_at, returned_at, return_note | CHECK end_date >= start_date; **exclusion constraint** on (item_id, daterange(start_date, end_date, '[]')) where status in (`approved`, `active`); a second one on (item_id, renter_id, dates) where status is `pending` |
 | `deposits` | id, booking_id (FK, unique), amount, status, refunded_amount, reason, created_at, settled_at | CHECK refunded_amount between 0 and amount |
 | `reviews` | id, booking_id (FK), reviewer_id (FK), reviewee_id (FK), rating, comment, created_at | UNIQUE (booking_id, reviewer_id); CHECK rating between 1 and 5 |
 

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { isUniqueViolation } from "@/db/errors";
+import { isDateClash, isUniqueViolation } from "@/db/errors";
 import { createBooking, hasClashingBooking } from "@/db/queries/bookings";
 import { findItemById } from "@/db/queries/items";
 import { createReview } from "@/db/queries/reviews";
@@ -36,13 +36,22 @@ export async function requestBookingAction(_prev: FormState, formData: FormData)
 
   // BR-4: the price is worked out now and stored on the booking.
   // BR-2 is checked again by the INSERT itself, in case the item changed in the meantime.
-  const created = await createBooking({
-    itemId,
-    renterId: user.id,
-    startDate,
-    endDate,
-    totalPrice: totalPrice(item.pricePerDay, startDate, endDate),
-  });
+  let created;
+  try {
+    created = await createBooking({
+      itemId,
+      renterId: user.id,
+      startDate,
+      endDate,
+      totalPrice: totalPrice(item.pricePerDay, startDate, endDate),
+    });
+  } catch (err) {
+    // BR-18: the database refuses a second waiting request for overlapping dates.
+    if (isDateClash(err)) {
+      return { error: "You already asked for this item on these dates. Cancel that request first to change it.", values };
+    }
+    throw err;
+  }
   if (!created) return { error: "That item is not available.", values };
 
   revalidatePath("/bookings");

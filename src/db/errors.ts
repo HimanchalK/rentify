@@ -12,5 +12,6 @@ export const isDeleteBlocked = (err: unknown) => hasCode(err, "23503", "23001");
 // 23514 = a CHECK constraint refused the row (for example a refund larger than the deposit).
 export const isCheckViolation = (err: unknown) => hasCode(err, "23514");
 
-// 23P01 = the exclusion constraint refused overlapping dates for the same item (BR-6).
+// 23P01 = an exclusion constraint refused overlapping dates. When approving, that is another
+// approved booking (BR-6); when requesting, it is the renter's own earlier request (BR-18).
 export const isDateClash = (err: unknown) => hasCode(err, "23P01");

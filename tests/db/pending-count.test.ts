@@ -9,7 +9,7 @@ it("counts only pending requests, and only on the owner's own items", async () =
   const mine = await createScenario();
   const other = await createScenario();
   await createBooking(mine.itemId, mine.renterId, "2030-01-01", "2030-01-03", "pending");
-  await createBooking(mine.itemId, mine.renterId, "2030-01-02", "2030-01-04", "pending");
+  await createBooking(mine.itemId, mine.renterId, "2030-01-05", "2030-01-06", "pending");
   await createBooking(mine.itemId, mine.renterId, "2030-02-01", "2030-02-03", "approved");
   await createBooking(other.itemId, other.renterId, "2030-01-01", "2030-01-03", "pending");
 

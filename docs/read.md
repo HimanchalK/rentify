@@ -279,7 +279,8 @@ Page / Component  →  Server Action  →  Service (only if multi-step)  →  Qu
 ## 6. Database deep dive
 
 Everything here is in `db/migrations/`: `001_init.sql` made the tables, and later files change
-them one step at a time (`002` added the deposit to bookings). A migration that already ran is
+them one step at a time (`002` added the deposit to bookings,
+`003` stops duplicate requests). A migration that already ran is
 never edited, because `pnpm migrate` skips it.
 
 ### 6.1 Common choices in every table
@@ -442,6 +443,16 @@ approved or active."
 
 Why a plain UNIQUE or CHECK cannot do this: UNIQUE only compares equal values; CHECK only
 sees one row. Overlap is a comparison between *rows*, which is exactly what EXCLUDE is for.
+
+**A second exclusion constraint** (`003_no_duplicate_requests.sql`, BR-18) stops one renter from
+sending the same request again and again:
+```sql
+EXCLUDE USING gist (
+  item_id WITH =, renter_id WITH =, daterange(start_date, end_date, '[]') WITH &&
+) WHERE (status = 'pending')
+```
+Same idea with `renter_id` added, and only for pending rows. *Different* renters may still ask for
+the same dates (BR-7). The action turns 23P01 into "You already asked for this item on these dates".
 
 - Indexes: `bookings_item_status_idx (item_id, status)` (most booking lookups filter by
   item and status), `bookings_renter_id_idx (renter_id)`.
