@@ -1532,14 +1532,19 @@ either the clean data, or `failed`: the error for each field plus what was typed
 can be filled in again. `keep` lists the fields to give back; passwords are never in it. Login
 calls `safeParse` itself, because it shows one general message. The schemas:
 - `auth.ts`: register/login (email format, password 8 chars to 72 bytes, phone pattern).
-- `item.ts`: title 3–120, description ≤ 2000, category id digits, price > 0, deposit
-  ≥ 0, condition enum, city 2–80; `searchSchema` for URL filters (forgiving).
-- `booking.ts`: dates `YYYY-MM-DD`, end ≥ start, start not in the past (BR-3); refund as
+- `item.ts`: title 3–120, description ≤ 2000, category id digits, price Rs 1 to 1,000,000,
+  deposit ≥ 0, both with at most 2 decimals, condition enum, city 2–80; `searchSchema` for URL filters (forgiving).
+- `booking.ts`: real calendar dates (`z.iso.date()`, so 30 February is refused), end ≥ start, at
+  most 90 days, start not in the past (BR-3); refund as
   a string matching `^\d{1,8}(\.\d{1,2})?$`; note 3–500 chars.
 - `review.ts`: rating integer 1–5, comment ≤ 1000.
 - `verification.ts`: document type enum, rejection note 3–500.
 - `id.ts`: ids are `^\d{1,18}$`. `idSchema` is used by the buttons that only send an id and by
   pages with an id in the URL; `idWithMessage("...")` is the same rule with its own message.
+
+The price cap and the 90 days belong together: 1,000,000 × 90 = 90,000,000, which fits
+`total_price numeric(10,2)` (up to 99,999,999.99). With only the 90-day rule, the old price limit of
+9,999,999 would still overflow.
 
 Defence in depth: most rules are *also* in the database (CHECKs), so bypassing the form
 still fails.

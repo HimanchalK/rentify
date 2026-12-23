@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/components/ui/use-form-action";
 import { Input, inputClassName, textareaClassName } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
-import { CONDITIONS, CONDITION_LABELS } from "@/lib/validation/item";
+import { CONDITIONS, CONDITION_LABELS, MAX_PRICE_PER_DAY } from "@/lib/validation/item";
 import type { Category, ItemDetail } from "@/types/models";
 import type { FormState } from "@/types/forms";
 
@@ -64,12 +64,12 @@ export function ItemForm({ action, categories, item, submitLabel }: Props) {
         </Field>
 
         <Field id="pricePerDay" label="Price per day (Rs)" error={errors.pricePerDay}>
-          <Input id="pricePerDay" name="pricePerDay" type="number" min="1" step="1" required
+          <Input id="pricePerDay" name="pricePerDay" type="number" min="1" max={MAX_PRICE_PER_DAY} step="0.01" required
                  defaultValue={value("pricePerDay", item?.pricePerDay)} />
         </Field>
 
         <Field id="securityDeposit" label="Security deposit (Rs)" error={errors.securityDeposit}>
-          <Input id="securityDeposit" name="securityDeposit" type="number" min="0" step="1" required
+          <Input id="securityDeposit" name="securityDeposit" type="number" min="0" step="0.01" required
                  defaultValue={value("securityDeposit", item?.securityDeposit)} />
         </Field>
       </div>

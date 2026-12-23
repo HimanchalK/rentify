@@ -30,7 +30,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 |---|---|
 | BR-1 | Only verified users can list items or request bookings. |
 | BR-2 | A user cannot request a booking for their own item. |
-| BR-3 | A booking has a start date and an end date, both inclusive. End date must be on or after the start date. Start date cannot be in the past when the request is made. |
+| BR-3 | A booking has a start date and an end date, both inclusive. End date must be on or after the start date. Start date cannot be in the past when the request is made. A booking can be at most 90 days. |
 | BR-4 | Total price = (number of days) x (item price per day). It is stored on the booking at request time and does not change if the item price changes later. |
 | BR-5 | The item's security deposit is stored on the booking at request time, like the price, and copied to the deposit record when the booking is approved. Later changes to the item do not affect it. |
 | BR-6 | Two bookings with status `approved` or `active` for the same item cannot overlap in dates. This is enforced by the database. |
@@ -91,7 +91,7 @@ Each requirement has a user story and acceptance criteria (AC). Every AC should 
 
 **ITEM-1 (P0): Create listing.** As a verified user, I want to list an item.
 - AC: Fields: title, description, category, price per day, security deposit, condition, city.
-- AC: Price per day is greater than 0. Security deposit is 0 or more.
+- AC: Price per day is Rs 1 to Rs 1,000,000. Security deposit is 0 or more. Both have at most 2 decimals.
 - AC: At least one image can be uploaded (type and size checked), up to 4.
 - AC: The item is created with `owner_id` set to the current user and `is_active = true`.
 

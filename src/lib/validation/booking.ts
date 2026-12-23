@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { todayISO } from "@/lib/dates";
+import { countDays, todayISO } from "@/lib/dates";
 import { idWithMessage } from "@/lib/validation/id";
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
+// z.iso.date() also checks the calendar, so 2027-02-30 is refused here and not by the database.
+const isoDate = z.iso.date("Choose a date");
+
+export const MAX_BOOKING_DAYS = 90;
 
 export const bookingRequestSchema = z
   .object({
@@ -10,10 +13,14 @@ export const bookingRequestSchema = z
     startDate: isoDate,
     endDate: isoDate,
   })
-  // BR-3: both dates inclusive, end on or after start, and no booking in the past.
+  // BR-3: both dates inclusive, end on or after start, at most 90 days, and not in the past.
   .refine((d) => d.endDate >= d.startDate, {
     path: ["endDate"],
     message: "The end date must be on or after the start date",
+  })
+  .refine((d) => countDays(d.startDate, d.endDate) <= MAX_BOOKING_DAYS, {
+    path: ["endDate"],
+    message: `A booking can be at most ${MAX_BOOKING_DAYS} days`,
   })
   .refine((d) => d.startDate >= todayISO(), {
     path: ["startDate"],

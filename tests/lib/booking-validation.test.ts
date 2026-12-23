@@ -28,6 +28,17 @@ describe("bookingRequestSchema (BR-3)", () => {
     if (!result.success) expect(result.error.issues[0].path).toEqual(["startDate"]);
   });
 
+  it("rejects dates that look right but do not exist", () => {
+    expect(bookingRequestSchema.safeParse({ ...valid, startDate: "2027-02-30", endDate: "2027-03-02" }).success).toBe(false);
+  });
+
+  it("allows at most 90 days, counting both ends", () => {
+    expect(bookingRequestSchema.safeParse({ ...valid, startDate: future(1), endDate: future(90) }).success).toBe(true);
+    const result = bookingRequestSchema.safeParse({ ...valid, startDate: future(1), endDate: future(91) });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.issues[0].path).toEqual(["endDate"]);
+  });
+
   it("rejects malformed dates and a non-numeric item id", () => {
     expect(bookingRequestSchema.safeParse({ ...valid, startDate: "01/12/2026" }).success).toBe(false);
     expect(bookingRequestSchema.safeParse({ ...valid, itemId: "5 OR 1=1" }).success).toBe(false);

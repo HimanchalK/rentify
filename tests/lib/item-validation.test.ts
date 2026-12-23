@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { itemSchema, searchSchema } from "@/lib/validation/item";
+import { MAX_BOOKING_DAYS } from "@/lib/validation/booking";
+import { itemSchema, MAX_PRICE_PER_DAY, searchSchema } from "@/lib/validation/item";
 
 const valid = {
   title: "Bosch Drill",
@@ -26,6 +27,24 @@ describe("itemSchema", () => {
     expect(itemSchema.safeParse({ ...valid, pricePerDay: "-5" }).success).toBe(false);
     expect(itemSchema.safeParse({ ...valid, securityDeposit: "0" }).success).toBe(true);
     expect(itemSchema.safeParse({ ...valid, securityDeposit: "-1" }).success).toBe(false);
+  });
+
+  it("allows at most 2 decimals, so the database never rounds a price to 0", () => {
+    expect(itemSchema.safeParse({ ...valid, pricePerDay: "0.001" }).success).toBe(false);
+    expect(itemSchema.safeParse({ ...valid, pricePerDay: "99.999" }).success).toBe(false);
+    expect(itemSchema.safeParse({ ...valid, pricePerDay: "99.99", securityDeposit: "1500.50" }).success).toBe(true);
+    expect(itemSchema.safeParse({ ...valid, securityDeposit: "0.001" }).success).toBe(false);
+  });
+
+  it("needs a price of at least 1", () => {
+    expect(itemSchema.safeParse({ ...valid, pricePerDay: "0.99" }).success).toBe(false);
+    expect(itemSchema.safeParse({ ...valid, pricePerDay: "1" }).success).toBe(true);
+  });
+
+  it("caps the price so the longest booking still fits numeric(10,2)", () => {
+    expect(itemSchema.safeParse({ ...valid, pricePerDay: String(MAX_PRICE_PER_DAY) }).success).toBe(true);
+    expect(itemSchema.safeParse({ ...valid, pricePerDay: String(MAX_PRICE_PER_DAY + 1) }).success).toBe(false);
+    expect(MAX_PRICE_PER_DAY * MAX_BOOKING_DAYS).toBeLessThan(99_999_999.99);
   });
 
   it("rejects a price that is not a number", () => {
@@ -62,6 +81,9 @@ describe("searchSchema", () => {
   it("keeps a valid date and ignores a malformed one", () => {
     expect(searchSchema.parse({ from: "2030-03-10" }).from).toBe("2030-03-10");
     expect(searchSchema.parse({ from: "10/03/2030" }).from).toBeUndefined();
+    // Right shape, but PostgreSQL has no such days, so they must not reach the query.
+    expect(searchSchema.parse({ from: "2027-02-30" }).from).toBeUndefined();
+    expect(searchSchema.parse({ from: "0000-01-01" }).from).toBeUndefined();
   });
 
   it("treats the empty boxes of a submitted form as 'no filter', not as 0", () => {
