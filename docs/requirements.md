@@ -64,6 +64,7 @@ Each requirement has a user story and acceptance criteria (AC). Every AC should 
 **AUTH-2 (P0): Login and logout.** As a user, I want to log in and out securely.
 - AC: Correct credentials create a session (row in `sessions`) and set an httpOnly cookie.
 - AC: Wrong email or wrong password shows the same generic error.
+- AC: 5 wrong passwords in a row lock that email for 15 minutes, whether or not it has an account.
 - AC: Logout deletes the session row and clears the cookie.
 - AC: Expired sessions are rejected.
 
@@ -186,6 +187,7 @@ Table names and key columns. Types, exact names and full constraints are defined
 |---|---|---|
 | `users` | id, full_name, email (unique), password_hash, phone, role, is_verified, created_at | role in (`user`, `admin`) |
 | `sessions` | id, user_id (FK), token_hash (unique), expires_at, created_at | Deleted when the user is deleted |
+| `login_attempts` | email (PK), failed_count, last_failed_at | Not linked to `users`, so unknown emails are counted too |
 | `verification_requests` | id, user_id (FK), document_type, document_path, status, admin_id (FK), admin_note, submitted_at, reviewed_at | status in (`pending`, `approved`, `rejected`) |
 | `categories` | id, name (unique) | Seeded |
 | `items` | id, owner_id (FK), category_id (FK), title, description, price_per_day, security_deposit, condition, city, is_active, created_at | price_per_day > 0, security_deposit >= 0 |

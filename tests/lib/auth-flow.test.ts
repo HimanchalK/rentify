@@ -15,6 +15,7 @@ vi.mock("@/lib/auth/session", () => ({
 import { requestBookingAction } from "@/app/bookings/actions";
 import { createItemAction } from "@/app/items/actions";
 import { loginAction } from "@/app/(auth)/login/actions";
+import { query } from "@/db";
 import { createUser } from "@/db/queries/users";
 import { hashPassword } from "@/lib/auth/password";
 import { requireRole, requireVerified } from "@/lib/auth/guards";
@@ -51,6 +52,35 @@ describe("login (AUTH-2)", () => {
     await expect(loginAction({}, form({ email: "sita@test.local", password: "correct-pass" })))
       .rejects.toThrow("REDIRECT /");
     expect(startSession).toHaveBeenCalledOnce();
+  });
+
+  const login = (email: string, password: string) => loginAction({}, form({ email, password }));
+  const failTimes = async (times: number, email: string) => {
+    for (let i = 0; i < times; i++) await login(email, "wrong-pass");
+  };
+
+  it("locks an email after 5 wrong passwords, even for the right one (AUTH-2)", async () => {
+    await failTimes(5, "sita@test.local");
+    expect((await login("SITA@test.local", "correct-pass")).error).toContain("Too many");
+    expect(startSession).not.toHaveBeenCalled();
+  });
+
+  it("locks an unknown email the same way, so the lock does not reveal who has an account", async () => {
+    await failTimes(5, "nobody@test.local");
+    expect((await login("nobody@test.local", "x")).error).toContain("Too many");
+  });
+
+  it("lets them in again after 15 minutes", async () => {
+    await failTimes(5, "sita@test.local");
+    await query("UPDATE login_attempts SET last_failed_at = now() - interval '16 minutes'");
+    await expect(login("sita@test.local", "correct-pass")).rejects.toThrow("REDIRECT /");
+  });
+
+  it("starts counting again after a successful login", async () => {
+    await failTimes(4, "sita@test.local");
+    await expect(login("sita@test.local", "correct-pass")).rejects.toThrow("REDIRECT /");
+    await failTimes(4, "sita@test.local");
+    await expect(login("sita@test.local", "correct-pass")).rejects.toThrow("REDIRECT /");
   });
 });
 

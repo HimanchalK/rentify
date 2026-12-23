@@ -280,7 +280,7 @@ Page / Component  →  Server Action  →  Service (only if multi-step)  →  Qu
 
 Everything here is in `db/migrations/`: `001_init.sql` made the tables, and later files change
 them one step at a time (`002` added the deposit to bookings,
-`003` stops duplicate requests). A migration that already ran is
+`003` stops duplicate requests, `004` counts failed logins). A migration that already ran is
 never edited, because `pnpm migrate` skips it.
 
 ### 6.1 Common choices in every table
@@ -456,6 +456,13 @@ the same dates (BR-7). The action turns 23P01 into "You already asked for this i
 
 - Indexes: `bookings_item_status_idx (item_id, status)` (most booking lookups filter by
   item and status), `bookings_renter_id_idx (renter_id)`.
+
+#### `login_attempts`
+Wrong passwords in a row, per email: `email` (PK), `failed_count`, `last_failed_at`. It has no foreign
+key to `users` on purpose: an email without an account is counted and locked the same way, so the lock
+message does not reveal who is registered. A successful login deletes the row.
+`recordFailedLogin` uses `INSERT ... ON CONFLICT (email) DO UPDATE`: add the row, or if it is already
+there, add 1 to it, in one statement.
 
 #### `deposits`
 One per approved booking.
@@ -1630,8 +1637,10 @@ sends it through the same `images` or `document` field as before.
 
 ### 11.5 Honest weaknesses (say these before the examiner finds them)
 
-- **No rate limiting** on login: someone could try many passwords. bcrypt slows each try,
-  but there's no lockout.
+- **The login lock is per email.** 5 wrong passwords lock that email for 15 minutes
+  (`login_attempts`), so someone can lock another person out on purpose, and one attacker can still
+  try one password on many emails. Limiting by IP address as well would help. Many requests sent at
+  the very same moment can also slip past the count.
 - **Expired sessions are never cleaned up** (ignored, not deleted). No "log out everywhere".
 - No email verification or password reset.
 - The browser makes a new copy of each photo, which drops hidden data such as GPS. The server
@@ -1872,7 +1881,7 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 - There is no way to remove a single photo: uploading while editing replaces all of them.
 - `docs/ai-usage.md` (in the tracker) doesn't exist.
 - Payments are simulated (deposits are only numbers in the database).
-- No login rate-limiting, no session cleanup, no password reset or email verification.
+- Login attempts are limited per email only (not per IP address), no session cleanup, no password reset or email verification.
 - Item prices are validated as JavaScript numbers (`z.coerce.number`), while refunds are
   validated as strings. Consistent string handling would be cleaner.
 - "Today" is always Nepal's date (`Asia/Kathmandu`); fine for a single-country app.
@@ -1882,7 +1891,7 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 ### What we'd add with more time
 Real payments (escrow), chat between owner and renter, email/SMS notifications, maps,
 calendar view of availability, a trigger or state table for status transitions, scheduled
-cleanup of expired sessions, rate limiting, password reset, image re-encoding on the server, more admin
+cleanup of expired sessions, login limits per IP address, password reset, image re-encoding on the server, more admin
 tools (suspend users, manage categories), and mobile polish.
 
 ---
