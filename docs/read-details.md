@@ -11,6 +11,7 @@ the examiner asks "show me".
 How to read it:
 - **Non-coders:** read sections 1, 2, 3, 6, 8, 9, 10, 11, 14, 15, 16 and the glossary first.
   Skim the SQL, but read the plain-English line under each query.
+- Each big section starts with an **In short** note. If that is clear, you can skim the rest.
 - **Everyone:** the database section (6) and the transactions section (8) are what a DBMS
   examiner cares about most.
 - Words in **bold** the first time are explained right there, and again in the glossary (section 18).
@@ -37,7 +38,7 @@ How to read it:
 16. Limitations and future work (including known bugs)
 17. Who did what
 18. Glossary
-19. Rapid-fire viva questions
+19. Viva questions, with the technical names
 
 ---
 
@@ -281,6 +282,9 @@ Page / Component  →  Server Action  →  Service (only if multi-step)  →  Qu
 ---
 
 ## 6. Database deep dive
+
+> **In short:** ten tables, each about one thing, linked to each other. The rules that matter most live in
+> the database itself, so it refuses bad data even if our website has a bug.
 
 Everything here is in `db/migrations/`: `001_init.sql` made the tables, and later files change
 them one step at a time (`002` added the deposit to bookings,
@@ -831,6 +835,9 @@ for the cancelled booking); 8 reviews. All passwords are the bcrypt hash of `dem
 
 ## 7. Queries explained
 
+> **In short:** every SQL statement in the project, with what it does in plain words. You don't need to memorise
+> them. Pick two or three (`createBooking`, `approveAsOwner`, `searchItems`) and be able to explain those.
+
 All in `src/db/queries/`. Every value is a `$n` **placeholder** (the value is sent to the
 database separately from the SQL text). Query helper: `query(text, params)` in
 `src/db/index.ts`. It uses the pool; inside a transaction the same function runs on that
@@ -1264,6 +1271,9 @@ badges always agree on "today".
 
 ## 8. Transactions and concurrency
 
+> **In short:** when several things must change together, either all of them happen or none. And when two people
+> click at the same moment, the database makes sure only one of them wins.
+
 **Transaction** = a group of queries that either all succeed or all fail. Analogy: a bank
 transfer: taking money from A and adding it to B must both happen, or neither.
 `BEGIN` starts it, `COMMIT` saves everything, `ROLLBACK` undoes everything since `BEGIN`.
@@ -1396,6 +1406,9 @@ happens at approval. The same renter asking twice is refused by `bookings_no_dup
 
 ## 9. Authentication (who are you?)
 
+> **In short:** how the site knows it's really you. Passwords are stored scrambled, and after logging in your
+> browser carries a random code that is valid for 7 days.
+
 ### 9.1 Register (`src/app/(auth)/register/actions.ts` → `registerAction`)
 
 1. Form fields: `fullName`, `email`, `phone` (optional), `password`, `confirmPassword`
@@ -1480,6 +1493,9 @@ working until it expires. That's why we chose a sessions table.)
 
 ## 10. Authorization and roles (what are you allowed to do?)
 
+> **In short:** knowing who you are isn't enough; we also check what you may do. The strongest check is in the
+> SQL itself: you can only change rows that belong to you.
+
 **Authentication** = proving who you are. **Authorization** = what you are allowed to do.
 
 ### 10.1 Three layers
@@ -1535,6 +1551,9 @@ sends an admin to `/admin`, so listing and booking are refused on the server, no
 ---
 
 ## 11. Security
+
+> **In short:** we never trust what comes from the browser. Everything is checked again on the server, and what
+> you type is never treated as SQL.
 
 ### 11.1 SQL injection prevention
 
@@ -2000,69 +2019,129 @@ auth and UI direction came from short team discussions.
 
 ---
 
-## 19. Rapid-fire viva questions (practice these out loud)
+## 19. Viva questions, with the technical names
 
-- **How do you prevent double booking?** Exclusion constraint `bookings_no_overlap` on
-  `(item_id WITH =, daterange(start,end,'[]') WITH &&) WHERE status IN ('approved','active')`,
-  needs `btree_gist`. Database-level, so it holds even with two simultaneous approvals.
-- **Why are overlapping pending requests allowed?** Only confirmed bookings block dates;
-  when one is approved, overlapping pending ones are auto-rejected in the same transaction.
-- **Show a transaction.** `approveBooking` in `src/services/booking-service.ts` or
-  `settleReturn` in `src/services/return-service.ts`.
-- **What happens if the refund is bigger than the deposit?** CHECK `deposits_refund_in_range`
-  fails (23514), the transaction rolls back, the booking stays active, owner sees a message.
-- **How are passwords stored?** bcrypt hash, cost 10, random salt; never plain text.
-- **How do sessions work?** 32 random bytes in an httpOnly cookie; only SHA-256 of it in
-  `sessions`; expires after 7 days; logout deletes the row.
-- **How do you stop SQL injection?** `$n` placeholders everywhere; search builds SQL shape
-  from fixed strings only. Show `searchItems`.
-- **Why no ORM?** Professor's rule, and so every query can be read and explained.
-- **Which normal form?** 3NF (effectively BCNF). `total_price` and `security_deposit` on
-  a booking are historical snapshots, not redundancy; `is_verified` is deliberate controlled redundancy.
-- **Why ON DELETE RESTRICT on bookings?** Keep rental history (BR-15); deactivate instead.
-- **What stops a user editing someone else's item?** `WHERE id = $1 AND owner_id = $2`.
-- **Is proxy.ts your security?** No, only a redirect when there's no cookie; guards and SQL
-  WHERE clauses are the real checks.
-- **Which AI tools? MCPs? Skills?** Claude Code (also with a free model plugged in), opencode
-  with free models, Claude/ChatGPT/DeepSeek/Kimi web chats; no MCPs; skills `break-ui` and
-  `emil-design-eng`.
-- **How did you review AI output?** Read every diff and query, ran tests (built to fail),
-  typecheck, fresh-seed click-throughs, two full demo runs; examples in section 14.4.
-- **What's overdue?** Status `active` and `end_date < today`, computed not stored (BR-16).
-- **How does photo cropping work?** In the browser: draw the chosen part on a `<canvas>`, save
-  it as a JPG, put it back in the form with `DataTransfer`. The server is unchanged.
-- **Why check files on the server if the browser already prepared them?** Browser code can be
-  skipped, so it is only a convenience. The server check is the real one.
-- **Can an admin list or book?** No. `requireVerified()` sends admins to `/admin`; the person
-  who checks the IDs should not also trade on the site.
-- **What stops a double click on Approve?** The button is disabled while its form is sending
-  (`useFormStatus`). Even without that, `WHERE status = 'pending'` lets only the first one work.
-- **How does the navbar badge get its number?** `countPendingForOwner()` for owners,
-  `getAdminCounts()` for admins, read on the server. It updates on a page load or after an
-  action, not live.
-- **How do the pop-up messages work?** The action redirects to a URL like `?ok=approved`. The page
-  looks that code up in its own list and gives the text to `<FlashToast>`, which shows the toast
-  and cleans the URL. The text never comes from the URL, so nobody can put their own message in
-  a link. Form errors come back from the action and are shown by `useFormAction`.
-- **How is the avatar menu made?** Base UI's `Menu` (keyboard and focus handling). Log out is
-  still a normal form that calls `logoutAction`.
-- **How does a form get its errors back?** `parseForm` checks it with Zod and returns the errors
-  and what was typed. `useFormAction` hands them to the form, and each `<Field>` shows its own.
-- **How do you recognise a database error?** By its PostgreSQL code, in `src/db/errors.ts`:
-  `isUniqueViolation`, `isDeleteBlocked`, `isCheckViolation`, `isDateClash`. The action or
-  service turns it into a normal message.
-- **Why is the deposit stored on the booking as well as the item?** The item holds what the owner asks
-  *now*; the booking holds what the renter agreed to. Before migration 002 the owner could raise it
-  after the request.
-- **What stops fake ratings?** Hand-over needs `start_date <= today`, and only completed bookings can
-  be reviewed. Two friends can still fake a rental that starts today; we say so in section 16.
-- **What if two overlapping requests are approved at the same moment?** `SELECT ... FOR UPDATE` on the
-  item makes the second wait. It then finds its request already rejected. Before that it was a
-  deadlock (40P01). The exclusion constraint still guarantees the dates.
-- **Why 90 days and Rs 1,000,000?** Together the highest total is Rs 90,000,000, which fits
-  `numeric(10,2)`.
-- **Why is `login_attempts` not a column on `users`?** Unknown emails must be locked the same way, or
-  the lock would tell an attacker which emails have accounts.
-- **Why `todayISO()` and not `current_date`?** `current_date` follows the database's time zone. The app
-  has one "today", always Nepal's.
-- **Weaknesses?** Section 16. Say them first.
+[`read.md`](read.md) has the full list in everyday words. These are the same ideas with the exact names
+from the code, plus a few questions about the website.
+
+### Database
+
+**How do you prevent double booking?**
+The database refuses it. The exclusion constraint `bookings_no_overlap` says that no two approved or active bookings may have
+the same item and overlapping dates: `(item_id WITH =, daterange(start_date, end_date, '[]') WITH &&) WHERE status IN
+('approved', 'active')`. It needs the `btree_gist` extension. Because the rule is in the database, it holds even when two
+approvals happen at the same moment.
+
+**Why may waiting requests overlap?**
+Because asking doesn't reserve anything. Only confirmed bookings block dates. When one request is approved, the others for
+overlapping dates are rejected automatically, in the same transaction.
+
+**Can you show a transaction?**
+Open `approveBooking` in `src/services/booking-service.ts` or `settleReturn` in `src/services/return-service.ts`. Point at
+`withTransaction` and explain that everything inside it happens together or not at all.
+
+**What happens if the refund is bigger than the deposit?**
+The CHECK `deposits_refund_in_range` refuses it with error 23514. The transaction rolls back, so the booking stays active, and
+the owner sees a message next to the refund field.
+
+**Which normal form are you in?**
+3NF, and effectively BCNF. `total_price` and `security_deposit` on a booking look like copies, but they are snapshots of what was
+agreed. `is_verified` is a small redundancy we chose on purpose.
+
+**Why ON DELETE RESTRICT on bookings?**
+To keep the rental history (BR-15). An item that was ever booked can't be deleted, only deactivated.
+
+**Why is the deposit stored on the booking as well as on the item?**
+The item holds what the owner asks *now*. The booking holds what the renter agreed to. Before migration 002, the owner could
+raise the deposit after the request.
+
+**What if two overlapping requests are approved at the same moment?**
+`SELECT ... FOR UPDATE` on the item makes the second approval wait. When its turn comes, its request has already been rejected.
+Without the lock this was a deadlock (40P01). The exclusion constraint is still what guarantees the dates.
+
+**What is overdue?**
+A booking with status `active` whose `end_date` is before today. We work it out each time and never store it (BR-16).
+
+**Why `todayISO()` and not `current_date`?**
+`current_date` follows the time zone of the database. We want one "today" everywhere, and that is always Nepal's.
+
+**Why 90 days and Rs 1,000,000?**
+Together they give a highest total of Rs 90,000,000, which fits in `numeric(10,2)`.
+
+**How do you recognise a database error?**
+Each kind has a code. `src/db/errors.ts` has a small function for each: `isUniqueViolation`, `isDeleteBlocked`,
+`isCheckViolation`, `isDateClash`. The action or service then turns it into a message people understand.
+
+**Why no ORM?**
+It was the professor's rule. It also means we can read and explain every query.
+
+### Login and security
+
+**How are passwords stored?**
+As a bcrypt hash with cost 10 and a random salt. Never as plain text.
+
+**How do sessions work?**
+At login we make 32 random bytes and put them in an httpOnly cookie. The `sessions` table only stores the SHA-256 hash of them.
+A session ends after 7 days, or when you log out, which deletes the row.
+
+**Why is `login_attempts` not a column on `users`?**
+Emails without an account must be locked in the same way. Otherwise the lock would show an attacker which emails have accounts.
+
+**How do you stop SQL injection?**
+Every value goes in through a `$n` placeholder. In the search, the shape of the query changes with the filters, but it is only put
+together from fixed pieces of our own text. `searchItems` is a good one to show.
+
+**What stops someone from editing another person's item?**
+The query itself: `WHERE id = $1 AND owner_id = $2`. If it isn't yours, no row matches.
+
+**Is `proxy.ts` your security?**
+No. It only redirects people who have no cookie. The real checks are the guards and the WHERE clauses.
+
+**Can an admin list or book?**
+No. `requireVerified()` sends admins to `/admin`. The person who checks the IDs shouldn't also trade on the site.
+
+**What stops fake ratings?**
+Only completed bookings can be reviewed, and a hand-over needs `start_date <= today`. It isn't perfect: two friends can still fake a
+rental that starts today (section 16).
+
+### The website
+
+**What stops a double click on Approve?**
+The button is switched off while its form is being sent (`useFormStatus`). Even without that, `WHERE status = 'pending'` lets
+only the first click work.
+
+**How does a form show its errors?**
+`parseForm` checks the form with Zod and returns the errors together with what was typed. `useFormAction` passes them to the form,
+and each `<Field>` shows its own error.
+
+**How do the pop-up messages work?**
+After an action, the page address ends in something like `?ok=approved`. The page looks up that word in its own list and gives the
+matching text to `<FlashToast>`, which shows it and cleans the address. The text itself never comes from the address, so nobody can put
+their own message in a link. Form errors come back from the action and are shown by `useFormAction`.
+
+**Where does the number in the menu come from?**
+`countPendingForOwner()` for owners and `getAdminCounts()` for admins. It is read on the server, so it updates when a page loads or
+after an action, not live.
+
+**How does photo cropping work?**
+In the browser. We draw the chosen part of the photo on a `<canvas>`, save that as a JPG, and put it back into the form with
+`DataTransfer`. The server didn't need any change for this.
+
+**Then why does the server check the photo again?**
+Because someone can skip our browser code. The check in the browser is for convenience, the one on the server is the real one.
+
+**How is the avatar menu made?**
+With Base UI's `Menu`, which handles the keyboard and focus for us. Log out is still a normal form that calls `logoutAction`.
+
+### How we worked
+
+**Which AI tools, MCPs and skills did you use?**
+Claude Code (also with a free model plugged in), opencode with free models, and the web chats of Claude, ChatGPT, DeepSeek and Kimi. No
+MCPs. Two skills for the design work: `break-ui` and `emil-design-eng`.
+
+**How did you check what the AI wrote?**
+We read every change and every query, ran tests that are built to fail when something breaks, ran the type check, clicked through the
+site on fresh demo data, and did two full demo runs. Section 14.4 has examples of mistakes we caught.
+
+**What are the weaknesses?**
+Section 16. Say them before you're asked.
