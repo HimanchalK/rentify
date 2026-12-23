@@ -120,11 +120,11 @@ The item is created with `owner_id` = Sonam and `is_active = true`, so it shows 
 filters and opens it. Pariskrit picks 1 Dec to 3 Dec. The app checks the dates, checks that Pariskrit is
 not the owner, checks that nobody already has those dates approved, and works out the price:
 3 days (both dates count) × price per day. A booking row is created with status `pending`
-and that `total_price` frozen in.
+and that `total_price` frozen in, together with the item's deposit at that moment.
 
 **4. Approving.** Sonam sees the request on `/dashboard` and clicks **Approve**. In one
 transaction: the booking becomes `approved`, a deposit row is created as `held` with the
-item's deposit amount copied in, and any *other* pending requests for overlapping dates on
+amount stored on the booking, and any *other* pending requests for overlapping dates on
 the same item are automatically `rejected`. If somebody else's booking for those dates was
 already approved, the database refuses and Sonam sees "dates already taken".
 
@@ -278,7 +278,9 @@ Page / Component  →  Server Action  →  Service (only if multi-step)  →  Qu
 
 ## 6. Database deep dive
 
-Everything here is in `db/migrations/001_init.sql`.
+Everything here is in `db/migrations/`: `001_init.sql` made the tables, and later files change
+them one step at a time (`002` added the deposit to bookings). A migration that already ran is
+never edited, because `pnpm migrate` skips it.
 
 ### 6.1 Common choices in every table
 
@@ -401,6 +403,7 @@ Fitness, Musical Instruments, Kitchen & Events.
 | `renter_id` | bigint | NOT NULL, FK → users, **ON DELETE RESTRICT** |
 | `start_date`, `end_date` | date | NOT NULL, both **inclusive** |
 | `total_price` | numeric(10,2) | NOT NULL, CHECK >= 0. Price **frozen at request time** (BR-4) |
+| `security_deposit` | numeric(10,2) | NOT NULL, CHECK >= 0. Deposit **frozen at request time** (BR-5) |
 | `status` | text | NOT NULL default `'pending'`, CHECK in (`pending`, `approved`, `rejected`, `cancelled`, `active`, `completed`) |
 | `created_at` | timestamptz | NOT NULL default now() |
 | `decided_at` | timestamptz | when approved/rejected/cancelled |
@@ -450,7 +453,7 @@ One per approved booking.
 |---|---|---|
 | `id` | bigint | PK |
 | `booking_id` | bigint | NOT NULL, **UNIQUE**, FK → bookings, **ON DELETE CASCADE** |
-| `amount` | numeric(10,2) | NOT NULL, CHECK >= 0, copied from the item at approval (BR-5) |
+| `amount` | numeric(10,2) | NOT NULL, CHECK >= 0, copied from the booking at approval (BR-5) |
 | `status` | text | NOT NULL default `'held'`, CHECK in (`held`, `refunded`, `partially_refunded`, `forfeited`) |
 | `refunded_amount` | numeric(10,2) | NOT NULL default 0 |
 | `reason` | text | why money was kept |
@@ -628,6 +631,7 @@ erDiagram
         date start_date
         date end_date
         numeric total_price
+        numeric security_deposit
         text status "6 values"
         timestamptz created_at
         timestamptz decided_at
@@ -695,9 +699,9 @@ contradictions when data changes.
 - So the schema is in **3NF** (and effectively **BCNF**, since every determinant is a key).
 
 **Deliberate "looks redundant but isn't" columns. Be ready for these:**
-- `bookings.total_price` and `deposits.amount` look derivable from `items`. They are not:
-  they are **historical snapshots** ("what the price was when you booked"). If the owner
-  changes the price tomorrow, old bookings must not change (BR-4, BR-5). A different fact,
+- `bookings.total_price` and `bookings.security_deposit` look derivable from `items`. They are not:
+  they are **historical snapshots** ("what you agreed to when you asked"). If the owner
+  changes the price or deposit tomorrow, old bookings must not change (BR-4, BR-5). A different fact,
   so no 3NF violation.
 - `users.is_verified` could be derived from "has an approved verification request". We
   keep it as a column on purpose, because every list/book action checks it, and the approval
@@ -1016,8 +1020,8 @@ are parameters.
 
 **`createBooking`**: request (BOOK-1). An `INSERT ... SELECT` enforces BR-2 inside SQL:
 ```sql
-INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price)
-SELECT i.id, $2, $3, $4, $5
+INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price, security_deposit)
+SELECT i.id, $2, $3, $4, $5, i.security_deposit
 FROM items i
 WHERE i.id = $1 AND i.is_active AND i.owner_id <> $2
 RETURNING id
@@ -1026,7 +1030,8 @@ Plain English: "insert a booking for this item *only if* the item exists, is act
 its owner is not the renter." If any check fails, the SELECT returns no row, so nothing is
 inserted and we return `null`. Status defaults to `pending`. The price is calculated in JS
 (`totalPrice()` in `src/lib/dates.ts` = days × price per day, both dates inclusive) and
-stored (BR-4).
+stored (BR-4). The deposit is copied from the item inside the INSERT, so it never comes from the
+browser and the owner cannot raise it later (BR-5; before migration 002 they could).
 
 **`hasClashingBooking`**: friendly pre-check before inserting:
 ```sql
@@ -1119,13 +1124,12 @@ An **aggregate** (count, sum) over the owner's completed bookings. Uses the stor
 **`createDepositForBooking`**: BR-5, amount copied **in SQL**:
 ```sql
 INSERT INTO deposits (booking_id, amount)
-SELECT b.id, i.security_deposit
+SELECT b.id, b.security_deposit
 FROM bookings b
-JOIN items i ON i.id = b.item_id
 WHERE b.id = $1
 ```
-Status defaults to `held`. Copying in SQL (instead of reading the amount into JS and sending
-it back) means the value is exactly what the item had at that moment.
+Status defaults to `held`. The amount comes from the **booking**, not the item: it is what the
+renter agreed to when asking, even if the owner changed the item's deposit afterwards.
 
 **`refundDepositInFull`**: BR-11 (cancel after approval):
 ```sql
@@ -1288,7 +1292,7 @@ export async function approveBooking(bookingId: string, ownerId: string): Promis
    against every other approved/active booking of that item.
 2. If it overlaps one → error **23P01** → `withTransaction` rolls back → the action shows
    "dates already taken". Nothing changed.
-3. Otherwise the deposit is inserted (amount copied from the item) and overlapping pending
+3. Otherwise the deposit is inserted (amount copied from the booking) and overlapping pending
    requests are rejected → `COMMIT`.
 
 ### 8.4 The settle-return transaction
@@ -1944,8 +1948,8 @@ auth and UI direction came from short team discussions.
 - **How do you stop SQL injection?** `$n` placeholders everywhere; search builds SQL shape
   from fixed strings only. Show `searchItems`.
 - **Why no ORM?** Professor's rule, and so every query can be read and explained.
-- **Which normal form?** 3NF (effectively BCNF). `total_price` and deposit `amount` are
-  historical snapshots, not redundancy; `is_verified` is deliberate controlled redundancy.
+- **Which normal form?** 3NF (effectively BCNF). `total_price` and `security_deposit` on
+  a booking are historical snapshots, not redundancy; `is_verified` is deliberate controlled redundancy.
 - **Why ON DELETE RESTRICT on bookings?** Keep rental history (BR-15); deactivate instead.
 - **What stops a user editing someone else's item?** `WHERE id = $1 AND owner_id = $2`.
 - **Is proxy.ts your security?** No, only a redirect when there's no cookie; guards and SQL

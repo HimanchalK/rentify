@@ -81,42 +81,43 @@ INSERT INTO item_images (item_id, image_path, position) VALUES
   (10, '/media/items/seed-mixer.jpg',     0);
 
 -- ---------------------------------------------------------------------
--- bookings  (total_price = days x price per day, both dates inclusive)
+-- bookings  (total_price = days x price per day, both dates inclusive;
+--            security_deposit = the item's deposit when it was requested)
 -- ---------------------------------------------------------------------
 INSERT INTO bookings
-  (id, item_id, renter_id, start_date, end_date, total_price, status,
+  (id, item_id, renter_id, start_date, end_date, total_price, security_deposit, status,
    created_at, decided_at, handed_over_at, returned_at, return_note)
   OVERRIDING SYSTEM VALUE VALUES
   -- Completed rentals (deposits settled below)
-  (1, 1, 3, current_date - 30, current_date - 27, 1200,  'completed',
+  (1, 1, 3, current_date - 30, current_date - 27, 1200,  2000, 'completed',
       now() - interval '33 days', now() - interval '32 days', now() - interval '30 days', now() - interval '27 days', 'Returned clean, all bits present.'),
-  (2, 2, 4, current_date - 25, current_date - 22, 6000,  'completed',
+  (2, 2, 4, current_date - 25, current_date - 22, 6000,  15000, 'completed',
       now() - interval '28 days', now() - interval '27 days', now() - interval '25 days', now() - interval '22 days', 'Lens cap missing and small scratch on the body.'),
-  (3, 6, 3, current_date - 20, current_date - 18, 2400,  'completed',
+  (3, 6, 3, current_date - 20, current_date - 18, 2400,  6000, 'completed',
       now() - interval '23 days', now() - interval '22 days', now() - interval '20 days', now() - interval '18 days', 'Frame cracked, bike not usable.'),
-  (4, 3, 2, current_date - 15, current_date - 13, 1500,  'completed',
+  (4, 3, 2, current_date - 15, current_date - 13, 1500,  3000, 'completed',
       now() - interval '18 days', now() - interval '17 days', now() - interval '15 days', now() - interval '13 days', 'Tent returned clean and complete.'),
 
   -- Active: one OVERDUE (ended 3 days ago, not returned) and one in progress
-  (5, 4, 4, current_date - 8,  current_date - 3,  7200,  'active',
+  (5, 4, 4, current_date - 8,  current_date - 3,  7200,  8000, 'active',
       now() - interval '11 days', now() - interval '10 days', now() - interval '8 days', NULL, NULL),
-  (6, 5, 2, current_date - 1,  current_date + 2,  1600,  'active',
+  (6, 5, 2, current_date - 1,  current_date + 2,  1600,  4000, 'active',
       now() - interval '4 days',  now() - interval '3 days',  now() - interval '1 day',  NULL, NULL),
 
   -- Approved, starts soon
-  (7, 7, 3, current_date + 3,  current_date + 5,  1800,  'approved',
+  (7, 7, 3, current_date + 3,  current_date + 5,  1800,  5000, 'approved',
       now() - interval '2 days',  now() - interval '1 day',   NULL, NULL, NULL),
 
   -- Pending requests (waiting for the owner)
-  (8, 1, 4, current_date + 5,  current_date + 7,  900,   'pending',
+  (8, 1, 4, current_date + 5,  current_date + 7,  900,   2000, 'pending',
       now() - interval '1 day',   NULL, NULL, NULL, NULL),
-  (9, 8, 2, current_date + 10, current_date + 11, 1400,  'pending',
+  (9, 8, 2, current_date + 10, current_date + 11, 1400,  5000, 'pending',
       now() - interval '3 hours', NULL, NULL, NULL, NULL),
 
   -- Rejected and cancelled
-  (10, 2, 3, current_date + 2, current_date + 4,  4500,  'rejected',
+  (10, 2, 3, current_date + 2, current_date + 4,  4500,  15000, 'rejected',
       now() - interval '5 days',  now() - interval '4 days',  NULL, NULL, NULL),
-  (11, 9, 3, current_date + 4, current_date + 6,  750,   'cancelled',
+  (11, 9, 3, current_date + 4, current_date + 6,  750,   1500, 'cancelled',
       now() - interval '6 days',  now() - interval '5 days',  NULL, NULL, NULL);
 
 -- ---------------------------------------------------------------------

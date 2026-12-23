@@ -32,7 +32,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 | BR-2 | A user cannot request a booking for their own item. |
 | BR-3 | A booking has a start date and an end date, both inclusive. End date must be on or after the start date. Start date cannot be in the past when the request is made. |
 | BR-4 | Total price = (number of days) x (item price per day). It is stored on the booking at request time and does not change if the item price changes later. |
-| BR-5 | The item's security deposit amount is copied to the deposit record when the booking is approved. |
+| BR-5 | The item's security deposit is stored on the booking at request time, like the price, and copied to the deposit record when the booking is approved. Later changes to the item do not affect it. |
 | BR-6 | Two bookings with status `approved` or `active` for the same item cannot overlap in dates. This is enforced by the database. |
 | BR-7 | Pending requests may overlap. When one request is approved, all other pending requests for the same item that overlap it are automatically rejected in the same transaction. |
 | BR-8 | Booking statuses: `pending`, `approved`, `rejected`, `cancelled`, `active`, `completed`. |
@@ -115,7 +115,7 @@ Each requirement has a user story and acceptance criteria (AC). Every AC should 
 
 **BOOK-1 (P0): Request booking.** As a verified user, I want to request an item for a date range.
 - AC: Validates BR-2 and BR-3.
-- AC: The booking is created as `pending` with total price (BR-4).
+- AC: The booking is created as `pending` with total price (BR-4) and deposit (BR-5).
 - AC: Dates that conflict with an `approved` or `active` booking show a clear error.
 
 **BOOK-2 (P0): Approve or reject.** As an owner, I want to respond to requests.
@@ -176,7 +176,7 @@ Each requirement has a user story and acceptance criteria (AC). Every AC should 
 
 ## 5. Data requirements
 
-Table names and key columns. Types, exact names and full constraints are defined in `db/migrations/001_init.sql`, which must match the ER diagram exactly.
+Table names and key columns. Types, exact names and full constraints are defined in `db/migrations/`, which must match the ER diagram exactly.
 
 | Table | Key columns | Notes |
 |---|---|---|
@@ -186,7 +186,7 @@ Table names and key columns. Types, exact names and full constraints are defined
 | `categories` | id, name (unique) | Seeded |
 | `items` | id, owner_id (FK), category_id (FK), title, description, price_per_day, security_deposit, condition, city, is_active, created_at | price_per_day > 0, security_deposit >= 0 |
 | `item_images` | id, item_id (FK), image_path, position | Deleted with the item |
-| `bookings` | id, item_id (FK), renter_id (FK), start_date, end_date, total_price, status, created_at, decided_at, handed_over_at, returned_at, return_note | CHECK end_date >= start_date; **exclusion constraint** on (item_id, daterange(start_date, end_date, '[]')) where status in (`approved`, `active`) |
+| `bookings` | id, item_id (FK), renter_id (FK), start_date, end_date, total_price, security_deposit, status, created_at, decided_at, handed_over_at, returned_at, return_note | CHECK end_date >= start_date; **exclusion constraint** on (item_id, daterange(start_date, end_date, '[]')) where status in (`approved`, `active`) |
 | `deposits` | id, booking_id (FK, unique), amount, status, refunded_amount, reason, created_at, settled_at | CHECK refunded_amount between 0 and amount |
 | `reviews` | id, booking_id (FK), reviewer_id (FK), reviewee_id (FK), rating, comment, created_at | UNIQUE (booking_id, reviewer_id); CHECK rating between 1 and 5 |
 

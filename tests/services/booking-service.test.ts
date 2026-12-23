@@ -62,6 +62,16 @@ describe("approving a booking (the transaction)", () => {
     expect((await findBookingById(id))?.decidedAt).not.toBeNull();
   });
 
+  it("holds the deposit agreed at request time, even if the owner raises it later (BR-5)", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+
+    await query("UPDATE items SET security_deposit = 50000 WHERE id = $1", [itemId]);
+    await approveBooking(id, ownerId);
+
+    expect(Number((await findDepositByBooking(id))?.amount)).toBe(DEPOSIT);
+  });
+
   it("auto-rejects overlapping pending requests, and leaves others alone (BR-7)", async () => {
     const { ownerId, renterId, otherId, itemId } = await world();
     const { id: approved } = await book(itemId, renterId, "2030-01-10", "2030-01-15");
@@ -81,8 +91,8 @@ describe("approving a booking (the transaction)", () => {
 
     // This one overlaps but was created before the first was approved, so it is still pending
     const { id: clashing } = await query<{ id: string }>(
-      `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price, status)
-       VALUES ($1, $2, '2030-03-04', '2030-03-08', 900, 'pending') RETURNING id`,
+      `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price, security_deposit, status)
+       VALUES ($1, $2, '2030-03-04', '2030-03-08', 900, 2000, 'pending') RETURNING id`,
       [itemId, otherId]
     ).then((rows) => rows[0]);
 

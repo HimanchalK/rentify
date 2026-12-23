@@ -29,6 +29,7 @@ const JOINS = `FROM bookings b
  * BOOK-1. The request is inserted only when the item is active and the renter is NOT its
  * owner (BR-2). Both checks are in the INSERT ... SELECT itself, so the database applies
  * them even if the page or action is bypassed. Returns null when they refuse.
+ * The deposit is copied from the item here, so the owner cannot raise it afterwards (BR-5).
  */
 export async function createBooking(input: {
   itemId: string;
@@ -38,8 +39,8 @@ export async function createBooking(input: {
   totalPrice: number;
 }): Promise<{ id: string } | null> {
   const rows = await query<{ id: string }>(
-    `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price)
-     SELECT i.id, $2, $3, $4, $5
+    `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price, security_deposit)
+     SELECT i.id, $2, $3, $4, $5, i.security_deposit
      FROM items i
      WHERE i.id = $1 AND i.is_active AND i.owner_id <> $2
      RETURNING id`,

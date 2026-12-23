@@ -2,14 +2,13 @@ import "server-only";
 import { db as defaultDb, type Db } from "@/db";
 
 // BR-5 and BR-10: a deposit is created (status 'held' by default) when the booking is
-// approved. The amount is copied from the item in the same statement, so it is the
-// item's deposit as it was at that moment; later price changes do not touch it.
+// approved. The amount comes from the booking, not the item, so it is what the renter
+// agreed to when asking. The owner may have changed the item's deposit since then.
 export async function createDepositForBooking(bookingId: string, db: Db = defaultDb): Promise<void> {
   await db.query(
     `INSERT INTO deposits (booking_id, amount)
-     SELECT b.id, i.security_deposit
+     SELECT b.id, b.security_deposit
      FROM bookings b
-     JOIN items i ON i.id = b.item_id
      WHERE b.id = $1`,
     [bookingId]
   );

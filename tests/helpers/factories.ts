@@ -50,8 +50,8 @@ export async function createBooking(
   status: "pending" | "approved" | "rejected" | "cancelled" | "active" | "completed" = "pending"
 ) {
   const rows = await query<Row>(
-    `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price, status)
-     VALUES ($1, $2, $3, $4, 100, $5)
+    `INSERT INTO bookings (item_id, renter_id, start_date, end_date, total_price, security_deposit, status)
+     VALUES ($1, $2, $3, $4, 100, 500, $5)
      RETURNING id`,
     [itemId, renterId, startDate, endDate, status]
   );
