@@ -83,7 +83,8 @@ rentify/
 ├── docs/
 │   ├── requirements.md            # spec (source of truth)
 │   ├── tracker.md                 # phased task checklist
-│   ├── read.md                    # viva guide: how everything works
+│   ├── read.md                    # short viva guide with questions and answers
+│   ├── read-details.md            # the same in full: every table, query and problem
 │   ├── design.md                  # UI rules
 │   └── ...                        # proposal, report, ER diagram (teammates)
 │
