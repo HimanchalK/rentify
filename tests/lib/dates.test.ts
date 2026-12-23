@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { countDays, daysFromToday, formatDate, formatDateRange, isOverdue, todayISO, totalPrice } from "@/lib/dates";
+import { countDays, daysFromToday, formatDate, formatDateRange, formatDateTime, isOverdue, todayISO, totalPrice } from "@/lib/dates";
 
 describe("today's date", () => {
   const originalTz = process.env.TZ;
@@ -8,12 +8,16 @@ describe("today's date", () => {
     process.env.TZ = originalTz;
   });
 
-  it("uses the local calendar date, not the UTC one", () => {
-    // 20:00 UTC on the 19th is already 01:45 on the 20th in Kathmandu (UTC+5:45).
-    process.env.TZ = "Asia/Kathmandu";
+  // 20:00 UTC on the 19th is already 01:45 on the 20th in Nepal (UTC+5:45). The answer must
+  // be the same whatever time zone the server itself is set to.
+  it.each(["UTC", "America/New_York", "Asia/Kathmandu"])("is Nepal's date on a server set to %s", (serverTz) => {
+    process.env.TZ = serverTz;
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-19T20:00:00Z"));
     expect(todayISO()).toBe("2026-11-20");
+    expect(daysFromToday(-1)).toBe("2026-11-19");
+    expect(daysFromToday(11)).toBe("2026-12-01");
+    expect(formatDateTime(new Date())).toBe("20 Nov 2026, 01:45");
   });
 });
 

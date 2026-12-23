@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 198 tests against rentify_test
+pnpm test                          # 7. 200 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -1653,7 +1653,7 @@ top of every action who may use it.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **198 tests in 26 files, all passing** (run on 22 Dec 2026).
+- **Numbers today:** **200 tests in 26 files, all passing** (run on 23 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as
@@ -1746,7 +1746,7 @@ of the app.)
   and the search-filter bugs.
 - **AI mistakes caught in review** (examples to quote):
   - `todayISO()` used the UTC date, so in Nepal (UTC+5:45) "today" was yesterday until
-    05:45 a.m. Found while reviewing; fixed to use the local date, with a test.
+    05:45 a.m. Found while reviewing; now it always uses Nepal's date, with a test.
   - The first booking draft checked ownership as a separate step instead of in the
     UPDATE's WHERE, and the service read the deposit amount itself instead of leaving it to
     SQL. Himanchal instructed Claude Code to move ownership into the WHERE clauses and copy
@@ -1805,8 +1805,8 @@ of the app.)
 9. **Type surprises from `pg`:** `bigint` ids and `numeric` money arrive as JavaScript
    **strings**, not numbers. **Fix:** ids validated as digit strings (`idSchema`, `/^\d{1,18}$/`), money
    kept as strings to SQL, `::int` casts on counts, `formatRs()` for display.
-10. **Date off-by-one in Nepal.** `toISOString()` gives the UTC date. **Fix:** `toLocalISO()`
-    / `todayISO()` in `src/lib/dates.ts`, found in review.
+10. **Date off-by-one in Nepal.** `toISOString()` gives the UTC date. **Fix:**
+    `todayISO()` in `src/lib/dates.ts` names the zone (`Asia/Kathmandu`), found in review.
 11. **AI put logic in the wrong place**: ownership checked as a separate step instead of
     in the WHERE clause, and SQL in the service to fetch the deposit amount. Fixed on
     Himanchal's instruction (commit "Verification, items, search and bookings (Phases 4 to 6); tracker updated"); both are now hard rules in `AGENTS.md`.
@@ -1834,7 +1834,7 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 - No login rate-limiting, no session cleanup, no password reset or email verification.
 - Item prices are validated as JavaScript numbers (`z.coerce.number`), while refunds are
   validated as strings. Consistent string handling would be cleaner.
-- "Today" is the server's local date; fine for a single-country demo.
+- "Today" is always Nepal's date (`Asia/Kathmandu`); fine for a single-country app.
 - Status transitions are enforced by queries, not triggers.
 - Rejected/old ID documents stay in `storage/verification/` forever.
 
