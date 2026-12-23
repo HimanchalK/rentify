@@ -1,0 +1,30 @@
+# Runs on every push: lint, types and all tests against a real PostgreSQL.
+name: Tests
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: rentify
+          POSTGRES_PASSWORD: rentify
+          POSTGRES_DB: rentify_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U rentify -d rentify_test" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # takes the version from "packageManager" in package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Only this throwaway database uses this password.
+      - run: echo "TEST_DATABASE_URL=postgres://rentify:rentify@localhost:5432/rentify_test" > .env.local
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm migrate:test
+      - run: pnpm test
