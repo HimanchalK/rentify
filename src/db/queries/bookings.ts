@@ -1,6 +1,7 @@
 import "server-only";
 import { db as defaultDb, query, type Db } from "@/db";
 import { FIRST_IMAGE } from "@/db/queries/items";
+import { todayISO } from "@/lib/dates";
 import type { BookingDetail, BookingStatus } from "@/types/models";
 
 const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
@@ -89,11 +90,11 @@ export async function hasClashingBooking(
 }
 
 /**
- * The owner moves a booking from one status to another (approve, reject, hand over).
+ * The owner moves a booking from one status to another (approve, reject).
  * Two conditions sit in the WHERE clause:
  *   - the item's owner must be ownerId, so another user's booking simply does not match;
  *   - the current status must be one of `from`, so an out-of-order change (approving a
- *     cancelled booking, handing over a pending one) matches no row.
+ *     cancelled booking, rejecting an approved one) matches no row.
  * Either way the result is null and nothing changes. Two clicks at once cannot both
  * succeed, because only one UPDATE can match.
  */
@@ -102,14 +103,11 @@ export async function changeStatusAsOwner(
   ownerId: string,
   from: BookingStatus[],
   to: BookingStatus,
-  stamp: "decided" | "handedOver",
   db: Db = defaultDb
 ): Promise<{ id: string } | null> {
-  // Only the column name varies, and it is picked from two fixed strings, never from input.
-  const column = stamp === "decided" ? "decided_at" : "handed_over_at";
   const rows = await db.query<{ id: string }>(
     `UPDATE bookings b
-     SET status = $3, ${column} = now()
+     SET status = $3, decided_at = now()
      FROM items i
      WHERE b.id = $1
        AND i.id = b.item_id
@@ -117,6 +115,24 @@ export async function changeStatusAsOwner(
        AND b.status = ANY($4::text[])
      RETURNING b.id`,
     [bookingId, ownerId, to, from]
+  );
+  return rows[0] ?? null;
+}
+
+// BOOK-4: handing over starts the rental. The start date must have arrived, so a "rental"
+// cannot be finished and reviewed before it begins.
+export async function handOverAsOwner(bookingId: string, ownerId: string): Promise<{ id: string } | null> {
+  const rows = await query<{ id: string }>(
+    `UPDATE bookings b
+     SET status = 'active', handed_over_at = now()
+     FROM items i
+     WHERE b.id = $1
+       AND i.id = b.item_id
+       AND i.owner_id = $2
+       AND b.status = 'approved'
+       AND b.start_date <= $3::date
+     RETURNING b.id`,
+    [bookingId, ownerId, todayISO()]
   );
   return rows[0] ?? null;
 }

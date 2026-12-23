@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { listBookingsForOwner, ownerSummary } from "@/db/queries/bookings";
 import { listItemsByOwner } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
-import { countDays, isOverdue, todayISO } from "@/lib/dates";
+import { countDays, formatDate, isOverdue, todayISO } from "@/lib/dates";
 import { cancelBookingAction } from "../bookings/actions";
 import { approveBookingAction, handOverAction, rejectBookingAction } from "./actions";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -27,7 +27,7 @@ const MESSAGES: Record<string, string> = {
 };
 const ERRORS: Record<string, string> = {
   clash: "Those dates were taken by another approved booking, so nothing was changed.",
-  "not-allowed": "That request has already been dealt with.",
+  "not-allowed": "That is not possible now. The booking was already dealt with, or its dates do not allow it.",
   unknown: "That booking could not be found.",
 };
 
@@ -139,7 +139,11 @@ export default async function DashboardPage({
             actions={
               <>
                 {cancel(booking.id)}
-                <ActionButton action={handOverAction} fields={{ bookingId: booking.id }}>Mark handed over</ActionButton>
+                {booking.startDate <= todayISO() ? (
+                  <ActionButton action={handOverAction} fields={{ bookingId: booking.id }}>Mark handed over</ActionButton>
+                ) : (
+                  <span className="self-center text-sm text-muted-foreground">Hand over from {formatDate(booking.startDate)}</span>
+                )}
               </>
             }
           />

@@ -4,6 +4,7 @@ import { isDateClash } from "@/db/errors";
 import {
   cancelBookingAsParticipant,
   changeStatusAsOwner,
+  handOverAsOwner,
   rejectOverlappingPending,
 } from "@/db/queries/bookings";
 import { createDepositForBooking, refundDepositInFull } from "@/db/queries/deposits";
@@ -26,7 +27,7 @@ export async function approveBooking(bookingId: string, ownerId: string): Promis
   try {
     return await withTransaction(async (tx) => {
       // Owner and "still pending" are both checked by the UPDATE's WHERE clause.
-      const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "approved", "decided", tx);
+      const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "approved", tx);
       if (!moved) return "not-pending";
 
       await createDepositForBooking(bookingId, tx);
@@ -41,7 +42,7 @@ export async function approveBooking(bookingId: string, ownerId: string): Promis
 
 // Rejecting changes one row in one table, so it needs no transaction.
 export async function rejectBooking(bookingId: string, ownerId: string): Promise<SimpleResult> {
-  const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "rejected", "decided");
+  const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "rejected");
   return moved ? "done" : "not-allowed";
 }
 
@@ -61,8 +62,8 @@ export async function cancelBooking(bookingId: string, userId: string): Promise<
   });
 }
 
-// Handing the item over starts the rental: approved becomes active.
+// Handing the item over starts the rental: approved becomes active, from the start date on.
 export async function handOverBooking(bookingId: string, ownerId: string): Promise<SimpleResult> {
-  const moved = await changeStatusAsOwner(bookingId, ownerId, ["approved"], "active", "handedOver");
+  const moved = await handOverAsOwner(bookingId, ownerId);
   return moved ? "done" : "not-allowed";
 }

@@ -4,7 +4,7 @@ import { createBooking as requestBooking, ownerSummary } from "@/db/queries/book
 import { createItem } from "@/db/queries/items";
 import { createReview, findReviewByReviewer, listReviewsForItem, userRating } from "@/db/queries/reviews";
 import { approveBooking, handOverBooking } from "@/services/booking-service";
-import { daysFromToday } from "@/lib/dates";
+import { daysFromToday, todayISO } from "@/lib/dates";
 import { settleReturn } from "@/services/return-service";
 import { resetDb } from "../helpers/db";
 import { createCategory, createUser } from "../helpers/factories";
@@ -41,7 +41,7 @@ const review = (bookingId: string, reviewerId: string, rating: number, comment =
 describe("leaving a review (BR-13)", () => {
   it("the renter reviews the owner, and the owner reviews the renter", async () => {
     const { ownerId, renterId, itemId } = await world();
-    const bookingId = await completedBooking(itemId, ownerId, renterId, "2030-01-01", "2030-01-03");
+    const bookingId = await completedBooking(itemId, ownerId, renterId, todayISO(), todayISO());
 
     expect(await review(bookingId, renterId, 5, "Great drill")).not.toBeNull();
     expect(await review(bookingId, ownerId, 4)).not.toBeNull();
@@ -52,7 +52,7 @@ describe("leaving a review (BR-13)", () => {
 
   it("is refused for a booking that is not completed yet", async () => {
     const { ownerId, renterId, itemId } = await world();
-    const { id } = await createBooking({ itemId, renterId, startDate: "2030-02-01", endDate: "2030-02-02", totalPrice: 600 });
+    const { id } = await createBooking({ itemId, renterId, startDate: todayISO(), endDate: todayISO(), totalPrice: 600 });
     await approveBooking(id, ownerId);
     await handOverBooking(id, ownerId); // active, not completed
 
@@ -62,13 +62,13 @@ describe("leaving a review (BR-13)", () => {
 
   it("is refused for someone who was not part of the booking", async () => {
     const { ownerId, renterId, otherId, itemId } = await world();
-    const bookingId = await completedBooking(itemId, ownerId, renterId, "2030-01-01", "2030-01-03");
+    const bookingId = await completedBooking(itemId, ownerId, renterId, todayISO(), todayISO());
     expect(await review(bookingId, otherId, 1)).toBeNull();
   });
 
   it("allows only one review per person per booking", async () => {
     const { ownerId, renterId, itemId } = await world();
-    const bookingId = await completedBooking(itemId, ownerId, renterId, "2030-01-01", "2030-01-03");
+    const bookingId = await completedBooking(itemId, ownerId, renterId, todayISO(), todayISO());
     await review(bookingId, renterId, 5);
     await expect(review(bookingId, renterId, 1)).rejects.toMatchObject({ code: "23505" });
   });
@@ -77,8 +77,8 @@ describe("leaving a review (BR-13)", () => {
 describe("ratings (BR-14)", () => {
   it("lists an item's reviews: only those renters gave the owner, newest first", async () => {
     const { ownerId, renterId, otherId, itemId } = await world();
-    const first = await completedBooking(itemId, ownerId, renterId, "2030-01-01", "2030-01-03");
-    const second = await completedBooking(itemId, ownerId, otherId, "2030-02-01", "2030-02-03");
+    const first = await completedBooking(itemId, ownerId, renterId, todayISO(), todayISO());
+    const second = await completedBooking(itemId, ownerId, otherId, todayISO(), todayISO());
     await review(first, renterId, 4, "Good");
     await review(first, ownerId, 2, "Returned late"); // about the renter, not the item
     await review(second, otherId, 2, "Battery weak");
@@ -90,8 +90,8 @@ describe("ratings (BR-14)", () => {
 
   it("averages every rating a user received, across all their items", async () => {
     const { ownerId, renterId, otherId, itemId } = await world();
-    const first = await completedBooking(itemId, ownerId, renterId, "2030-01-01", "2030-01-03");
-    const second = await completedBooking(itemId, ownerId, otherId, "2030-02-01", "2030-02-03");
+    const first = await completedBooking(itemId, ownerId, renterId, todayISO(), todayISO());
+    const second = await completedBooking(itemId, ownerId, otherId, todayISO(), todayISO());
     await review(first, renterId, 5);
     await review(second, otherId, 2);
     await review(first, ownerId, 1); // the renter's rating, not the owner's
@@ -109,8 +109,8 @@ describe("ratings (BR-14)", () => {
 describe("dashboard and admin numbers (DASH-2, ADM-1)", () => {
   it("counts only the owner's completed rentals and their income", async () => {
     const { ownerId, renterId, otherId, itemId } = await world();
-    await completedBooking(itemId, ownerId, renterId, "2030-01-01", "2030-01-03"); // 900
-    await completedBooking(itemId, ownerId, otherId, "2030-02-01", "2030-02-03"); // 900
+    await completedBooking(itemId, ownerId, renterId, todayISO(), todayISO()); // 900
+    await completedBooking(itemId, ownerId, otherId, todayISO(), todayISO()); // 900
     await createBooking({ itemId, renterId, startDate: "2030-03-01", endDate: "2030-03-02", totalPrice: 600 }); // pending
 
     expect(await ownerSummary(ownerId)).toEqual({ completedCount: 2, totalIncome: "1800.00" });
@@ -119,7 +119,7 @@ describe("dashboard and admin numbers (DASH-2, ADM-1)", () => {
 
   it("counts users, items, bookings by status and pending verifications", async () => {
     const { ownerId, renterId, itemId } = await world();
-    await completedBooking(itemId, ownerId, renterId, "2030-01-01", "2030-01-03");
+    await completedBooking(itemId, ownerId, renterId, todayISO(), todayISO());
     await createBooking({ itemId, renterId, startDate: "2030-03-01", endDate: "2030-03-02", totalPrice: 600 });
 
     expect(await getAdminCounts()).toEqual({ users: 3, items: 1, pendingVerifications: 0 });

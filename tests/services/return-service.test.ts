@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
 import { createBooking as requestBooking } from "@/db/queries/bookings";
 import { createItem } from "@/db/queries/items";
+import { todayISO } from "@/lib/dates";
 import { approveBooking, handOverBooking } from "@/services/booking-service";
 import { settleReturn } from "@/services/return-service";
 import { resetDb } from "../helpers/db";
@@ -23,7 +24,7 @@ async function activeRental(deposit = 2000) {
     pricePerDay: 300, securityDeposit: deposit, condition: "good", city: "Kathmandu",
   });
   const { id: bookingId } = await createBooking({
-    itemId, renterId, startDate: "2030-01-01", endDate: "2030-01-03", totalPrice: 900,
+    itemId, renterId, startDate: todayISO(), endDate: todayISO(), totalPrice: 900,
   });
   await approveBooking(bookingId, ownerId);
   await handOverBooking(bookingId, ownerId);

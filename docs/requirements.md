@@ -131,7 +131,7 @@ Each requirement has a user story and acceptance criteria (AC). Every AC should 
 - AC: `active` and `completed` bookings cannot be cancelled.
 
 **BOOK-4 (P0): Hand over.** As an owner, I want to mark the item as handed over.
-- AC: Only `approved` bookings can become `active`. The handover time is recorded.
+- AC: Only `approved` bookings can become `active`, and only from the start date onwards. The handover time is recorded.
 
 **BOOK-5 (P0): My bookings.** As a renter, I want to track my bookings.
 - AC: Lists my bookings with item, dates, status, total price and deposit status.

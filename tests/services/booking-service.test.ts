@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
 import { createBooking, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
 import { createItem, setItemActive } from "@/db/queries/items";
+import { daysFromToday, todayISO } from "@/lib/dates";
 import { approveBooking, cancelBooking, handOverBooking, rejectBooking } from "@/services/booking-service";
 import { resetDb } from "../helpers/db";
 import { createCategory, createUser, findBookingById, findDepositByBooking } from "../helpers/factories";
@@ -182,7 +183,7 @@ describe("cancelling (BR-11)", () => {
 
   it("refuses for an unrelated user, and once the rental is active", async () => {
     const { ownerId, renterId, otherId, itemId } = await world();
-    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    const { id } = await book(itemId, renterId, todayISO(), todayISO());
     expect(await cancelBooking(id, otherId)).toBe("not-allowed");
 
     await approveBooking(id, ownerId);
@@ -201,7 +202,7 @@ describe("cancelling (BR-11)", () => {
 describe("handing over (BR-9)", () => {
   it("moves an approved booking to active and records the time", async () => {
     const { ownerId, renterId, itemId } = await world();
-    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    const { id } = await book(itemId, renterId, todayISO(), todayISO());
     await approveBooking(id, ownerId);
 
     expect(await handOverBooking(id, ownerId)).toBe("done");
@@ -210,9 +211,21 @@ describe("handing over (BR-9)", () => {
     expect(booking?.handedOverAt).not.toBeNull();
   });
 
+  it("refuses before the start date, and allows it on the day itself (BOOK-4)", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id: early } = await book(itemId, renterId, daysFromToday(1), daysFromToday(3));
+    await approveBooking(early, ownerId);
+    expect(await handOverBooking(early, ownerId)).toBe("not-allowed");
+    expect(await statusOf(early)).toBe("approved");
+
+    const { id: today } = await book(itemId, renterId, todayISO(), todayISO());
+    await approveBooking(today, ownerId);
+    expect(await handOverBooking(today, ownerId)).toBe("done");
+  });
+
   it("cannot hand over a pending booking, or one belonging to another owner", async () => {
     const { ownerId, renterId, otherId, itemId } = await world();
-    const { id } = await book(itemId, renterId, "2030-01-01", "2030-01-03");
+    const { id } = await book(itemId, renterId, todayISO(), todayISO());
     expect(await handOverBooking(id, ownerId)).toBe("not-allowed"); // still pending
 
     await approveBooking(id, ownerId);

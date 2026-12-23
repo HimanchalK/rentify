@@ -1043,10 +1043,10 @@ LIMIT 1
 ```
 Gives "Those dates are already booked". The real guarantee is the exclusion constraint.
 
-**`changeStatusAsOwner`**: approve / reject / hand over:
+**`changeStatusAsOwner`**: approve / reject:
 ```sql
 UPDATE bookings b
-SET status = $3, ${column} = now()          -- column is "decided_at" or "handed_over_at"
+SET status = $3, decided_at = now()
 FROM items i
 WHERE b.id = $1
   AND i.id = b.item_id
@@ -1058,8 +1058,12 @@ RETURNING b.id
   check the *item's* owner.
 - `b.status = ANY($4::text[])`: the "from" statuses, passed as an array (e.g. `['pending']`).
   This is how BR-9 is enforced: approving a cancelled booking simply matches nothing.
-- `${column}` is the only interpolation, and it is chosen from **two fixed strings in our
-  code** (`stamp === "decided" ? "decided_at" : "handed_over_at"`), never from input.
+
+**`handOverAsOwner`**: same shape (`approved` → `active`, stamps `handed_over_at`), plus one more
+condition: `AND b.start_date <= $3::date`, where `$3` is `todayISO()`. Without it, two friends could
+hand over and settle a future booking in seconds and give each other 5 stars. It is a separate query
+because approving must still work for future dates. We pass `todayISO()` instead of using
+`current_date`, which follows the database's time zone.
 
 **`cancelBookingAsParticipant`**: both cancel rules in one WHERE:
 ```sql
@@ -1275,7 +1279,7 @@ one SQL statement is already atomic by itself.
 export async function approveBooking(bookingId: string, ownerId: string): Promise<ApproveResult> {
   try {
     return await withTransaction(async (tx) => {
-      const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "approved", "decided", tx);
+      const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "approved", tx);
       if (!moved) return "not-pending";            // not the owner, or not pending any more
       await createDepositForBooking(bookingId, tx);  // BR-5
       await rejectOverlappingPending(bookingId, tx); // BR-7
@@ -1501,8 +1505,7 @@ With a **parameterized query**, `pg` sends the SQL text and the values *separate
 the value is only ever treated as data. `' OR '1'='1` is just a weird email that matches
 nobody.
 
-Where the SQL shape varies (search filters, multi-row image insert, the timestamp column in
-`changeStatusAsOwner`), the text is built **only from fixed strings in our code**, and
+Where the SQL shape varies (search filters, multi-row image insert), the text is built **only from fixed strings in our code**, and
 values still go through `$n`. Even the test helper `resetDb` builds `TRUNCATE` from table
 names read from the database catalog, not from input.
 
