@@ -103,6 +103,7 @@ export type Booking = {
   startDate: string;        // "YYYY-MM-DD"
   endDate: string;
   totalPrice: string;
+  securityDeposit: string;  // agreed when requesting (BR-5)
   status: BookingStatus;
   createdAt: Date;
   decidedAt: Date | null;

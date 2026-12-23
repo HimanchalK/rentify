@@ -158,8 +158,9 @@ export default async function ItemDetailPage({
 
           <Section title="How renting works">
             <p className="max-w-prose leading-relaxed">
-              You ask for your dates and {item.ownerName} approves or rejects them. Once approved, the
-              deposit of {deposit} is held. You get it back after returning the item in good condition.
+              You ask for your dates and {item.ownerName} approves or rejects them. Once approved, you
+              pay the deposit of {deposit} to {item.ownerName} when you collect the item, and get it back after
+              returning it in good condition. Rentify only keeps the record and does not take any money.
             </p>
           </Section>
 

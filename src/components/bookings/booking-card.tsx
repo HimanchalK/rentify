@@ -31,7 +31,7 @@ export function BookingCard({ booking, tag, actions, footer }: {
             {late ? "With" : "For"} {booking.renterName}, {formatDateRange(booking.startDate, booking.endDate)}
           </p>
           <p>
-            {booking.depositStatus ? `Deposit held: ${formatRs(booking.depositAmount ?? 0)}` : `You earn: ${formatRs(booking.totalPrice)}`}
+            {booking.depositStatus ? `Deposit: ${formatRs(booking.depositAmount ?? 0)}` : `You earn: ${formatRs(booking.totalPrice)}`}
             {" "}
             <Link href={`/bookings/${booking.id}`} className="ml-2 font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">Details</Link>
           </p>

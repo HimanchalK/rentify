@@ -19,10 +19,10 @@ import { formatRs } from "@/lib/money";
 export const metadata = { title: "Owner dashboard | Rentify" };
 
 const MESSAGES: Record<string, string> = {
-  approved: "Booking approved. The deposit is now held.",
+  approved: "Booking approved. Collect the deposit from the renter at hand-over.",
   rejected: "Request rejected.",
   "handed-over": "Marked as handed over. The rental is now active.",
-  cancelled: "The booking was cancelled and the deposit refunded.",
+  cancelled: "The booking was cancelled. Give back the deposit if you already took it.",
   settled: "Return settled. The booking is completed and the deposit is closed.",
 };
 const ERRORS: Record<string, string> = {

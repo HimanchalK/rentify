@@ -14,7 +14,7 @@
 -- =====================================================================
 
 TRUNCATE users, sessions, verification_requests, categories, items,
-         item_images, bookings, deposits, reviews RESTART IDENTITY CASCADE;
+         item_images, bookings, deposits, reviews, login_attempts RESTART IDENTITY CASCADE;
 
 -- ---------------------------------------------------------------------
 -- users  (bcrypt hash of "demo1234")

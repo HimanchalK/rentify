@@ -15,7 +15,7 @@ const STATUS: Record<BookingStatus | "overdue" | "expired", { tone: BadgeTone; l
 
 // What a deposit's status is called, in lists and on the booking's own page.
 export const DEPOSIT_LABELS: Record<DepositStatus, string> = {
-  held: "Held",
+  held: "Not settled yet",
   refunded: "Refunded in full",
   partially_refunded: "Partly refunded",
   forfeited: "Kept by the owner",

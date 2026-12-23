@@ -101,10 +101,18 @@ export default async function BookingDetailPage({
 
       <Section title="Security deposit">
         {deposit.length > 0 ? (
-          <Details rows={deposit} />
+          <>
+            <Details rows={deposit} />
+            {booking.depositStatus === "held" && (
+              <p className="text-sm text-muted-foreground">
+                The renter pays this to the owner at hand-over. The owner keeps it until the item is returned. Rentify does not take any money.
+              </p>
+            )}
+          </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No deposit yet. It is held once the owner approves the booking.
+            {formatRs(booking.securityDeposit)} was agreed for this request. It is only paid if the owner approves,
+            directly to the owner at hand-over.
           </p>
         )}
       </Section>

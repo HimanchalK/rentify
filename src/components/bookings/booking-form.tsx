@@ -51,7 +51,8 @@ export function BookingForm({ itemId, pricePerDay, from = "", to = "" }: {
         Request booking
       </SubmitButton>
       <p className="text-xs text-muted-foreground">
-        The owner approves or rejects your request. The deposit is held once approved.
+        The owner approves or rejects your request. If approved, you pay the deposit to the owner at
+        hand-over. Rentify does not take any money.
       </p>
     </form>
   );

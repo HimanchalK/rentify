@@ -7,7 +7,7 @@ import type { BookingDetail, BookingWithContacts } from "@/types/models";
 const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
   to_char(b.start_date, 'YYYY-MM-DD') AS "startDate",
   to_char(b.end_date, 'YYYY-MM-DD')   AS "endDate",
-  b.total_price AS "totalPrice", b.status, b.created_at AS "createdAt",
+  b.total_price AS "totalPrice", b.security_deposit AS "securityDeposit", b.status, b.created_at AS "createdAt",
   b.decided_at AS "decidedAt", b.handed_over_at AS "handedOverAt",
   b.returned_at AS "returnedAt", b.return_note AS "returnNote"`;
 

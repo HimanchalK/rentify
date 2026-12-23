@@ -58,7 +58,9 @@ export async function settleReturnAction(_prev: FormState, formData: FormData): 
 
   if (result === "invalid-refund") {
     return {
-      error: "The refund must be between Rs 0 and the deposit, and a reason is needed if you keep any of it.",
+      fieldErrors: {
+        refundAmount: ["This must be between Rs 0 and the deposit. If you keep any of it, give a reason too."],
+      },
       values: form.values,
     };
   }
