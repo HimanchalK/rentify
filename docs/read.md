@@ -1043,21 +1043,25 @@ LIMIT 1
 ```
 Gives "Those dates are already booked". The real guarantee is the exclusion constraint.
 
-**`changeStatusAsOwner`**: approve / reject:
+**`approveAsOwner`** (and `rejectAsOwner`, the same without the date line):
 ```sql
 UPDATE bookings b
-SET status = $3, decided_at = now()
+SET status = 'approved', decided_at = now()
 FROM items i
 WHERE b.id = $1
   AND i.id = b.item_id
   AND i.owner_id = $2
-  AND b.status = ANY($4::text[])
+  AND b.status = 'pending'
+  AND b.start_date >= $3::date      -- $3 is todayISO()
 RETURNING b.id
 ```
 - `UPDATE ... FROM items` = an UPDATE that joins another table (PostgreSQL syntax), so we can
   check the *item's* owner.
-- `b.status = ANY($4::text[])`: the "from" statuses, passed as an array (e.g. `['pending']`).
-  This is how BR-9 is enforced: approving a cancelled booking simply matches nothing.
+- `b.status = 'pending'` names the status it moves from. This is how BR-9 is enforced:
+  approving a cancelled booking simply matches nothing.
+- `b.start_date >= $3` refuses an **expired** request (BR-17). "Expired" is worked out from the
+  date, like "overdue", so nothing has to run every night to mark old requests. `isExpired()` in
+  `src/lib/dates.ts` gives the same answer for the pages, which move it to past bookings.
 
 **`handOverAsOwner`**: same shape (`approved` → `active`, stamps `handed_over_at`), plus one more
 condition: `AND b.start_date <= $3::date`, where `$3` is `todayISO()`. Without it, two friends could
@@ -1252,7 +1256,7 @@ export async function withTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T>
 Why one borrowed connection: a **connection pool** keeps several open database connections.
 A transaction lives on *one* connection, so every statement in it must use that same
 connection (`tx`), not the pool. Query functions accept an optional `db` argument for
-this, e.g. `changeStatusAsOwner(..., tx)`.
+this, e.g. `approveAsOwner(..., tx)`.
 
 `runOn(connection)` makes the small object with the `query` function. `runOn(pool)` is the
 normal one; `runOn(client)` is `tx`. So both work the same way, only the connection differs.
@@ -1261,7 +1265,7 @@ normal one; `runOn(client)` is `tx`. So both work the same way, only the connect
 
 | Where | Statements inside | What goes wrong without it |
 |---|---|---|
-| `approveBooking` (`src/services/booking-service.ts`) | 1. `changeStatusAsOwner` pending → approved 2. `createDepositForBooking` 3. `rejectOverlappingPending` | An approved booking with no deposit; or overlapping requests left pending; or, if the exclusion constraint fires, a half-done approval. |
+| `approveBooking` (`src/services/booking-service.ts`) | 1. `approveAsOwner` pending → approved 2. `createDepositForBooking` 3. `rejectOverlappingPending` | An approved booking with no deposit; or overlapping requests left pending; or, if the exclusion constraint fires, a half-done approval. |
 | `cancelBooking` (same file) | 1. `cancelBookingAsParticipant` 2. `refundDepositInFull` | A cancelled booking whose deposit is still "held". |
 | `settleReturn` (`src/services/return-service.ts`) | 1. `completeBookingAsOwner` 2. `settleDeposit` | A booking marked completed while its deposit is unsettled, e.g. when the refund is invalid. |
 | `approveVerification` (`src/services/verification-service.ts`) | 1. `reviewRequest` → approved 2. `setUserVerified(true)` | Request approved but user not verified (or the reverse). |
@@ -1279,8 +1283,8 @@ one SQL statement is already atomic by itself.
 export async function approveBooking(bookingId: string, ownerId: string): Promise<ApproveResult> {
   try {
     return await withTransaction(async (tx) => {
-      const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "approved", tx);
-      if (!moved) return "not-pending";            // not the owner, or not pending any more
+      const moved = await approveAsOwner(bookingId, ownerId, tx);
+      if (!moved) return "not-pending";            // not the owner, not pending any more, or expired
       await createDepositForBooking(bookingId, tx);  // BR-5
       await rejectOverlappingPending(bookingId, tx); // BR-7
       return "approved";

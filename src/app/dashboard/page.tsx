@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { listBookingsForOwner, ownerSummary } from "@/db/queries/bookings";
 import { listItemsByOwner } from "@/db/queries/items";
 import { requireUser } from "@/lib/auth/guards";
-import { countDays, formatDate, isOverdue, todayISO } from "@/lib/dates";
+import { countDays, formatDate, isExpired, isOverdue, todayISO } from "@/lib/dates";
 import { cancelBookingAction } from "../bookings/actions";
 import { approveBookingAction, handOverAction, rejectBookingAction } from "./actions";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -59,11 +59,12 @@ export default async function DashboardPage({
     searchParams,
   ]);
 
-  const pending = bookings.filter((b) => b.status === "pending");
+  const expired = bookings.filter((b) => isExpired(b.status, b.startDate));
+  const pending = bookings.filter((b) => b.status === "pending" && !expired.includes(b));
   const approved = bookings.filter((b) => b.status === "approved");
   const overdue = bookings.filter((b) => isOverdue(b.status, b.endDate));
   const onTime = bookings.filter((b) => b.status === "active" && !overdue.includes(b));
-  const past = bookings.filter((b) => ["completed", "rejected", "cancelled"].includes(b.status));
+  const past = bookings.filter((b) => ["completed", "rejected", "cancelled"].includes(b.status) || expired.includes(b));
 
   // Both ends count in countDays, so due yesterday gives 2: take one off for "1 day late".
   const lateLabel = (endDate: string) => {

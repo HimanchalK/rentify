@@ -52,6 +52,11 @@ export function formatDateTime(value: Date): string {
   return value.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE });
 }
 
+// BR-17: a request nobody answered in time. Worked out like overdue, never stored.
+export function isExpired(status: string, startDate: string): boolean {
+  return status === "pending" && startDate < todayISO();
+}
+
 // BR-16: overdue is worked out, never stored. A booking is overdue when it is still
 // active and its end date has passed.
 export function isOverdue(status: string, endDate: string): boolean {

@@ -2,7 +2,7 @@ import "server-only";
 import { db as defaultDb, query, type Db } from "@/db";
 import { FIRST_IMAGE } from "@/db/queries/items";
 import { todayISO } from "@/lib/dates";
-import type { BookingDetail, BookingStatus } from "@/types/models";
+import type { BookingDetail } from "@/types/models";
 
 const BOOKING_COLUMNS = `b.id, b.item_id AS "itemId", b.renter_id AS "renterId",
   to_char(b.start_date, 'YYYY-MM-DD') AS "startDate",
@@ -90,31 +90,44 @@ export async function hasClashingBooking(
 }
 
 /**
- * The owner moves a booking from one status to another (approve, reject).
- * Two conditions sit in the WHERE clause:
+ * BOOK-2: pending becomes approved. Everything that must be true sits in the WHERE clause:
  *   - the item's owner must be ownerId, so another user's booking simply does not match;
- *   - the current status must be one of `from`, so an out-of-order change (approving a
- *     cancelled booking, rejecting an approved one) matches no row.
- * Either way the result is null and nothing changes. Two clicks at once cannot both
- * succeed, because only one UPDATE can match.
+ *   - it must still be pending, so two clicks at once cannot both succeed;
+ *   - the start date must not have passed (BR-17), or the rental would begin late.
+ * If any of them is false, no row matches, the result is null and nothing changes.
  */
-export async function changeStatusAsOwner(
+export async function approveAsOwner(
   bookingId: string,
   ownerId: string,
-  from: BookingStatus[],
-  to: BookingStatus,
   db: Db = defaultDb
 ): Promise<{ id: string } | null> {
   const rows = await db.query<{ id: string }>(
     `UPDATE bookings b
-     SET status = $3, decided_at = now()
+     SET status = 'approved', decided_at = now()
      FROM items i
      WHERE b.id = $1
        AND i.id = b.item_id
        AND i.owner_id = $2
-       AND b.status = ANY($4::text[])
+       AND b.status = 'pending'
+       AND b.start_date >= $3::date
      RETURNING b.id`,
-    [bookingId, ownerId, to, from]
+    [bookingId, ownerId, todayISO()]
+  );
+  return rows[0] ?? null;
+}
+
+// BOOK-2: pending becomes rejected. No date check: saying no to an old request is harmless.
+export async function rejectAsOwner(bookingId: string, ownerId: string): Promise<{ id: string } | null> {
+  const rows = await query<{ id: string }>(
+    `UPDATE bookings b
+     SET status = 'rejected', decided_at = now()
+     FROM items i
+     WHERE b.id = $1
+       AND i.id = b.item_id
+       AND i.owner_id = $2
+       AND b.status = 'pending'
+     RETURNING b.id`,
+    [bookingId, ownerId]
   );
   return rows[0] ?? null;
 }
@@ -237,13 +250,14 @@ export async function ownerSummary(ownerId: string): Promise<{ completedCount: n
 }
 
 // How many requests are waiting for this owner's answer. Shown as a badge in the navbar.
+// Expired requests (BR-17) no longer wait for anything, so they are not counted.
 export async function countPendingForOwner(ownerId: string): Promise<number> {
   const rows = await query<{ count: number }>(
     `SELECT count(*)::int AS count
      FROM bookings b
      JOIN items i ON i.id = b.item_id
-     WHERE i.owner_id = $1 AND b.status = 'pending'`,
-    [ownerId]
+     WHERE i.owner_id = $1 AND b.status = 'pending' AND b.start_date >= $2::date`,
+    [ownerId, todayISO()]
   );
   return rows[0].count;
 }

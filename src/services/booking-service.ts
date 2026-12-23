@@ -2,9 +2,10 @@ import "server-only";
 import { withTransaction } from "@/db";
 import { isDateClash } from "@/db/errors";
 import {
+  approveAsOwner,
   cancelBookingAsParticipant,
-  changeStatusAsOwner,
   handOverAsOwner,
+  rejectAsOwner,
   rejectOverlappingPending,
 } from "@/db/queries/bookings";
 import { createDepositForBooking, refundDepositInFull } from "@/db/queries/deposits";
@@ -26,8 +27,8 @@ export type SimpleResult = "done" | "not-allowed";
 export async function approveBooking(bookingId: string, ownerId: string): Promise<ApproveResult> {
   try {
     return await withTransaction(async (tx) => {
-      // Owner and "still pending" are both checked by the UPDATE's WHERE clause.
-      const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "approved", tx);
+      // Owner, "still pending" and "not expired" are all checked by the UPDATE's WHERE clause.
+      const moved = await approveAsOwner(bookingId, ownerId, tx);
       if (!moved) return "not-pending";
 
       await createDepositForBooking(bookingId, tx);
@@ -42,7 +43,7 @@ export async function approveBooking(bookingId: string, ownerId: string): Promis
 
 // Rejecting changes one row in one table, so it needs no transaction.
 export async function rejectBooking(bookingId: string, ownerId: string): Promise<SimpleResult> {
-  const moved = await changeStatusAsOwner(bookingId, ownerId, ["pending"], "rejected");
+  const moved = await rejectAsOwner(bookingId, ownerId);
   return moved ? "done" : "not-allowed";
 }
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { query } from "@/db";
-import { createBooking, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
-import { createItem, setItemActive } from "@/db/queries/items";
+import { countPendingForOwner, createBooking, findBookingForParticipant, hasClashingBooking, listBookingsForOwner, listBookingsForRenter } from "@/db/queries/bookings";
+import { createItem, listItemsByOwner, setItemActive } from "@/db/queries/items";
 import { daysFromToday, todayISO } from "@/lib/dates";
 import { approveBooking, cancelBooking, handOverBooking, rejectBooking } from "@/services/booking-service";
 import { resetDb } from "../helpers/db";
@@ -118,6 +118,35 @@ describe("approving a booking (the transaction)", () => {
     expect(await approveBooking(id, ownerId)).toBe("approved");
     expect(await approveBooking(id, ownerId)).toBe("not-pending");
     expect(await query("SELECT 1 FROM deposits WHERE booking_id = $1", [id])).toHaveLength(1);
+  });
+});
+
+describe("requests whose start date has passed (BR-17)", () => {
+  // The app refuses past dates when requesting, so the request is made old afterwards.
+  async function expiredRequest() {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, todayISO(), daysFromToday(2));
+    await query("UPDATE bookings SET start_date = $2 WHERE id = $1", [id, daysFromToday(-1)]);
+    return { id, ownerId };
+  }
+
+  it("cannot be approved, and get no deposit", async () => {
+    const { id, ownerId } = await expiredRequest();
+    expect(await approveBooking(id, ownerId)).toBe("not-pending");
+    expect(await statusOf(id)).toBe("pending");
+    expect(await findDepositByBooking(id)).toBeNull();
+  });
+
+  it("can still be approved on the start date itself", async () => {
+    const { ownerId, renterId, itemId } = await world();
+    const { id } = await book(itemId, renterId, todayISO(), todayISO());
+    expect(await approveBooking(id, ownerId)).toBe("approved");
+  });
+
+  it("are not counted as waiting for the owner", async () => {
+    const { ownerId } = await expiredRequest();
+    expect(await countPendingForOwner(ownerId)).toBe(0);
+    expect((await listItemsByOwner(ownerId))[0].pendingCount).toBe(0);
   });
 });
 

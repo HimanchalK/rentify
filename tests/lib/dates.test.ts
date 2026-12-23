@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { countDays, daysFromToday, formatDate, formatDateRange, formatDateTime, isOverdue, todayISO, totalPrice } from "@/lib/dates";
+import { countDays, daysFromToday, formatDate, formatDateRange, formatDateTime, isExpired, isOverdue, todayISO, totalPrice } from "@/lib/dates";
 
 describe("today's date", () => {
   const originalTz = process.env.TZ;
@@ -58,6 +58,14 @@ describe("overdue (BR-16)", () => {
     for (const status of ["pending", "approved", "completed", "cancelled", "rejected"]) {
       expect(isOverdue(status, yesterday)).toBe(false);
     }
+  });
+});
+
+describe("expired request (BR-17)", () => {
+  it("is true only for a pending request whose start date has passed", () => {
+    expect(isExpired("pending", daysFromToday(-1))).toBe(true);
+    expect(isExpired("pending", todayISO())).toBe(false);
+    expect(isExpired("approved", daysFromToday(-1))).toBe(false);
   });
 });
 

@@ -44,6 +44,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 | BR-14 | An item's rating is the average of the ratings the renters gave to its owner on bookings of that item. A user's rating is the average of all ratings they received. |
 | BR-15 | An item that has any bookings cannot be deleted (the foreign key uses `ON DELETE RESTRICT` to keep booking history). The owner can deactivate it instead (hidden from browsing). |
 | BR-16 | "Overdue" is derived: a booking is overdue when its status is `active` and its end date is before today. It is not a stored status. |
+| BR-17 | "Expired" is derived too: a request is expired when it is still `pending` and its start date is before today. It cannot be approved, and is shown under past bookings. |
 
 ## 4. Functional requirements
 
@@ -123,6 +124,7 @@ Each requirement has a user story and acceptance criteria (AC). Every AC should 
 - AC: Approving, in one transaction: sets status `approved`, creates the deposit as `held` (BR-5, BR-10), and auto-rejects overlapping pending requests (BR-7).
 - AC: If the database exclusion constraint rejects the approval, the owner sees a friendly conflict message and nothing is changed.
 - AC: Rejecting sets status `rejected`.
+- AC: A request whose start date has passed cannot be approved (BR-17).
 - AC: Only the item's owner can approve or reject.
 
 **BOOK-3 (P0): Cancel.** As a renter or owner, I want to cancel when plans change.

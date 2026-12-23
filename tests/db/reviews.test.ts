@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { query } from "@/db";
 import { countBookingsByStatus, getAdminCounts, listOverdueRentals } from "@/db/queries/admin";
 import { createBooking as requestBooking, ownerSummary } from "@/db/queries/bookings";
 import { createItem } from "@/db/queries/items";
@@ -128,17 +129,19 @@ describe("dashboard and admin numbers (DASH-2, ADM-1)", () => {
 
   it("lists active rentals whose end date has passed, oldest due first (ADM-2, BR-16)", async () => {
     const { ownerId, renterId, itemId } = await world();
+    // Only a booking that starts today can be approved and handed over, so its dates are moved after that.
     const rent = async (start: string, end: string) => {
-      const { id } = await createBooking({ itemId, renterId, startDate: start, endDate: end, totalPrice: 100 });
+      const { id } = await createBooking({ itemId, renterId, startDate: todayISO(), endDate: todayISO(), totalPrice: 100 });
       await approveBooking(id, ownerId);
       await handOverBooking(id, ownerId);
+      await query("UPDATE bookings SET start_date = $2, end_date = $3 WHERE id = $1", [id, start, end]);
       return id;
     };
     const late = await rent(daysFromToday(-10), daysFromToday(-5));
-    const lastDayToday = await rent(daysFromToday(-2), daysFromToday(0)); // due today: not late yet
     const returnedLate = await rent(daysFromToday(-20), daysFromToday(-15));
     await settleReturn({ bookingId: returnedLate, ownerId, returnNote: "Back.", refundAmount: "2000", reason: "" });
     const veryLate = await rent(daysFromToday(-30), daysFromToday(-25));
+    const lastDayToday = await rent(daysFromToday(-2), todayISO()); // due today: not late yet
 
     const overdue = await listOverdueRentals();
     expect(overdue.map((b) => b.id)).toEqual([veryLate, late]);

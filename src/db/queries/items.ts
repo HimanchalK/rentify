@@ -119,12 +119,13 @@ export function listItemsByOwner(ownerId: string): Promise<OwnerItem[]> {
             ${FIRST_IMAGE} AS "image",
             (SELECT count(*) FROM bookings b WHERE b.item_id = i.id)::int AS "bookingCount",
             (SELECT count(*) FROM bookings b
-              WHERE b.item_id = i.id AND b.status = 'pending')::int AS "pendingCount"
+              WHERE b.item_id = i.id AND b.status = 'pending'
+                AND b.start_date >= $2::date)::int AS "pendingCount"
      FROM items i
      JOIN categories c ON c.id = i.category_id
      WHERE i.owner_id = $1
      ORDER BY i.created_at DESC, i.id DESC`,
-    [ownerId]
+    [ownerId, todayISO()]
   );
 }
 

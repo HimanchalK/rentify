@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { findBookingForParticipant } from "@/db/queries/bookings";
 import { findReviewByReviewer } from "@/db/queries/reviews";
 import { requireUser } from "@/lib/auth/guards";
-import { formatDate, formatDateTime, isOverdue } from "@/lib/dates";
+import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatRs } from "@/lib/money";
 import { idSchema } from "@/lib/validation/id";
 
@@ -81,7 +81,7 @@ export default async function BookingDetailPage({
       <PageHeader
         back={isOwner ? { href: "/dashboard", label: "Back to dashboard" } : { href: "/bookings", label: "Back to my bookings" }}
         title={<Link href={`/items/${booking.itemId}`} className="hover:underline">{booking.itemTitle}</Link>}
-        action={<StatusBadge status={booking.status} overdue={isOverdue(booking.status, booking.endDate)} />}
+        action={<StatusBadge booking={booking} />}
       />
 
       <FlashToast param="ok" tone="success" message={ok === "reviewed" ? "Thanks, your review is posted." : undefined} />

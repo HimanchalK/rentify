@@ -34,7 +34,7 @@ export function BookingRow({
               <Link href={`/items/${booking.itemId}`} className="min-w-0 font-medium break-words hover:underline">
                 {booking.itemTitle}
               </Link>
-              <StatusBadge status={booking.status} overdue={overdue} />
+              <StatusBadge booking={booking} />
             </div>
 
             <p className="text-sm text-muted-foreground">
