@@ -37,7 +37,7 @@ Rentify lets users list idle items for rent, browse available items, request boo
 | BR-7 | Pending requests may overlap. When one request is approved, all other pending requests for the same item that overlap it are automatically rejected in the same transaction. |
 | BR-8 | Booking statuses: `pending`, `approved`, `rejected`, `cancelled`, `active`, `completed`. |
 | BR-9 | Allowed status changes: pending to approved, rejected or cancelled; approved to active or cancelled; active to completed. No other changes. |
-| BR-10 | Deposit statuses: `held`, `refunded`, `partially_refunded`, `forfeited`. A deposit is created as `held` when its booking is approved. |
+| BR-10 | Deposit statuses: `held`, `refunded`, `partially_refunded`, `forfeited`. A deposit is created as `held` when its booking is approved. `held` means the owner has it: the renter pays the owner directly at hand-over, and Rentify only keeps the record. |
 | BR-11 | If an approved booking is cancelled before handover, its deposit is set to `refunded` in full. |
 | BR-12 | When the owner settles a return, the refund amount must be between 0 and the deposit amount. A reason is required if the refund is less than the full deposit. |
 | BR-13 | Reviews are allowed only for `completed` bookings, and only by the owner or the renter of that booking. Each person can review once per booking. Rating is an integer from 1 to 5. |
@@ -254,3 +254,4 @@ Must be covered by tests (P0):
 | 2026-11-03 | Testing scope reduced to a small Vitest suite. Scripts are plain `.mjs` files run with `node`. |
 | 2026-11-09 | `001_init.sql` written. BR-15 tightened to match the schema: items with any bookings cannot be deleted. |
 | 2026-12-22 | Role clarified: admins only manage the site, they cannot list items or request bookings. |
+| 2026-12-23 | Changes from project review 1: deposit fixed at request time (BR-5), hand-over from the start date (BOOK-4), at most 90 days (BR-3), price limits (ITEM-1), new BR-17 (expired), BR-18 (no duplicate requests), BR-19 (contact details), login lock (AUTH-2), deposit is paid directly to the owner (BR-10). |

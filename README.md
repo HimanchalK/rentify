@@ -133,7 +133,7 @@ Open http://localhost:3000.
 ### 7. (Optional) Check everything works
 
 ```bash
-pnpm test        # 200 tests against rentify_test
+pnpm test        # 218 tests against rentify_test
 pnpm typecheck
 ```
 

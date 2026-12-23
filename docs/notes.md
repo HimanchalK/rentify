@@ -143,7 +143,7 @@ rentify/
 │   │   ├── index.ts               # pg Pool, query(), withTransaction()
 │   │   ├── errors.ts              # recognise PostgreSQL error codes
 │   │   └── queries/               # one file per topic, one function per SQL statement
-│   │       ├── users.ts  sessions.ts  verifications.ts  admin.ts
+│   │       ├── users.ts  sessions.ts  login-attempts.ts  verifications.ts  admin.ts
 │   │       └── items.ts  bookings.ts  deposits.ts  reviews.ts
 │   │
 │   ├── services/                  # multi-step business flows that need one transaction

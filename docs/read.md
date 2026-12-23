@@ -72,7 +72,7 @@ pnpm migrate                       # 4. create tables in rentify
 pnpm migrate:test                  #    ...and in rentify_test
 pnpm seed                          # 5. load demo data (EMPTIES all tables first)
 pnpm dev                           # 6. open http://localhost:3000
-pnpm test                          # 7. 200 tests against rentify_test
+pnpm test                          # 7. 218 tests against rentify_test
 pnpm typecheck                     #    TypeScript check
 ```
 
@@ -236,8 +236,8 @@ rentify/
 │   ├── db/
 │   │   ├── index.ts       # connection pool, query(), withTransaction()
 │   │   ├── errors.ts      # recognise PostgreSQL error codes 23505, 23514, 23P01, 23503/23001
-│   │   └── queries/       # THE ONLY PLACE SQL LIVES: users, sessions, verifications,
-│   │                      #   items, bookings, deposits, reviews, admin
+│   │   └── queries/       # THE ONLY PLACE SQL LIVES: users, sessions, login attempts,
+│   │                      #   verifications, items, bookings, deposits, reviews, admin
 │   ├── services/          # multi-table flows in one transaction:
 │   │                      #   booking-service, return-service, verification-service,
 │   │                      #   item-service
@@ -1399,6 +1399,7 @@ happens at approval.
 ### 9.2 Login (`src/app/(auth)/login/actions.ts` → `loginAction`)
 
 1. Zod `loginSchema`. Bad input → "Enter a valid email and your password."
+   Then `isLoginLocked(email)`: after 5 wrong passwords in a row the email is locked for 15 minutes.
 2. `findUserByEmail(email)`.
 3. **Always** run one bcrypt comparison, even if the email does not exist (compares
    against `DUMMY_PASSWORD_HASH`). Otherwise "unknown email" would answer instantly and
@@ -1655,7 +1656,7 @@ sends it through the same `images` or `document` field as before.
 | Feature | UI (page / component) | Server Action / route | Service | Query functions | Tables |
 |---|---|---|---|---|---|
 | Register | `app/(auth)/register/page.tsx`, `components/auth/register-form.tsx`, `auth-card.tsx` | `registerAction` | — | `createUser`, `createSession` | users, sessions |
-| Login | `app/(auth)/login/page.tsx`, `login-form.tsx`, `auth-card.tsx` | `loginAction` | — | `findUserByEmail`, `createSession` | users, sessions |
+| Login | `app/(auth)/login/page.tsx`, `login-form.tsx`, `auth-card.tsx` | `loginAction` | — | `isLoginLocked`, `findUserByEmail`, `recordFailedLogin`, `clearFailedLogins`, `createSession` | login_attempts, users, sessions |
 | Logout | avatar menu (`layout/user-menu.tsx`) | `logoutAction` | — | `deleteSession` | sessions |
 | Submit ID | `app/profile/verify/page.tsx`, `verification/verify-form.tsx` | `submitVerificationAction` (`requireUser`) | — | `createVerificationRequest` (+ `saveVerificationDocument`) | verification_requests |
 | Admin review | `app/admin/verifications/page.tsx`, `reject-form.tsx` | `approveAction`, `rejectAction` (`requireRole("admin")`) | `approveVerification` (transaction), `rejectVerification` | `reviewRequest`, `setUserVerified`, `listPendingRequests` | verification_requests, users |
@@ -1703,7 +1704,7 @@ top of every action who may use it.
 ## 13. Testing
 
 - **Tool:** Vitest. **Command:** `pnpm test` (`vitest run`).
-- **Numbers today:** **200 tests in 26 files, all passing** (run on 23 Dec 2026).
+- **Numbers today:** **218 tests in 26 files, all passing** (run on 23 Dec 2026).
   The spec originally planned about 10–15; the suite grew
   phase by phase.
 - **Separate database:** `vitest.config.mts` reads `TEST_DATABASE_URL` and sets it as
@@ -1720,7 +1721,7 @@ top of every action who may use it.
 |---|---|---|
 | `tests/db/constraints.test.ts` | 19 | The **database itself** refuses bad data: duplicate email (any case) 23505; price ≤ 0 23514; delete item with bookings 23503/23001; end before start; overlapping approved bookings 23P01; overlapping *pending* allowed; back-to-back allowed; same dates on different items allowed; one deposit per booking; deposit status/amount consistency; reason required; rating 1–5; one review per person; no self-review; `item_ratings` counts only owner ratings; one pending verification; resubmit after rejection. |
 | `tests/db/transaction.test.ts` | 3 | `withTransaction` commits all, rolls back all when JS throws, rolls back when the DB rejects a statement. |
-| `tests/services/booking-service.test.ts` | 22 | BR-2 own item refused; inactive item refused; approve creates held deposit with the item's amount; overlapping pending auto-rejected, others untouched; clash → nothing changed; non-owner can't approve; can't approve twice; reject; cancel rules + full refund; cancelling frees dates; hand over; visibility of bookings. |
+| `tests/services/booking-service.test.ts` | 30 | BR-2 own item refused; inactive item refused; approve creates held deposit with the item's amount; overlapping pending auto-rejected, others untouched; clash → nothing changed; non-owner can't approve; can't approve twice; reject; cancel rules + full refund; cancelling frees dates; hand over, not before the start date; deposit fixed at request time; expired requests; two approvals at once; no duplicate requests; contact details only when approved or active; visibility of bookings. |
 | `tests/services/return-service.test.ts` | 8 | Full, partial, zero refund; zero deposit; **rollback** when refund too large or reason missing; only owner; only active, only once. |
 | `tests/db/items.test.ts` | 12 | create/update/deactivate/delete with ownership; cascade images; booking counts. |
 | `tests/db/search.test.ts` | 18 | every filter; `'; DROP TABLE items; --` treated as text; `%`/`_` match themselves; date availability; overdue items hidden; pagination; cities; categories with their lowest price. |
@@ -1729,7 +1730,7 @@ top of every action who may use it.
 | `tests/db/users.test.ts`, `sessions.test.ts` | 4 + 5 | create user (lower-cased email, no hash returned); session lookup, expiry, deletion. |
 | `tests/services/item-service.test.ts` | 6 | an item and its photos are saved together or not at all; new photos replace the old ones; only the owner can edit. |
 | `tests/db/pending-count.test.ts` | 1 | the number on the dashboard badge. |
-| `tests/lib/*.test.ts` | 81 total | photo crop maths, password hashing, tokens, login generic error and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
+| `tests/lib/*.test.ts` | 93 total | photo crop maths, password hashing, tokens, login generic error, login lock and guards (`auth-flow`), all Zod schemas, dates and price, money format, upload checks (magic bytes, size), image limits. |
 | `tests/db/connection.test.ts` | 1 | connected to the test DB. |
 
 **Rule we followed** (`AGENTS.md`): write the failing test first for database and service
@@ -1880,7 +1881,13 @@ None that we know of. Three were found and fixed on 22 Dec 2026 (see the tracker
 - `available_items` view is defined but unused.
 - There is no way to remove a single photo: uploading while editing replaces all of them.
 - `docs/ai-usage.md` (in the tracker) doesn't exist.
-- Payments are simulated (deposits are only numbers in the database).
+- Rentify takes no money. The renter pays the deposit to the owner at hand-over and the app only
+  keeps the record; the pages say so.
+- The renter cannot mark an item as returned or object to a deduction. If the owner never settles,
+  the deposit stays `held`. We would add a "returned" step for the renter and an admin to decide
+  disputes.
+- Two friends can still fake a rental that starts today and rate each other. The start-date check
+  only stops ratings for rentals that have not begun.
 - Login attempts are limited per email only (not per IP address), no session cleanup, no password reset or email verification.
 - Item prices are validated as JavaScript numbers (`z.coerce.number`), while refunds are
   validated as strings. Consistent string handling would be cleaner.
@@ -2028,4 +2035,18 @@ auth and UI direction came from short team discussions.
 - **How do you recognise a database error?** By its PostgreSQL code, in `src/db/errors.ts`:
   `isUniqueViolation`, `isDeleteBlocked`, `isCheckViolation`, `isDateClash`. The action or
   service turns it into a normal message.
+- **Why is the deposit stored on the booking as well as the item?** The item holds what the owner asks
+  *now*; the booking holds what the renter agreed to. Before migration 002 the owner could raise it
+  after the request.
+- **What stops fake ratings?** Hand-over needs `start_date <= today`, and only completed bookings can
+  be reviewed. Two friends can still fake a rental that starts today; we say so in section 16.
+- **What if two overlapping requests are approved at the same moment?** `SELECT ... FOR UPDATE` on the
+  item makes the second wait. It then finds its request already rejected. Before that it was a
+  deadlock (40P01). The exclusion constraint still guarantees the dates.
+- **Why 90 days and Rs 1,000,000?** Together the highest total is Rs 90,000,000, which fits
+  `numeric(10,2)`.
+- **Why is `login_attempts` not a column on `users`?** Unknown emails must be locked the same way, or
+  the lock would tell an attacker which emails have accounts.
+- **Why `todayISO()` and not `current_date`?** `current_date` follows the database's time zone. The app
+  has one "today", always Nepal's.
 - **Weaknesses?** Section 16. Say them first.
