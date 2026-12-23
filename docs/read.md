@@ -1265,7 +1265,7 @@ normal one; `runOn(client)` is `tx`. So both work the same way, only the connect
 
 | Where | Statements inside | What goes wrong without it |
 |---|---|---|
-| `approveBooking` (`src/services/booking-service.ts`) | 1. `approveAsOwner` pending → approved 2. `createDepositForBooking` 3. `rejectOverlappingPending` | An approved booking with no deposit; or overlapping requests left pending; or, if the exclusion constraint fires, a half-done approval. |
+| `approveBooking` (`src/services/booking-service.ts`) | 1. `lockItemOfBooking` 2. `approveAsOwner` pending → approved 3. `createDepositForBooking` 4. `rejectOverlappingPending` | An approved booking with no deposit; or overlapping requests left pending; or, if the exclusion constraint fires, a half-done approval. |
 | `cancelBooking` (same file) | 1. `cancelBookingAsParticipant` 2. `refundDepositInFull` | A cancelled booking whose deposit is still "held". |
 | `settleReturn` (`src/services/return-service.ts`) | 1. `completeBookingAsOwner` 2. `settleDeposit` | A booking marked completed while its deposit is unsettled, e.g. when the refund is invalid. |
 | `approveVerification` (`src/services/verification-service.ts`) | 1. `reviewRequest` → approved 2. `setUserVerified(true)` | Request approved but user not verified (or the reverse). |
@@ -1283,6 +1283,7 @@ one SQL statement is already atomic by itself.
 export async function approveBooking(bookingId: string, ownerId: string): Promise<ApproveResult> {
   try {
     return await withTransaction(async (tx) => {
+      await lockItemOfBooking(bookingId, ownerId, tx); // SELECT ... FOR UPDATE on the item
       const moved = await approveAsOwner(bookingId, ownerId, tx);
       if (!moved) return "not-pending";            // not the owner, not pending any more, or expired
       await createDepositForBooking(bookingId, tx);  // BR-5
@@ -1302,6 +1303,14 @@ export async function approveBooking(bookingId: string, ownerId: string): Promis
    "dates already taken". Nothing changed.
 3. Otherwise the deposit is inserted (amount copied from the booking) and overlapping pending
    requests are rejected → `COMMIT`.
+
+**Why the lock?** Say requests A and B overlap and both are approved at the same moment. Without the
+lock: transaction 1 updates A, transaction 2 updates B, then 1 wants to reject B (waits for 2) and
+2 wants to reject A (waits for 1). Neither can go on: a **deadlock**. PostgreSQL stops one with error
+`40P01`, and the owner saw an error page. The data was never wrong. With the lock, both need the same
+item row first, so the second waits, and then finds its booking already rejected ("not-pending").
+Only approvals of the *same item* wait for each other. The exclusion constraint is still what
+guarantees no double-booking; the lock only makes the queue orderly.
 
 ### 8.4 The settle-return transaction
 

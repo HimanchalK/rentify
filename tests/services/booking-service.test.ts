@@ -121,6 +121,23 @@ describe("approving a booking (the transaction)", () => {
   });
 });
 
+describe("two approvals at the same moment", () => {
+  // Without the lock on the item, each approval waits for the other's booking row and
+  // PostgreSQL stops one of them with "deadlock detected". Three rounds, as it is about timing.
+  it("lets one win and turns the other away, with no deadlock", async () => {
+    for (let round = 0; round < 3; round++) {
+      await resetDb();
+      const { ownerId, renterId, otherId, itemId } = await world();
+      const { id: a } = await book(itemId, renterId, "2030-01-01", "2030-01-05");
+      const { id: b } = await book(itemId, otherId, "2030-01-03", "2030-01-08");
+
+      const results = await Promise.all([approveBooking(a, ownerId), approveBooking(b, ownerId)]);
+      expect(results.sort()).toEqual(["approved", "not-pending"]);
+      expect([await statusOf(a), await statusOf(b)].sort()).toEqual(["approved", "rejected"]);
+    }
+  });
+});
+
 describe("requests whose start date has passed (BR-17)", () => {
   // The app refuses past dates when requesting, so the request is made old afterwards.
   async function expiredRequest() {

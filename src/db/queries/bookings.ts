@@ -89,6 +89,20 @@ export async function hasClashingBooking(
   return rows.length > 0;
 }
 
+// Locks the booking's item until the transaction ends (SELECT ... FOR UPDATE), so approvals for
+// the same item go one after the other. Without it, two overlapping requests approved at the
+// same moment each hold their own row and wait for the other's: a deadlock.
+export async function lockItemOfBooking(bookingId: string, ownerId: string, db: Db): Promise<void> {
+  await db.query(
+    `SELECT i.id
+     FROM items i
+     JOIN bookings b ON b.item_id = i.id
+     WHERE b.id = $1 AND i.owner_id = $2
+     FOR UPDATE OF i`,
+    [bookingId, ownerId]
+  );
+}
+
 /**
  * BOOK-2: pending becomes approved. Everything that must be true sits in the WHERE clause:
  *   - the item's owner must be ownerId, so another user's booking simply does not match;

@@ -5,6 +5,7 @@ import {
   approveAsOwner,
   cancelBookingAsParticipant,
   handOverAsOwner,
+  lockItemOfBooking,
   rejectAsOwner,
   rejectOverlappingPending,
 } from "@/db/queries/bookings";
@@ -27,6 +28,9 @@ export type SimpleResult = "done" | "not-allowed";
 export async function approveBooking(bookingId: string, ownerId: string): Promise<ApproveResult> {
   try {
     return await withTransaction(async (tx) => {
+      // First in line: a second approval for this item waits here until this one is finished.
+      await lockItemOfBooking(bookingId, ownerId, tx);
+
       // Owner, "still pending" and "not expired" are all checked by the UPDATE's WHERE clause.
       const moved = await approveAsOwner(bookingId, ownerId, tx);
       if (!moved) return "not-pending";
