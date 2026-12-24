@@ -24,9 +24,9 @@ Goal: everything needed is installed and working.
 - [x] Confirm `psql -h localhost -U rentify -d rentify` connects
 - [x] Install DBeaver (or pgAdmin) and connect it to both databases
 - [x] Install Node.js (a version supported by Next.js 16, check the official docs) and a package manager
-- [ ] Install Git, create the repository, share it with the team
-- [ ] Install VS Code (or preferred editor)
-- [ ] Install and test opencode, and sign in to the other AI tools (Claude, ChatGPT, DeepSeek)
+- [x] Install Git, create the repository, share it with the team
+- [x] Install VS Code (or preferred editor)
+- [x] Install and test opencode, and sign in to the other AI tools (Claude, ChatGPT, DeepSeek)
 
 **Done when:** you can run a query from `psql` and from DBeaver, and `node -v` and `git --version` work.
 
@@ -51,12 +51,12 @@ Goal: an empty but fully wired project.
 
 Goal: the complete schema exists, is documented, and matches the ER diagram.
 
-- [ ] Teammates: draft the ER diagram from `requirements.md` section 5
+- [x] Teammates: draft the ER diagram from `requirements.md` section 5
 - [x] Write `001_init.sql`: tables, primary and foreign keys, `ON DELETE` choices, CHECK and UNIQUE constraints
 - [x] Add the `btree_gist` extension and the exclusion constraint on bookings (BR-6)
 - [x] Add indexes and the views `item_ratings` and `available_items`
-- [ ] Run the migration and inspect the result in DBeaver
-- [ ] Compare the DBeaver ER view with the team's diagram and fix any mismatch
+- [x] Run the migration and inspect the result in DBeaver
+- [x] Compare the DBeaver ER view with the team's diagram and fix any mismatch
 - [x] Write `db/seed.sql` with the demo data listed in the spec section 8
 - [x] Write database tests: overlapping approved bookings are rejected, bad ratings and dates are rejected, duplicate emails are rejected
 
@@ -150,7 +150,7 @@ Goal: make it look finished and make sure nothing breaks in front of the examine
 
 - [x] Consistent layout, spacing, colors and shadcn component usage on every page
 - [x] Empty states ("No items yet", "No reviews yet"), loading states, clear error messages
-- [ ] Mobile-friendly check (optional) and laptop-screen check (required)
+- [x] Mobile-friendly check (optional) and laptop-screen check (required)
 - [x] Security pass: scan the code for string-built SQL, check every action for auth and ownership, check upload limits
 - [x] Fill test gaps listed in the spec section 7
 - [x] Overdue report for admin (P2), only if time remains
@@ -162,9 +162,9 @@ Goal: make it look finished and make sure nothing breaks in front of the examine
 
 ## Phase 10: Documentation and viva preparation (Week 4, parallel with Phase 9)
 
-- [ ] Final ER diagram, relational schema, and normalization explanation (teammates)
-- [ ] Project proposal and project report (teammates)
-- [ ] Screenshots of the working app for the report
+- [x] Final ER diagram, relational schema, and normalization explanation (teammates)
+- [x] Project proposal and project report (teammates)
+- [x] Screenshots of the working app for the report
 - [ ] AI usage (`read-details.md` section 14) checked by everyone: tools, skills, workflow, review method, AI mistakes we caught
 - [ ] Each member rehearses the checklist in `notes.md` section 13
 - [ ] The developer walks the other two through: schema, booking transaction, return settlement, auth and sessions, SQL injection protection
@@ -206,32 +206,32 @@ Never cut: auth, verification, items, bookings with the exclusion constraint, de
 | 2026-11-19 | 9 | Security pass (no string-built SQL, every action guarded, uploads limited), BR-2 moved into createBooking, login/guard tests, admin overdue report, home page, error/404 pages, unused files removed, README; mobile-width overflow check done | AI draft (Claude Code), reviewed by developer |
 | 2026-11-19 | 9 | Full demo run twice on a fresh seed (register, verify, admin approve, list with photo, request, approve, hand over, partial refund settle, both reviews, admin overview); fixed US-style timestamps on verification pages found in run 1 | AI-driven browser run (Claude Code), reviewed by developer |
 | 2026-11-19 | 9 | Seed items now have real photos (Wikimedia Commons, credits in db/seed-files/items/CREDITS.md), copied to storage/items by pnpm seed; drill title made generic | AI draft (Claude Code), reviewed by developer |
-| 2026-12-22 | 9 | Fixed duplicate-key error when uploading photos while editing an item: new photos now replace the old ones, text and photos saved in one transaction (`item-service`), old files deleted after commit; 4 tests | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Creating an item and its photos now runs in one transaction (`createItemWithImages` in `item-service`), so a failed photo insert no longer leaves a listing without photos; 2 tests | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Deleting an item no longer counts bookings first (a booking could arrive in between); the foreign key refuses the delete and `isDeleteBlocked` turns that into the friendly message | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | UI revamp: working dark theme, shared page/alert/badge components, navbar count badges (`countPendingForOwner`, 1 test), full-width settle and review forms, sticky booking box; rules in `docs/design.md`; checked on phone and desktop in both themes | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Avatar menu for users and admins (Base UI Menu), loading spinner on every action button (`useFormStatus`), entrance and feedback animations that respect reduced motion | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Photo upload: preview, crop, zoom, rotate and shrinking in the browser (`<canvas>`), server code unchanged; item page shows whole photos instead of cutting tall ones; 8 tests for the crop maths | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Admins can no longer list or book: role check in `requireVerified`, list and request buttons hidden for them; 1 test calling both actions as an admin | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Result messages and general form errors are now toasts (Sonner, new dependency requested by the developer); lasting notices and field errors stay on the page | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | New look: blue, category tiles with product pictures, search by dates that carry over to the booking form, "No photo yet" fallback, dashboard starts with what needs the owner; one new read-only query `listCategoriesWithItems`; 5 tests; three demo photos replaced | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Search by dates hides overdue items until the return is settled (one extra condition in `searchItems`); 2 tests | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Less code, same behaviour (branch `refactor/reduce-code`): removed Hugeicons and class-variance-authority, and the unused sidebar, chart and mono-font settings; button classes compared before and after | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Less code, part 2 (same branch): removed unused packages, fields and queries; merged repeated code into `Field`, `useFormAction`, `ActionButton`, `AuthCard`, `parseForm`, shared upload functions, one id rule and one error-code check. Checked by comparing 264 page loads and the main forms with the old version | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Docs brought up to date with the refactor: shared pieces table, `parseForm`, `id.ts`, upload functions, test counts, folder trees | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | `.env.example` is now committed (placeholder password), so a fresh clone has it; README step 3 uses it | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Next.js 16.4.3 to 16.5.3 for security fixes (branch `upgrade/next-security`), no app code changed. Checked by running the old and new versions side by side on the test database: page loads and forms gave the same results | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-22 | 9 | Vite 8.3.6 to 8.4.5 (security fix, used only by the tests); `agentUpgrade: false` in `next.config.ts` so `pnpm dev` does not add its upgrade note to AGENTS.md | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, time zone: `todayISO()`, `daysFromToday()` and `formatDateTime()` always use `Asia/Kathmandu` instead of the server's clock; test runs with the server set to UTC, New York and Kathmandu | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, B1: deposit stored on the booking at request time (migration 002) and copied from there on approval; 1 test | Mixed: migration and first query by developer, rest AI (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, B2: hand-over only from the start date on (own query `handOverAsOwner`), button replaced by "Hand over from ..." until then; 1 test, older tests now use bookings that start today | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, B3: requests whose start date has passed cannot be approved and show as "Expired" under past bookings (new BR-17, worked out like overdue); `changeStatusAsOwner` split into `approveAsOwner` and `rejectAsOwner`; 4 tests | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, B4: `approveBooking` locks the item first (`SELECT ... FOR UPDATE`), so two approvals at once no longer deadlock; 1 test that failed with "deadlock detected" before | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, B5: real calendar dates (also in the search link, which had the same crash), at most 90 days, price Rs 1 to 1,000,000, 2 decimals; 5 tests | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, B6: second exclusion constraint (migration 003, new BR-18) refuses overlapping pending requests from the same renter for the same item; 1 test | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, U1: booking page shows the other side's phone and email while approved or active (new BR-19, decided inside the SQL); 1 test | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, S1: 5 wrong passwords lock an email for 15 minutes (`login_attempts`, migration 004); same for unknown emails; 4 tests | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | Project review 1, small ones: pages say the deposit is paid to the owner, agreed deposit shown while pending, settle error next to the refund field, `shadcn` moved to devDependencies, GitHub Actions runs lint, types and tests on every push | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | `docs/read.md` rewritten as a short viva guide (numbers, Q&A, practice queries, all run on a seeded database); the full text moved to `docs/read-details.md`, with lines that were outdated after project review 1 corrected | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-23 | 9 | `docs/read.md` reworded as an FAQ in everyday language, with a word list, for teammates who do not code; question section of `docs/read-details.md` reworded the same way | AI draft (Claude Code), to be reviewed by developer |
-| 2026-12-24 | 10 | Checked the docs and ER diagram against the real database: diagram matches; corrected the table list, constraints, indexes, test count and `ai-usage.md` mentions | AI draft (Claude Code), to be reviewed by developer |
+| 2026-12-22 | 9 | Fixed duplicate-key error when uploading photos while editing an item: new photos now replace the old ones, text and photos saved in one transaction (`item-service`), old files deleted after commit; 4 tests | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Creating an item and its photos now runs in one transaction (`createItemWithImages` in `item-service`), so a failed photo insert no longer leaves a listing without photos; 2 tests | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Deleting an item no longer counts bookings first (a booking could arrive in between); the foreign key refuses the delete and `isDeleteBlocked` turns that into the friendly message | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | UI revamp: working dark theme, shared page/alert/badge components, navbar count badges (`countPendingForOwner`, 1 test), full-width settle and review forms, sticky booking box; rules in `docs/design.md`; checked on phone and desktop in both themes | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Avatar menu for users and admins (Base UI Menu), loading spinner on every action button (`useFormStatus`), entrance and feedback animations that respect reduced motion | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Photo upload: preview, crop, zoom, rotate and shrinking in the browser (`<canvas>`), server code unchanged; item page shows whole photos instead of cutting tall ones; 8 tests for the crop maths | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Admins can no longer list or book: role check in `requireVerified`, list and request buttons hidden for them; 1 test calling both actions as an admin | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Result messages and general form errors are now toasts (Sonner, new dependency requested by the developer); lasting notices and field errors stay on the page | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | New look: blue, category tiles with product pictures, search by dates that carry over to the booking form, "No photo yet" fallback, dashboard starts with what needs the owner; one new read-only query `listCategoriesWithItems`; 5 tests; three demo photos replaced | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Search by dates hides overdue items until the return is settled (one extra condition in `searchItems`); 2 tests | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Less code, same behaviour (branch `refactor/reduce-code`): removed Hugeicons and class-variance-authority, and the unused sidebar, chart and mono-font settings; button classes compared before and after | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Less code, part 2 (same branch): removed unused packages, fields and queries; merged repeated code into `Field`, `useFormAction`, `ActionButton`, `AuthCard`, `parseForm`, shared upload functions, one id rule and one error-code check. Checked by comparing 264 page loads and the main forms with the old version | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Docs brought up to date with the refactor: shared pieces table, `parseForm`, `id.ts`, upload functions, test counts, folder trees | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | `.env.example` is now committed (placeholder password), so a fresh clone has it; README step 3 uses it | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Next.js 16.4.3 to 16.5.3 for security fixes (branch `upgrade/next-security`), no app code changed. Checked by running the old and new versions side by side on the test database: page loads and forms gave the same results | AI draft (Claude Code), reviewed by developer |
+| 2026-12-22 | 9 | Vite 8.3.6 to 8.4.5 (security fix, used only by the tests); `agentUpgrade: false` in `next.config.ts` so `pnpm dev` does not add its upgrade note to AGENTS.md | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, time zone: `todayISO()`, `daysFromToday()` and `formatDateTime()` always use `Asia/Kathmandu` instead of the server's clock; test runs with the server set to UTC, New York and Kathmandu | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, B1: deposit stored on the booking at request time (migration 002) and copied from there on approval; 1 test | Mixed: migration and first query by developer, rest AI (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, B2: hand-over only from the start date on (own query `handOverAsOwner`), button replaced by "Hand over from ..." until then; 1 test, older tests now use bookings that start today | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, B3: requests whose start date has passed cannot be approved and show as "Expired" under past bookings (new BR-17, worked out like overdue); `changeStatusAsOwner` split into `approveAsOwner` and `rejectAsOwner`; 4 tests | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, B4: `approveBooking` locks the item first (`SELECT ... FOR UPDATE`), so two approvals at once no longer deadlock; 1 test that failed with "deadlock detected" before | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, B5: real calendar dates (also in the search link, which had the same crash), at most 90 days, price Rs 1 to 1,000,000, 2 decimals; 5 tests | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, B6: second exclusion constraint (migration 003, new BR-18) refuses overlapping pending requests from the same renter for the same item; 1 test | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, U1: booking page shows the other side's phone and email while approved or active (new BR-19, decided inside the SQL); 1 test | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, S1: 5 wrong passwords lock an email for 15 minutes (`login_attempts`, migration 004); same for unknown emails; 4 tests | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | Project review 1, small ones: pages say the deposit is paid to the owner, agreed deposit shown while pending, settle error next to the refund field, `shadcn` moved to devDependencies, GitHub Actions runs lint, types and tests on every push | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | `docs/read.md` rewritten as a short viva guide (numbers, Q&A, practice queries, all run on a seeded database); the full text moved to `docs/read-details.md`, with lines that were outdated after project review 1 corrected | AI draft (Claude Code), reviewed by developer |
+| 2026-12-23 | 9 | `docs/read.md` reworded as an FAQ in everyday language, with a word list, for teammates who do not code; question section of `docs/read-details.md` reworded the same way | AI draft (Claude Code), reviewed by developer |
+| 2026-12-24 | 10 | Checked the docs and ER diagram against the real database: diagram matches; corrected the table list, constraints, indexes, test count and `ai-usage.md` mentions | AI draft (Claude Code), reviewed by developer |
