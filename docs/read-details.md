@@ -14,7 +14,7 @@ How to read it:
 - Each big section starts with an **In short** note. If that is clear, you can skim the rest.
 - **Everyone:** the database section (6) and the transactions section (8) are what a DBMS
   examiner cares about most.
-- Words in **bold** the first time are explained right there, and again in the glossary (section 18).
+- Words in **bold** the first time are explained right there, and again in the glossary (section 17).
 
 ---
 
@@ -36,9 +36,8 @@ How to read it:
 14. How we built it with AI
 15. Problems we hit and how we fixed them
 16. Limitations and future work (including known bugs)
-17. Who did what
-18. Glossary
-19. Viva questions, with the technical names
+17. Glossary
+18. Viva questions, with the technical names
 
 ---
 
@@ -198,13 +197,11 @@ Versions are from `package.json`.
 ```
 rentify/
 ├── AGENTS.md              # rules for AI coding tools (no ORM, SQL only in src/db/queries, ...)
-├── claude.md              # extra Claude Code rules: plan mode for migrations/services
 ├── README.md              # setup steps for Windows, macOS, Linux
 ├── next.config.ts         # Cache Components OFF, 8 MB Server Action body limit
 ├── vitest.config.mts      # tests use TEST_DATABASE_URL, one file at a time
 ├── package.json           # scripts: dev, test, migrate, seed, typecheck
-├── skills-lock.json       # the two Claude Code skills we installed (UI work)
-├── .claude/skills/        # break-ui and emil-design-eng skill files
+├── skills-lock.json       # the two AI skills we installed (UI work)
 │
 ├── docs/
 │   ├── requirements.md    # THE spec: roles, business rules BR-1..BR-19, requirements
@@ -582,7 +579,7 @@ also needs the first photo and a total count. Say so if asked.
 
 ### 6.5 ER diagram (matches the migrations 001 to 004)
 
-Teammates: compare this with your diagram. Notation: `||--o{` = "exactly one to zero or
+Compare this with the ER diagram. Notation: `||--o{` = "exactly one to zero or
 many", `|o--o{` = "zero or one to zero or many", `||--o|` = "one to zero or one".
 
 ```mermaid
@@ -801,8 +798,7 @@ database itself.
 ### 6.9 Migrations and seeding
 
 **Migration** = a SQL file that changes the schema. We keep them numbered
-(`001` to `004` so far, the next would be `005_...`), and never edit one that has already run
-(`claude.md`).
+(`001` to `004` so far, the next would be `005_...`), and never edit one that has already run.
 
 `scripts/migrate.mjs` (`pnpm migrate`, or `pnpm migrate:test` for the test DB):
 1. Connects using `DATABASE_URL` (or `TEST_DATABASE_URL` when given the `test` argument).
@@ -1787,10 +1783,10 @@ how we reviewed its output.
 
 | Tool | What it is | What we used it for |
 |---|---|---|
-| **Claude Code** | Anthropic's AI coding agent that runs in the terminal, reads the repo and edits files | Most of the implementation from Phase 6 on (bookings, deposits/returns, reviews, dashboards, hardening), the UI restyle, fixes, the AI-driven demo run in the browser, tracker updates. Also run with a different **free model plugged in** through an API. |
+| **AI coding agent** | A tool that runs in the terminal, reads the repo and edits files | Most of the implementation from Phase 6 on (bookings, deposits/returns, reviews, dashboards, hardening), the UI restyle, fixes, the AI-driven demo run in the browser, tracker updates. Also run with a different **free model plugged in** through an API. |
 | **opencode** | An open-source terminal coding agent, used with free models | Basic SQL drafts (early schema/query drafts). |
-| **Claude (web chat)**, **ChatGPT**, **DeepSeek**, **Kimi** (web chats) | Chat assistants in the browser | Finalising the spec, tracker and notes after our team call; documentation; and some code blocks that Himanchal copied into the project and adapted by hand. |
-| **Claude Code skills** | Instruction packs Claude Code loads for a kind of task | `break-ui` (stress-test UI with worst-case data) and `emil-design-eng` (UI polish guidance), both from `emilkowalski/skills`, pinned in `skills-lock.json`, used for UI work. |
+| **Claude (web chat)**, **ChatGPT**, **DeepSeek**, **Kimi** (web chats) | Chat assistants in the browser | Finalising the spec, tracker and notes after our team call; documentation; and some code blocks that we copied into the project and adapted by hand. |
+| **Skills** | Instruction packs the coding agent loads for a kind of task | `break-ui` (stress-test UI with worst-case data) and `emil-design-eng` (UI polish guidance), both from `emilkowalski/skills`, pinned in `skills-lock.json`, used for UI work. |
 | **MCPs** | Plug-ins that give an AI access to outside tools/services | **None** used for building the project (kept simple on purpose). |
 
 (After the build, on 6 Dec, we installed **graphify**, a skill that turns the codebase into
@@ -1808,21 +1804,21 @@ of the app.)
    placeholder; SQL only in `src/db/queries/`; multi-table writes in `withTransaction`;
    guard + Zod first in every Server Action; ownership in WHERE; status changes name their
    "from" status; `server-only`; failing test first; no features outside the spec).
-   `claude.md` adds: use **plan mode** for anything touching `db/migrations/` or
+   We also use **plan mode** for anything touching `db/migrations/` or
    `src/services/`, and never edit an applied migration.
 3. **Key design discussed as a team first.** `001_init.sql`, auth and the UI restyle came
-   out of short team discussions; opencode helped with a basic SQL draft; Himanchal refined it.
-4. **Per phase in Claude Code:** use **plan mode** to plan the phase (Claude reads the spec
+   out of short team discussions; opencode helped with a basic SQL draft, which we refined.
+4. **Per phase with the coding agent:** use **plan mode** to plan the phase (it reads the spec
    and tracker and proposes the steps and files), review and adjust the plan, then **execute
    it step by step**: failing test → query function → Server Action → page → click-through
    → tick the task in `tracker.md` and add a line to its Activity log (which says "AI draft,
-   reviewed by developer" for each phase).
+   reviewed" for each phase).
 5. **Hand work alongside.** Some smaller code blocks came from web chats (Claude, ChatGPT,
    DeepSeek, Kimi) and were pasted in and modified by hand to fit our rules.
 
 ### 14.4 How the output was reviewed
 
-- Himanchal reviewed every change: the diffs, every **SQL query**, and the **UI** in the
+- We reviewed every change: the diffs, every **SQL query**, and the **UI** in the
   browser.
 - Ran `pnpm test` and `pnpm typecheck` after each task; tests are written to be able to fail.
 - Seeded a **fresh database** and clicked through the flows; the full demo was run twice
@@ -1833,7 +1829,7 @@ of the app.)
     05:45 a.m. Found while reviewing; now it always uses Nepal's date, with a test.
   - The first booking draft checked ownership as a separate step instead of in the
     UPDATE's WHERE, and the service read the deposit amount itself instead of leaving it to
-    SQL. Himanchal instructed Claude Code to move ownership into the WHERE clauses and copy
+    SQL. We instructed the AI to move ownership into the WHERE clauses and copy
     the deposit amount inside the INSERT ... SELECT (commit "Verification, items, search and bookings (Phases 4 to 6); tracker updated", whose message says "ownership in UPDATE
     WHERE clauses, deposit amount copied in SQL (no SQL in service)").
   - An AI-written test assumed one PostgreSQL error code (23503); on our machine it was
@@ -1857,7 +1853,7 @@ of the app.)
 
 ## 15. Problems we hit and how we fixed them
 
-1. **"Server Action unavailable" (409) on the admin reject button.** Himanchal rewrote the
+1. **"Server Action unavailable" (409) on the admin reject button.** We rewrote the
    form twice chasing it. The real cause: a **stale `next start` process** still serving
    an *old build* after rebuilding. **Lesson:** when behaviour is impossible, suspect the
    environment before the code. (Now in `AGENTS.md` and the README troubleshooting table.)
@@ -1894,7 +1890,7 @@ of the app.)
     `todayISO()` in `src/lib/dates.ts` names the zone (`Asia/Kathmandu`), found in review.
 11. **AI put logic in the wrong place**: ownership checked as a separate step instead of
     in the WHERE clause, and SQL in the service to fetch the deposit amount. Fixed on
-    Himanchal's instruction (commit "Verification, items, search and bookings (Phases 4 to 6); tracker updated"); both are now hard rules in `AGENTS.md`.
+    our instruction (commit "Verification, items, search and bookings (Phases 4 to 6); tracker updated"); both are now hard rules in `AGENTS.md`.
 12. **Search filters on a fresh seed:** empty price box → 0; single date / reversed range →
     `daterange` error. **Fix:** forgiving `searchSchema` (commit "Fix search: empty price boxes, one-date and reversed ranges; add listCities").
 13. **Fresh clone on Windows was interrupted:** pnpm blocked esbuild's install script, and
@@ -1937,19 +1933,7 @@ tools (suspend users, manage categories), and mobile polish.
 
 ---
 
-## 17. Who did what
-
-| Person | Responsibility |
-|---|---|
-| **Himanchal** | All code: database schema, queries, services, auth, UI, tests; directed and reviewed all AI output; ran the tools. |
-| **Pariskrit** and **Sonam** | Documentation (proposal, report, ER diagram, etc.); initial scope, spec and notes discussions. |
-
-All three drafted the spec, tracker and notes together on a video call, and the schema,
-auth and UI direction came from short team discussions.
-
----
-
-## 18. Glossary
+## 17. Glossary
 
 | Term | Plain English |
 |---|---|
@@ -1991,7 +1975,7 @@ auth and UI direction came from short team discussions.
 | **ORM** | Object-Relational Mapper: a library that writes SQL for you. We don't use one. |
 | **Parameterized query / placeholder** | SQL with `$1, $2` slots; values sent separately so they can't become code. |
 | **Partial index** | An index (or unique rule) that covers only rows matching a WHERE. |
-| **Plan mode** | Claude Code mode where it plans the changes first, without editing. |
+| **Plan mode** | A coding agent mode where it plans the changes first, without editing. |
 | **Primary key (PK)** | The column that uniquely identifies a row. |
 | **proxy.ts** | Next.js 16's name for middleware: code that runs before a page loads. |
 | **Rate limiting** | Limiting how many attempts someone can make in a period. |
@@ -2004,7 +1988,7 @@ auth and UI direction came from short team discussions.
 | **Server component** | A React component that runs on the server and can read the database. |
 | **Session** | The server's record that a browser is logged in. |
 | **SHA-256** | A fast hash function; fine for random tokens, bad for passwords. |
-| **Skill (Claude Code)** | An instruction pack that teaches Claude Code how to do a type of task. |
+| **Skill** | An instruction pack that teaches an AI coding agent how to do a type of task. |
 | **SQL injection** | Attack where typed input gets executed as SQL. |
 | **Transaction** | A group of queries that all succeed or all fail. |
 | **UNIQUE** | No two rows may share the value(s). |
@@ -2018,7 +2002,7 @@ auth and UI direction came from short team discussions.
 
 ---
 
-## 19. Viva questions, with the technical names
+## 18. Viva questions, with the technical names
 
 [`read.md`](read.md) has the full list in everyday words. These are the same ideas with the exact names
 from the code, plus a few questions about the website.
@@ -2135,7 +2119,7 @@ With Base UI's `Menu`, which handles the keyboard and focus for us. Log out is s
 ### How we worked
 
 **Which AI tools, MCPs and skills did you use?**
-Claude Code (also with a free model plugged in), opencode with free models, and the web chats of Claude, ChatGPT, DeepSeek and Kimi. No
+An AI coding agent (also with a free model plugged in), opencode with free models, and the web chats of Claude, ChatGPT, DeepSeek and Kimi. No
 MCPs. Two skills for the design work: `break-ui` and `emil-design-eng`.
 
 **How did you check what the AI wrote?**

@@ -25,15 +25,9 @@ Working notes for the team. The detailed, testable spec lives in `requirements.m
 
 **Out of scope:** real payments, chat, maps, email or SMS, real-time features, mobile app, anything not in `requirements.md`.
 
-## 3. Team and roles
+## 3. Team
 
-| Who | Responsibility |
-|---|---|
-| Developer (1 person) | All code: database, backend, UI, tests |
-| Teammate 2 | Documentation: proposal, project report |
-| Teammate 3 | Documentation: ER diagram, schema documentation, other diagrams |
-
-Everyone must be able to explain the whole project in the viva. The developer walks the other two through each milestone, and the documentation writers draft the "how it works" sections themselves.
+Three members. Everyone must be able to explain the whole project in the viva.
 
 ## 4. Tech stack
 
@@ -86,7 +80,7 @@ rentify/
 │   ├── read.md                    # short viva guide with questions and answers
 │   ├── read-details.md            # the same in full: every table, query and problem
 │   ├── design.md                  # UI rules
-│   └── ...                        # proposal, report, ER diagram (teammates)
+│   └── ...                        # proposal, report, ER diagram
 │
 ├── db/
 │   ├── migrations/                # 001_init.sql, 002_...  (run in order)

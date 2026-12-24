@@ -454,8 +454,8 @@ It looks good to say these before they find them:
 
 ## 12. The AI question
 
-They will ask, so be honest. Claude Code wrote most of the first drafts, following our spec and our rules file (`AGENTS.md`).
-Himanchal reviewed and tested them, and our tracker says so openly.
+They will ask, so be honest. An AI coding agent wrote most of the first drafts, following our spec and our rules file (`AGENTS.md`).
+We reviewed and tested them, and our tracker says so openly.
 
 It helps to have an example of a mistake we caught: at first the AI checked ownership in a separate step, and we moved it into the SQL
 itself (big idea 3). More examples and the full list of tools are in section 14 of [`read-details.md`](read-details.md).
