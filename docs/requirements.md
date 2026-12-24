@@ -197,7 +197,7 @@ Table names and key columns. Types, exact names and full constraints are defined
 | `reviews` | id, booking_id (FK), reviewer_id (FK), reviewee_id (FK), rating, comment, created_at | UNIQUE (booking_id, reviewer_id); CHECK rating between 1 and 5 |
 
 Required database objects:
-- Indexes on all foreign keys, plus `items(city)`, `items(category_id)`, `items(price_per_day)`, `bookings(item_id, status)`.
+- Indexes on the foreign keys we search or join by (not `verification_requests.admin_id` and `reviews.reviewer_id`, which are rarely searched), plus `items(city)`, `items(category_id)`, `items(price_per_day)`, `bookings(item_id, status)`.
 - Extension `btree_gist` (needed for the exclusion constraint).
 - View `item_ratings` (item_id, average rating, review count).
 - View `available_items` (active items, optionally used by search).
@@ -223,7 +223,7 @@ Constraints that cannot be a simple `CHECK` (for example "start date not in the 
 
 ## 7. Testing requirements
 
-Testing is deliberately small and focused on the database logic: about 10 to 15 Vitest tests covering constraints, transactions and hashing. Where it is quick to do so, write the test first. The UI is checked by clicking through the app, with no UI tests. Tests run against a separate `rentify_test` database whose tables are emptied before each test file.
+Testing is focused on the database logic: Vitest tests (218 today) covering constraints, transactions, validation and hashing. Where it is quick to do so, write the test first. The UI is checked by clicking through the app, with no UI tests. Tests run against a separate `rentify_test` database whose tables are emptied before each test file.
 
 Must be covered by tests (P0):
 - Password hashing and verification, session creation, expiry and deletion
@@ -255,3 +255,4 @@ Must be covered by tests (P0):
 | 2026-11-09 | `001_init.sql` written. BR-15 tightened to match the schema: items with any bookings cannot be deleted. |
 | 2026-12-22 | Role clarified: admins only manage the site, they cannot list items or request bookings. |
 | 2026-12-23 | Changes from project review 1: deposit fixed at request time (BR-5), hand-over from the start date (BOOK-4), at most 90 days (BR-3), price limits (ITEM-1), new BR-17 (expired), BR-18 (no duplicate requests), BR-19 (contact details), login lock (AUTH-2), deposit is paid directly to the owner (BR-10). |
+| 2026-12-24 | Text corrected to match the project: which foreign keys have an index (section 5), number of tests (section 7). |

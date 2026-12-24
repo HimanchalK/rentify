@@ -42,7 +42,7 @@ Goal: an empty but fully wired project.
 - [x] Write `src/db/index.ts`: shared `pg` Pool, `query` helper, `withTransaction` helper
 - [x] Write `scripts/migrate.mjs` (plain JavaScript, run with `node`; runs `db/migrations/*.sql` in order, records them in `schema_migrations`)
 - [x] Configure Vitest and a test setup that resets `rentify_test`
-- [ ] Create `AGENTS.md` (short rules), `docs/requirements.md`, this tracker, and `docs/ai-usage.md`
+- [x] Create `AGENTS.md` (short rules), `docs/requirements.md` and this tracker (AI usage is in `docs/read-details.md` section 14)
 - [x] Write one passing test that connects to the test database
 
 **Done when:** `pnpm dev` shows the starter page, `pnpm test` passes the connection test, and the migrate script runs with zero migrations.
@@ -165,7 +165,7 @@ Goal: make it look finished and make sure nothing breaks in front of the examine
 - [ ] Final ER diagram, relational schema, and normalization explanation (teammates)
 - [ ] Project proposal and project report (teammates)
 - [ ] Screenshots of the working app for the report
-- [ ] `ai-usage.md` completed: tools, skills, workflow, review method, AI mistakes we caught
+- [ ] AI usage (`read-details.md` section 14) checked by everyone: tools, skills, workflow, review method, AI mistakes we caught
 - [ ] Each member rehearses the checklist in `notes.md` section 13
 - [ ] The developer walks the other two through: schema, booking transaction, return settlement, auth and sessions, SQL injection protection
 - [ ] Rehearse the live demo with a time limit
@@ -234,3 +234,4 @@ Never cut: auth, verification, items, bookings with the exclusion constraint, de
 | 2026-12-23 | 9 | Project review 1, small ones: pages say the deposit is paid to the owner, agreed deposit shown while pending, settle error next to the refund field, `shadcn` moved to devDependencies, GitHub Actions runs lint, types and tests on every push | AI draft (Claude Code), to be reviewed by developer |
 | 2026-12-23 | 9 | `docs/read.md` rewritten as a short viva guide (numbers, Q&A, practice queries, all run on a seeded database); the full text moved to `docs/read-details.md`, with lines that were outdated after project review 1 corrected | AI draft (Claude Code), to be reviewed by developer |
 | 2026-12-23 | 9 | `docs/read.md` reworded as an FAQ in everyday language, with a word list, for teammates who do not code; question section of `docs/read-details.md` reworded the same way | AI draft (Claude Code), to be reviewed by developer |
+| 2026-12-24 | 10 | Checked the docs and ER diagram against the real database: diagram matches; corrected the table list, constraints, indexes, test count and `ai-usage.md` mentions | AI draft (Claude Code), to be reviewed by developer |

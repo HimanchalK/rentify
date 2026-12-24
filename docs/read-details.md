@@ -1915,7 +1915,6 @@ None that we know of. Three were found and fixed on 22 Dec 2026, and the profess
 ### Simplifications / gaps
 - `available_items` view is defined but unused.
 - There is no way to remove a single photo: uploading while editing replaces all of them.
-- `docs/ai-usage.md` (in the tracker) doesn't exist.
 - Rentify takes no money. The renter pays the deposit to the owner at hand-over and the app only
   keeps the record; the pages say so.
 - The renter cannot mark an item as returned or object to a deduction. If the owner never settles,
